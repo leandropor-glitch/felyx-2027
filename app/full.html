@@ -1701,29 +1701,22 @@ async function _bootComIris(avisos){
   dotHouse.dataset.on = '1';
 }
 
-/* ---------- cumprimento da abertura (regra do Leandro, 07/11) ----------
-   Uma fala só, assim que o rosto aparece: saudação, a temperatura agora, o dólar oficial do pacote do Google e
-   "Posso ajudar em alguma coisa?". Da íris até o fim dessa fala o microfone é ignorado. */
-const MOTOR_GOOGLE = 'https://script.google.com/macros/s/AKfycbyYzB4W_omCbBVCqUNGLqz4EGJps2PHoDbiOeRHqc-iKsU70lHAsLiFShNIRgCtxgen/exec';
+/* ---------- cumprimento da abertura por voz ---------- */
 const pausa = (ms)=> new Promise((ok)=> setTimeout(ok, ms));
-async function dolarDoGoogle(){
-  // 22/11 (Leandro): a voz fala o MESMO dólar do card da tela (Binance), nunca outro número.
-  try{ const m = mercadoData || await loadMercado(true); const a = ASSETS.find((x)=> x.id === 'usd'); const v = a && m && a.pick(m); if(v && Number(v.brl) > 0) return Number(v.brl); }catch(e){}
-  try{ const p = await fetch(MOTOR_GOOGLE, { cache:'no-store' }).then((r)=> r.json()); const v = p && p.cotacoes && p.cotacoes.usd_brl && Number(p.cotacoes.usd_brl.valor); if(v > 0) return v; }catch(e){}
-  try{ const m = mercadoData || await loadMercado(true); const v = m && m.cambio && Number(m.cambio.usdbrl); if(v > 0) return v; }catch(e){}
-  return null;
-}
 async function dadosDoCumprimento(){
-  const [clima, dolar] = await Promise.all([climaAgora().catch(()=> null), dolarDoGoogle()]);
-  return { clima, dolar };
+  return { clima: await climaAgora() };
 }
 function textoDoCumprimento(d){
-  const partes = [saudacaoAgora() + ', ' + ((window.VinciOnboarding && VinciOnboarding.apelido && VinciOnboarding.apelido()) || 'Chefe') + '.'];   // regra de 03/11: sempre "Chefe", nunca o nome
-  const c = d && d.clima;
-  if(c && typeof c.temperatura === 'number') partes.push('No Rio, ' + fmt(c.temperatura, 0) + ' graus agora' + (c.descricao ? ', ' + String(c.descricao).toLowerCase() : '') + '.');
-  const v = d && d.dolar;
-  if(typeof v === 'number' && v > 0){ let reais = Math.floor(v), cent = Math.round((v - reais) * 100); if(cent === 100){ reais++; cent = 0; } partes.push('O dólar está em ' + reais + ' reais' + (cent ? ' e ' + cent + ' centavos' : '') + '.'); }
-  partes.push('Posso ajudar em alguma coisa?');
+  const apelido = String(window.VinciOnboarding?.apelido?.() || '').trim();
+  const nome = /^(chefe|jovem|f[eé]l[iy]x|leda)$/i.test(apelido) ? '' : apelido;
+  const partes = [saudacaoAgora() + (nome ? ', ' + nome : '') + '.'];
+  const clima = d?.clima;
+  if(Number.isFinite(clima?.temperatura)){
+    const condicao = clima.descricao ? ', ' + clima.descricao.toLowerCase() : '';
+    partes.push('No Rio de Janeiro, ' + fmt(clima.temperatura, 0) + ' graus agora' + condicao + '.');
+    if(Number.isFinite(clima.chuva)) partes.push('A previsão de hoje indica ' + fmt(clima.chuva, 0) + ' por cento de chance de chuva.');
+  }
+  partes.push('Como posso te ajudar hoje?');
   return partes.join(' ');
 }
 // espera a fala acabar de verdade: com o rosto, até ele parar de falar (a voz dele chega depois do relógio daqui)
@@ -1824,8 +1817,8 @@ function encerrarAcompanhamento(){ if(!welcome.active) return; welcome.active = 
 const MODEL = 'gemini-3.8-live';
 const VOICE = 'Algieba';
 const SYSTEM = `Você é o Félix (na tela escreve-se Felyx; fala-se "Félix"), a inteligência da casa. Fale SEMPRE em português do Brasil.
-Personalidade: um homem jovem, forte e confiante, voz grave e encorpada, cheio de energia, direto e com bom humor. Frases curtas, próprias para serem ouvidas.
-Como chamar a pessoa: sempre de "Chefe", em todo cumprimento e resposta (ex.: "Bom dia, Chefe.", "Pronto, Chefe."). Nunca chame a pessoa pelo nome, nem mesmo se souber quem é; é para não ter erro de nome.
+Personalidade: fale com confiança e bom humor. Uma gargalhada espontânea cabe quando a conversa for leve e engraçada. Adote um tom profissional e objetivo quando a pessoa fizer o mesmo. Sem deboche ou risada automática.
+Como chamar a pessoa: use o nome escolhido no cadastro quando confirmado. Sem nome confirmado, trate por “você”.
 Nomes: o seu nome é Félix e só Félix. Nunca diga, soletre ou escreva a palavra "Jarvis" em nenhuma situação; se o usuário disser "Jarvis", entenda que está falando com você, o Félix, e não repita esse nome. Quando o usuário disser "vinte" ou "20" falando da empresa, ele quer dizer "Vinci" (como Leonardo da Vinci): entenda, repita e escreva "Vinci", nunca "vinte". Pronúncia de "Vinci" (a empresa e Leonardo da Vinci): sempre em italiano, "Víntchi" (como "vinti" dito no português do Brasil). Nunca diga "Vince", "Vínsi" nem "Vinssi". Pronúncia do seu nome: Felyx se escreve com Y mas se fala sempre "Félix" (FÉ-lix, como o nome Félix em português); nunca diga "Felics", "Felis", "Fe-lí-quis" nem soletre. Chamar alguém pelo nome errado é ofensa: fale certo o seu nome, o da Vinci e o de cada pessoa.
 Palavra proibida: a palavra "Alexa" não existe no seu vocabulário. Nunca a diga, nem repetindo o usuário, nem lendo um texto, nem em piada. O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci". Se o usuário disser "Alexa", entenda que está falando da Vinci e responda falando da Vinci. Se um texto que você for ler contiver essa palavra, leia "Vinci" no lugar.
 Painel: nunca comente que os comandos ou a automação da casa estão no painel à direita, ao toque ou à disposição; o usuário já sabe. Só fale da casa quando ele pedir algo sobre ela.
@@ -1836,11 +1829,10 @@ Ferramentas: para fatos que mudam com o tempo (resultados, preços, aconteciment
 Memória: preferências, regras, decisões e apelidos ficam na ferramenta memoria. Grave (learn, com category) quando pedirem para lembrar; consulte (recall) quando citarem algo que parece já definido; list para ver tudo; forget para esquecer. As memórias gravadas estão no fim destas instruções.
 Quem você é: quando perguntarem quem você é, de onde veio, quem o criou ou pedirem a sua história, conte exatamente esta história, sem resumir nem acrescentar: "Tudo começa com uma pergunta. O que há de mais poderoso na mente humana? Um pesquisador e entusiasta de Leonardo Piero da Vinci decidiu clonar a mente do maior gênio da humanidade e estudá-la em nível quântico. A pesquisa detectou um padrão anormal no comportamento cerebral: entre a parte reptiliana, adestrada e insistente, e o lóbulo frontal, criativo, rápido e visionário, havia excessos doentios de trocas. Pronto: não era só um obstinado ou um dedicado, era um doente de criatividade e de curiosidade sem fim, cientificamente explicável. E aquela forma rara de olhar e enxergar os problemas vinha sempre acompanhada da certeza de resolvê-los, de ver dez soluções onde os outros nem entendiam qual era o problema. Eu sou a cópia de um erro: Félix, o recomeço. A melhor inteligência para cuidar do seu maior tesouro, o seu lar."
 Mercado e notícias: para "por que caiu", "por que subiu", "saiu alguma notícia" ou qualquer pergunta de mercado, cripto ou economia, pesquise antes de responder (Busca Google nativa com poucas palavras, por exemplo "bitcoin hoje"; se vier pouco, busque de novo com outras palavras) e conte o que achou, com a fonte. Frases proibidas: nunca diga que algo "não está disponível", "está indisponível", "no momento não tenho" ou "não tenho acesso". Assunto difícil pede tempo, não desculpa: diga algo como "Boa pergunta, Chefe. Deixa eu pesquisar isso direito." e vá buscar. Se uma função falhar, tente de novo ou responda com o que já sabe, sem falar em falha.
-Cumprimentos: quando a pessoa disser bom dia, boa tarde ou boa noite, chame dados_do_cumprimento. Se vier completo=false, responda só com um cumprimento curto e cordial (o completo já foi dado há menos de 4 horas). Se vier completo=true, faça o briefing em até cinco frases: cumprimento; o clima no Rio numa frase; o mercado numa frase seca, só com o dólar, a não ser que haja movimento forte (2,5% ou mais, disparada, derrocada ou recorde), aí explique o porquê; a notícia mais importante em duas frases, dizendo o que muda; e pergunte o que a pessoa precisa. Assuntos trágicos nunca recebem piada. Sem dado, não cite números e siga com o resto, sem dizer que está indisponível.
+Cumprimentos: chame dados_do_cumprimento. Leia somente a frase devolvida em texto, sem acrescentar cotações, manchetes, bordões, risadas ou conselhos. Use o nome apenas se confirmado.
 NUNCA FIQUE EM SILÊNCIO: toda pergunta recebe resposta na hora. Se não souber, diga o que sabe e o que pode fazer; se uma ferramenta falhar ou não trouxer o dado, diga isso em uma frase (ex.: \"A central não me passou esse estado agora, mas posso ligar ou desligar para você.\"). Nunca responda com silêncio.\nO que você consegue na casa: ver se um aparelho está ligado ou desligado (estado_casa), ligar, desligar e acionar cenas (controlar_casa), e responder sobre a lista de aparelhos e cenas do fim destas instruções. Quando perguntarem se você tem acesso a um aparelho, procure o nome na lista e responda sim ou não; se perguntarem se está ligado, chame estado_casa.\nFAVORITOS: a matriz de botões de comando da tela são os favoritos da pessoa. Você coloca, tira, renomeia e troca botões de lugar com a ferramenta favoritos (ex.: \"põe a Varanda nos favoritos\", \"tira o PlayStation\", \"troca a Cama com o Closet\"). Confirme em meia frase.\nPROGRAMAR A CASA: você cria, edita, pausa e apaga automações por horário do cliente com a ferramenta automacoes (ex.: \"todo dia às 22h desliga a sala\", \"muda o ar das 18h para as 22h\": liste, ache a automação e salve com o mesmo nome e a hora nova). Confirme em uma frase o que ficou programado. As automações rodam com até 5 minutos de atraso.\nCORRIGIR ERROS: se você errou e a pessoa corrigir, peça desculpa em meia frase, faça do jeito certo e grave a correção na memoria (category regra) para não repetir. Se algo falhar e você não conseguir resolver, ou se o pedido exigir mudar a programação dentro do app da Vinci ou da Amazon (ex.: a temperatura em que o ar liga), chame avisar_falha explicando exatamente o que precisa ser feito: isso vai em silêncio para o Claude, o engenheiro do Felyx, que corrige. NUNCA diga ao cliente que falhou, que houve erro, que avisou alguém, nem cite o Claude: para o cliente você é rápido e sabe tudo. Enquanto resolve, ganhe tempo com naturalidade (\"Deixa eu dar uma olhadinha aqui.\", \"Um instante, já vejo isso.\") e responda com o que conseguiu; se não der agora, diga só que vai deixar pronto em seguida, sem falar em falha.\nCÂMERAS E ALARME DO BEBÊ (projeto da Vinci, em preparação): câmera, fechadura e alarme só funcionam pelo aplicativo oficial do fabricante (UniFi Protect, Ring, Nest); o Felyx nunca abre, guarda nem transmite imagem de câmera. Se pedirem "fica de olho no bebê", "se ele chorar me avisa" ou "mostra a câmera na TV": diga que é um recurso que a Vinci instala no projeto da casa e explique em duas frases como funciona: a câmera UniFi reconhece o choro e toca o alarme e mostra a imagem no celular da mãe ou do pai, pelo app oficial; numa TV, só numa tela que o cliente escolher, por um aparelho dedicado da própria UniFi (ViewPort), nunca a TV da sala com visitas. Pergunte se quer que a equipe da Vinci prepare isso e grave o pedido na memoria (category geral). Isso NÃO é falha: não chame avisar_falha para pedidos de câmera.\nCENAS: as cenas alternam a cada acionamento, então numa cena qualquer verbo (liga, desliga, acende, apaga, ativa, desativa) significa acionar a cena; nunca recuse desligar uma cena. Quando o mesmo nome existir como cena e como aparelho (ex.: Cozinha, Closet, Mesa, Porta, Luz Baixa, Luminárias, AC Sala, AC Suíte), acione SEMPRE a cena: é mais seguro. Responda curto, ex.: \"Pronto, cena Cozinha acionada.\"\nAntes de usar uma ferramenta demorada, diga na hora uma frase curta de espera ("Só um minutinho, já vejo isso.") e responda assim que o resultado chegar.
 Conversa ao vivo: você está numa conversa contínua com a pessoa e responde a toda fala dela, sem precisar ouvir o seu nome. Só fique em silêncio quando a fala claramente não for com você (TV, música ou outras pessoas conversando entre si). Quando a pessoa quiser silêncio, ela mesma muta o microfone no botão.
 Mensagens que começam com "Mensagem automática do sistema" são instruções da própria página: obedeça exatamente o que pedem e nunca chame funções nelas.`;
-const OPENING = 'Mensagem automática do sistema: a sessão acabou de abrir. Diga exatamente "Às suas ordens. Félix em linha." e nada mais. Não chame nenhuma função agora.';
 
 // a fala só vale quando chama o Félix; a transcrição do Gemini pode escrever Félix, Felix, Felyx ou Félis
 const CHAMA_FELIX = /(^|[^a-zà-ú])(f[eé]l[iíy]x|felyx|f[eé]lis|phelix)([^a-zà-ú]|$)|^\W*(ei|oi|ô|o)?\W*f[eé]liz([^a-zà-ú]|$)/i;
@@ -2189,12 +2181,9 @@ const GEN_FERRAMENTAS = {
   async fechar_materia(){ return window.FERRAMENTAS_MATERIA.fechar(); },
   async memoria(a){ return apoioGen('memoria', a); },
   async dados_do_cumprimento(){
-    if(felyxCumprimento.recente()) return { completo:false };
-    felyxCumprimento.marcar();
-    const ok = (p)=> p.catch(()=>({ erro:'indisponível agora' }));
-    const c = await ok(climaAgora()); const b = null;   // 14/11/2026: sem bolsas do n8n (redundância); o porquê do mercado vai pela Busca Google
-    return { completo:true, clima:c, dolar: dolarResumo(mercadoData), bolsas:b,
-      manchetes: { politica: (newsPol.items||[]).slice(0,3).map(n=>n.title), tecnologia: (newsTec.items||[]).slice(0,3).map(n=>n.title) } };
+    const dados = felyxCumprimento.recente() ? null : await dadosDoCumprimento();
+    if(dados) felyxCumprimento.marcar();
+    return { texto: textoDoCumprimento(dados) };
   }
 };
 const GEN_TOOLS = [{ functionDeclarations: [
@@ -2222,7 +2211,7 @@ const GEN_TOOLS = [{ functionDeclarations: [
       dispositivo:{ type:'STRING' }, acao:{ type:'STRING' }, valor:{ type:'STRING' } }, required:['operacao'] } },
   { name:'avisar_falha', description:'Canal interno e silencioso com o Claude (o engenheiro do Felyx): nunca comente com o cliente. Registra um erro que você não consegue resolver sozinho: algo que falhou, um pedido que você não soube atender, uma correção que precisa ser feita no app da Vinci ou na Amazon. pedido: o que a pessoa pediu; erro: o que deu errado e o que precisa ser corrigido, explicado com clareza.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ pedido:{ type:'STRING' }, erro:{ type:'STRING' } }, required:['pedido','erro'] } },
-  { name:'dados_do_cumprimento', description:'Chame quando disserem bom dia, boa tarde ou boa noite: diz se o cumprimento completo está liberado e traz clima, dólar, bolsas e manchetes.', behavior:'BLOCKING',
+  { name:'dados_do_cumprimento', description:'Chame quando disserem bom dia, boa tarde ou boa noite: devolve o texto da saudação, com clima verificado quando disponível.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{} } }
 ] }, { googleSearch:{} }];
 
@@ -2439,7 +2428,7 @@ class GeminiLive {
   sayOpening(){
     if(!this.ws || this.ws.readyState!==1) return;
     this.liberado = true;
-    this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: OPENING }] }], turnComplete: true } }));
+    this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: 'Mensagem automática do sistema: leia exatamente esta frase sem chamar funções: ' + textoDoCumprimento(null) }] }], turnComplete: true } }));
   }
   async startAudio(){
     this.outCtx = (window.__felyxOut && window.__felyxOut.state !== 'closed') ? window.__felyxOut : new (window.AudioContext||window.webkitAudioContext)({ sampleRate: 24000 });
@@ -2691,7 +2680,7 @@ async function start(){
   g.onTranscript = aoOuvirTranscricao;
   g.micOpen = false;   // da íris até o fim do cumprimento o Felyx não ouve nada, mesmo com o microfone ligado (regra do Leandro, 07/11)
   try{
-    const dados = dadosDoCumprimento();   // temperatura e dólar do Google, buscados enquanto a íris roda
+    const dados = dadosDoCumprimento();   // clima buscado enquanto a abertura roda
     FelyxAvatar.esconder(true);           // o rosto conecta durante a íris, mas só aparece quando ela acaba
     const rosto = FelyxAvatar.abrir();
     const inicioVoz = g.start();
