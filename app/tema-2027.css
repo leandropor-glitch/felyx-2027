@@ -1,0 +1,71 @@
+/* Geração 2027 (Blueprint VINCI 2027, Claude 10/12/2026). Camada visual por cima do app funcional. */
+html[data-geracao="2027"]{background:#000}
+html[data-geracao="2027"] body{background:transparent!important}
+html[data-geracao="2027"] #hud{background:transparent!important}
+
+#fundo2027{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#fundo2027 .orbe{position:absolute;left:var(--x);top:var(--y);width:var(--t);height:var(--t);border-radius:50%;
+  animation:orbe2027 var(--d) ease-in-out var(--a) infinite alternate;will-change:transform}
+@keyframes orbe2027{from{transform:translate3d(0,0,0)}to{transform:translate3d(18px,-34px,0)}}
+#fundo2027::after{content:"";position:absolute;inset:-60px;animation:pontos2027 40s linear infinite}
+@keyframes pontos2027{to{transform:translate3d(26px,26px,0)}}
+
+/* ---------- Felyx: preto #000000 + verde #E7FD53 ---------- */
+html[data-produto2027="felyx"]{--accent:#E7FD53;--verde2027:#E7FD53}
+html[data-produto2027="felyx"] #fundo2027{background:
+  radial-gradient(60% 40% at 15% 0%,rgba(231,253,83,.10),transparent 70%),
+  radial-gradient(50% 40% at 100% 100%,rgba(56,189,248,.08),transparent 70%),#000}
+html[data-produto2027="felyx"] #fundo2027::after{background-image:radial-gradient(rgba(231,253,83,.18) 1px,transparent 1.4px);background-size:26px 26px}
+html[data-produto2027="felyx"] #fundo2027 .orbe{background:radial-gradient(circle at 30% 28%,#F7FFC2 0%,#E7FD53 45%,rgba(231,253,83,.15) 85%,transparent 100%);
+  box-shadow:0 0 18px rgba(231,253,83,.35);opacity:.55}
+
+/* ---------- Leda: marrom espresso + laranja 3D + azul ---------- */
+html[data-produto2027="leda"]{--accent:#F97316;--leda-orange:#F97316;--leda-blue:#38BDF8;background:#0A0603}
+html[data-produto2027="leda"] #fundo2027{background:
+  radial-gradient(55% 40% at 8% 0%,rgba(249,115,22,.22),transparent 70%),
+  radial-gradient(50% 45% at 100% 45%,rgba(138,92,58,.28),transparent 70%),
+  radial-gradient(60% 40% at 50% 100%,rgba(56,189,248,.14),transparent 70%),
+  linear-gradient(168deg,#21140C 0%,#140C07 48%,#0A0603 100%)}
+html[data-produto2027="leda"] #fundo2027::after{background-image:
+  radial-gradient(rgba(251,146,60,.42) 1px,transparent 1.5px),radial-gradient(rgba(251,146,60,.22) 1.5px,transparent 2px);
+  background-size:26px 26px,52px 52px;background-position:0 0,13px 13px}
+html[data-produto2027="leda"] #fundo2027 .orbe{background:radial-gradient(circle at 30% 28%,#FDBA74 0%,#F97316 45%,#7C2D12 85%,transparent 100%);
+  box-shadow:inset -3px -4px 8px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.35);opacity:.8}
+html[data-produto2027="leda"] #fundo2027 .orbe.azul{background:radial-gradient(circle at 30% 28%,#BAE6FD 0%,#38BDF8 45%,#0C4A6E 85%,transparent 100%)}
+
+/* ---------- Superfícies de vidro e dock flutuante (os dois) ---------- */
+html[data-geracao="2027"] #hud .panel{border-radius:24px;border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 12px 32px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-produto2027="leda"] #hud .panel{border-color:rgba(236,193,156,.15)}
+html[data-geracao="2027"] body #hud>.appTabs{border-radius:26px;margin-left:10px;margin-right:10px;
+  margin-bottom:max(8px,env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html[data-produto2027="felyx"] body #hud>.appTabs{border:1px solid rgba(231,253,83,.28)}
+html[data-produto2027="leda"] body #hud>.appTabs{border:1px solid rgba(249,115,22,.45)}
+
+/* ---------- Felyx: aba Casa 4D ---------- */
+#aba4d{display:none}
+html[data-produto2027="felyx"] #hud[data-tab="casa4d"]>*:not(.appTabs):not(#aba4d):not(script):not(style){display:none!important}
+html[data-produto2027="felyx"] #hud[data-tab="casa4d"]>#aba4d{display:block;position:fixed;left:0;right:0;top:0;
+  bottom:calc(76px + env(safe-area-inset-bottom));z-index:2}
+#aba4d iframe{width:100%;height:100%;border:0;background:#000}
+html[data-produto2027="felyx"] body #hud>.appTabs button[data-tab-target="casa4d"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E")}
+
+/* ---------- Leda: sem WhatsApp e sem Casa 4D ---------- */
+html[data-produto2027="leda"] #casa4dP,
+html[data-produto2027="leda"] a[href*="casa4d"],
+html[data-produto2027="leda"] a[href*="wa.me"],
+html[data-produto2027="leda"] a[href*="whatsapp"],
+html[data-produto2027="leda"] [data-whatsapp]{display:none!important}
+
+/* ---------- Leda: tatuagem de Saturno viva no colo ---------- */
+#saturno2027{position:absolute;top:76%;left:36%;width:32px;height:32px;transform:rotate(-6deg);z-index:3;pointer-events:none;
+  opacity:.85;filter:drop-shadow(0 0 3px rgba(249,115,22,.55));animation:respira2027 5.5s ease-in-out infinite}
+#saturno2027 .aneis{transform-origin:20px 20px;animation:aneis2027 6.5s ease-in-out infinite}
+#saturno2027 .lua{transform-origin:20px 20px;animation:lua2027 8s linear infinite}
+@keyframes respira2027{50%{transform:rotate(-6deg) scale(1.08)}}
+@keyframes aneis2027{50%{transform:rotate(9deg)}}
+@keyframes lua2027{to{transform:rotate(360deg)}}
+#hud:not([data-tab="home"]) #saturno2027{display:none}
+
+@media (prefers-reduced-motion:reduce){#fundo2027 .orbe,#fundo2027::after,#saturno2027,#saturno2027 *{animation:none!important}}

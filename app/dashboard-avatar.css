@@ -1,0 +1,129 @@
+/* 09/12/2026 (Leandro): no Dashboard o card do avatar fica em cima, à esquerda, com o rosto ao vivo; à direita um card
+   pequeno de cotações; embaixo Favoritos e os demais blocos. Vale para Felyx e Leda.
+   12h (crítica do Leandro): o MESMO card em todas as telas (iPhone, Duo, iPad): o avatar inteiro ocupando o card, como na
+   aba principal, sem nome e sem frase; só um microfone pequeno no peito, como no Apple Watch. Cotações no mesmo formato
+   do iPhone em todas as telas. Só layout: o rosto (Simli ou foto), o microfone (#talk) e as cotações são os mesmos do app. */
+/* 15h (Leandro): "aumentar fonte e diminuir card" nas cotações e no clima; a notícia principal do dia vai ao lado do avatar,
+   cotações e clima à direita, depois Favoritos e as demais notícias. Mesmo modelo em todas as telas (iPhone, Duo, iPad, Mac).
+   Telefone: avatar com cotações e clima à direita; a notícia principal logo abaixo, na largura toda. */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:repeat(6,max-content)!important;grid-auto-rows:max-content!important;align-content:start!important;
+  grid-template-areas:"av mk" "av clima" "n1 n1" "fav fav" "n2 n2" "c4d c4d"!important;align-items:stretch!important;gap:10px!important;
+  max-width:1280px!important;margin:0 auto!important;width:auto!important}
+@media (min-width:600px){
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,220px)!important;
+    grid-template-areas:"av n1 mk" "av n1 clima" "fav fav fav" "n2 n2 n2" "c4d c4d c4d"!important;gap:12px!important}
+}
+@media (min-width:1000px){
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,250px)!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,200px)!important;
+    grid-template-areas:"av n1 mk" "av n1 clima" "fav fav fav" "n2 n2 n2" "c4d c4d c4d"!important}
+}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .col{display:contents!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .center{grid-area:av!important;order:0!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market{grid-area:mk!important;order:0!important;min-height:0!important;height:auto!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP{grid-area:clima!important;order:0!important;min-height:0!important;height:auto!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #matrix{grid-area:fav!important;order:0!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol{grid-area:n1!important;order:0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsTec{grid-area:n2!important;order:0!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #casa4dP{grid-area:c4d!important;order:0!important}
+/* a notícia principal ocupa a altura do avatar */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol .slides{flex:1 1 auto!important;min-height:200px!important}
+@media (max-width:599px){ html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol .slides{min-height:210px!important} }
+
+/* card do avatar: o avatar inteiro ocupa o card; microfone pequeno no peito */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .center{
+  display:block!important;position:relative!important;padding:0!important;overflow:hidden!important;border-radius:22px!important;
+  aspect-ratio:4/5!important;min-height:0!important;height:auto!important;width:auto!important;align-self:stretch!important;
+  background:var(--dashCard,rgba(255,255,255,.06))!important;border:1px solid var(--dashBorda,rgba(255,255,255,.12))!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24)!important;box-sizing:border-box!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .orbWrap,html body #hud#hud#hud#hud#hud.com-rosto[data-tab="dashboard"] .orbWrap{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;margin:0!important;
+  border-radius:0!important;box-shadow:none!important;background:transparent!important;top:0!important;left:0!important;display:block!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;
+  background:transparent!important;overflow:hidden!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;box-shadow:none!important;transform:none!important}
+/* a foto do avatar é ampliada para o corpo (sem as sobras transparentes) ocupar a largura do card, apoiado embaixo */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img{
+  position:absolute!important;top:auto!important;right:auto!important;bottom:0!important;height:auto!important;max-width:none!important;max-height:none!important;
+  object-fit:fill!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;transform:none!important}
+/* zoom pedido pelo Leandro 09/12 16h26: rosto maior e mais alto, roupa até o fim do card, cabelo-topo = queixo-microfone */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:240%!important;left:-70%!important;bottom:-11%!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:140%!important;left:-20%!important;bottom:-4%!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face video,
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:50% 100%!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;transform:none!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #rings,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face #cv,
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .scan,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #ledaSaturno,
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .deck,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .boot{display:none!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"]>.mic{display:none!important}
+
+#hud .dashFala{display:none}
+html body #hud[data-tab="dashboard"] .dashFala{display:block;position:absolute;left:50%;bottom:var(--micBaixo,12%);transform:translateX(-50%);z-index:8}
+#hud .dashFala .dfTxt{display:none!important}
+#hud .dashFala .dfMic{--neon:var(--micNeon,#E1FE06);position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--neon);
+  background:rgba(0,0,0,.38);color:var(--neon);display:grid;place-items:center;padding:0;cursor:pointer;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,box-shadow .2s,transform .15s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 0 10px rgba(0,0,0,.35)}
+#hud .dashFala .dfMic svg{width:20px;height:20px;fill:currentColor}
+#hud .dashFala .dfMic:active{transform:scale(.94)}
+/* ligado: cheio, neon fluorescente (laranja na Leda, amarelo no Felyx); tocar deixa mudo */
+#hud .dashFala .dfMic[data-on="1"]{background:var(--neon);color:#0B0806;box-shadow:0 0 10px var(--neon),0 0 26px var(--neon)}
+/* mudo: volta ao contorno, com o risco de mudo */
+#hud .dashFala .dfMic[data-on="1"][data-mudo="1"]{background:rgba(0,0,0,.45);color:var(--neon);box-shadow:0 0 8px rgba(0,0,0,.4)}
+#hud .dashFala .dfMic[data-on="1"][data-mudo="1"]::after{content:"";position:absolute;width:26px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+#hud .dashFala .dfMic:disabled{opacity:.5}
+@media (max-width:520px){ #hud .dashFala .dfMic{width:38px;height:38px} #hud .dashFala .dfMic svg{width:18px;height:18px} }
+
+/* cotações e clima: cards pequenos com fonte grande (15h, Leandro) */
+html body #hud[data-tab="dashboard"] #market .pf{display:none!important}
+html body #hud[data-tab="dashboard"] #market .row .nm small{display:none!important}
+html body #hud[data-tab="dashboard"] #market .row .av{display:none!important}
+html body #hud[data-tab="dashboard"] #market .ph .pr,html body #hud[data-tab="dashboard"] #climaP .ph .pr{display:none!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP{padding:10px 12px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .ph,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .ph{padding:0 0 4px!important;margin:0!important;min-height:0!important}
+html body #hud[data-tab="dashboard"] #market .ph .k,html body #hud[data-tab="dashboard"] #climaP .ph .k{letter-spacing:.06em!important;font-size:.72rem!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .rows{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;margin:0!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:space-between!important;gap:8px!important;padding:5px 0!important;min-height:0!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm{flex:none!important;max-width:none!important;overflow:visible!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:.92rem!important;white-space:nowrap!important;opacity:.85}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .vals{display:flex!important;align-items:baseline!important;gap:6px!important;max-width:none!important;overflow:visible!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.25rem!important;white-space:nowrap!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .chg{display:none!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox{padding:0!important;gap:10px!important;align-items:center!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox b{font-size:2.3rem!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox span{font-size:1rem!important;line-height:1.15!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox small{display:none!important}
+/* telefone: coluna estreita; cotação numa linha só (nome e valor), fonte ainda maior que antes */
+@media (max-width:599px){
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP{padding:8px 10px!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .ph .k,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .ph .k{font-size:.6rem!important;letter-spacing:.03em!important;display:block!important;max-width:100%!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row{padding:4px 0!important;gap:4px!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:.72rem!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.02rem!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val>b{display:none!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox b{font-size:1.9rem!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox span{font-size:.8rem!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol{min-height:270px!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol .slides{flex:0 0 210px!important;height:210px!important}
+}
+/* a notícia nunca encolhe abaixo do conteúdo (no telefone ela invadia os Favoritos) */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsTec{max-height:none!important;overflow:hidden!important}
+
+/* nenhum texto sobre o microfone em nenhuma tela ("Fale com ..." embaixo do microfone da aba principal) */
+html body #hud#hud[data-tab]>.mic::after{content:none!important;display:none!important}
+
+/* Duo fechado e telas com coluna de sistema numa lateral (09/12, Leandro): margens iguais dos dois lados,
+   para Hoje/Dashboard e Ambientes ficarem centralizados e não encostados num canto. */
+html body #hud#hud#hud#hud#hud:is([data-tab="dashboard"],[data-tab="rooms"])>.stage{
+  --ladoIgual:max(10px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  left:var(--ladoIgual)!important;right:var(--ladoIgual)!important}
+
+/* 09/12 18h15 (Leandro): com o rosto vivo (Simli) o card mostrava o quadro inteiro encolhido e o microfone caía no queixo.
+   O quadro do Simli (quadrado) passa a ter o mesmo enquadramento da foto parada: mesmo tamanho de rosto, sem salto. */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
+  width:150%!important;height:auto!important;aspect-ratio:1/1!important;left:-25%!important;right:auto!important;bottom:-11%!important;object-fit:fill!important}
+html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:140%!important;left:-20%!important;bottom:-4%!important}
