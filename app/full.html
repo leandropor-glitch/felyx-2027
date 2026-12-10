@@ -2935,6 +2935,12 @@ vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEve
 html body #hud#hud#hud#hud#hud#hud#hud .news .slides{flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/10!important;max-height:340px!important;position:relative!important;overflow:hidden!important;border-radius:12px}
 html body #hud#hud#hud#hud#hud#hud#hud .news{height:auto!important;min-height:0!important;max-height:none!important;align-self:start!important;flex:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud .news .slide img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+/* 10/12/2026 noite: na aba Tech News, as 4 primeiras manchetes em lista (cada uma no seu card), em vez do carrossel único. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slides{aspect-ratio:auto!important;max-height:none!important;display:grid!important;grid-template-columns:1fr;gap:12px;overflow:visible!important;border-radius:0}
+@media(min-width:700px){html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slides{grid-template-columns:1fr 1fr}}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{position:relative!important;inset:auto!important;opacity:1!important;pointer-events:auto!important;aspect-ratio:16/10;border-radius:12px;overflow:hidden;display:block!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
 </body>
 </html>
