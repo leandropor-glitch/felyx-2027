@@ -612,7 +612,6 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #market{order:3!important;grid-
 html body #hud#hud#hud#hud[data-tab="dashboard"] #newsPol{order:4!important;grid-area:auto!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:230px!important;max-height:none!important;flex:none!important}
 html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec{order:5!important;grid-area:auto!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:230px!important;max-height:none!important;flex:none!important}
 html body #hud#hud#hud#hud[data-tab="dashboard"] #climaP{order:6!important;grid-area:auto!important;flex:none!important}
-html body #hud#hud#hud#hud[data-tab="dashboard"] #casa4dP{order:7!important;grid-area:auto!important;flex:none!important}
 </style>
 <style>/* 09/12/2026 (Leandro): avatar recortado ("vetorizado"), sem quadrado: o fundo de bolinhas aparece atrás. */
 html body #hud .face,html body #hud .orbWrap .face{background:transparent!important}
@@ -627,7 +626,25 @@ html body #hud>.appTabs button[data-tab-target="home"]{--ic:url("data:image/svg+
 html body #hud>.appTabs button[data-tab-target="rooms"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
 html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
 </style>
-<link rel="stylesheet" href="tema-2027.css?v=1"><script src="tema-2027.js?v=1"></script></head>
+<link rel="stylesheet" href="tema-2027.css?v=1"><script src="tema-2027.js?v=1"></script><style id="abas-2027">
+html body #hud>.appTabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html body #hud>.appTabs button{min-width:0;padding-inline:2px;white-space:nowrap}
+@media(max-width:380px){
+  html body #hud>.appTabs{gap:4px;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+  html body #hud>.appTabs button{font-size:.64rem!important;letter-spacing:normal!important}
+}
+#hud #casa4dP{display:none}
+#hud[data-tab="casa4d"]>:is(.top,.stage,.bottom,.moreView){display:none!important}
+#hud[data-tab="casa4d"]>#casa4dP{display:block;width:min(100%,720px);margin-inline:auto}
+html:not([data-google-house="verified"]) #casa4dP .c4dBtn,
+html[data-google-house="verified"] #casa4dConnect{display:none}
+#casa4dConnect{margin:0 12px 12px}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
+#hud[data-tab="news"] :is(#newsPol,#climaP,#weather,#matrix,#market){display:none!important}
+#hud>.appTabs button[data-tab-target="news"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M8 9h8m-8 3h8m-8 3h5'/%3E%3C/svg%3E")}
+#hud>.appTabs button[data-tab-target="casa4d"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'/%3E%3C/svg%3E")}
+</style>
+</head>
 <body>
 <script src="abertura.js?v=20261209b" onerror="var s=document.getElementById('abPre');if(s)s.remove()" data-nome="FELYX" data-cor="#E7FD53" data-img="felyx-ombros-recorte.webp?v=20261209c" data-alvo="#hud[data-tab=&quot;home&quot;] .retrato"></script>
 
@@ -662,10 +679,6 @@ html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image
       <section class="panel clima" id="climaP" aria-label="Clima">
         <div class="ph"><span class="k"><i></i>clima · rio de janeiro</span><span class="pr" id="climaWhen">carregando</span></div>
         <div class="climaBox"><b id="climaT">—</b><div><span id="climaD">—</span><small id="climaX"></small></div></div>
-      </section>
-      <section class="panel casa4d" id="casa4dP" aria-label="Casa 4D">
-        <div class="ph"><span class="k"><i></i>casa 4d</span><span class="pr">veja sua casa em 4D</span></div>
-        <a class="c4dBtn" href="casa4d/">Abrir minha Casa 4D</a>
       </section>
       <section class="panel news" id="newsPol" aria-label="Notícias de política">
         <div class="ph"><span class="k"><i></i>política</span><span class="pr">brasil · mundo</span></div>
@@ -721,7 +734,18 @@ html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a1 1 0 1 1 2 0 8 8 0 0 1-7 7.93V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.07A8 8 0 0 1 4 11a1 1 0 1 1 2 0 6 6 0 0 0 12 0z"/></svg>
     </button>
   <div id="addSheet" hidden role="dialog" aria-modal="true" aria-label="Adicionar"><div class="box"><h3 id="addTitulo">Adicionar aos favoritos</h3><p style="margin:-6px 0 0;opacity:.65;font-size:.85rem">O que você quer adicionar?</p><div class="tabs" role="tablist"><button type="button" data-k="cena" aria-selected="true">Cenas</button><button type="button" data-k="aparelho" aria-selected="false">Dispositivos</button><button type="button" data-k="controle" aria-selected="false">Controle remoto</button></div><input type="search" id="addBusca" placeholder="Buscar" aria-label="Buscar"><div class="lista" id="addLista" role="listbox"></div><div class="rod"><button type="button" id="addAtualizar">Atualizar dispositivos e cenas</button><button type="button" id="addFechar">Fechar</button></div></div></div>
-  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Felyx</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button><button type="button" role="tab" data-tab-target="casa4d" aria-selected="false">Casa 4D</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button></nav>
+  <section class="panel casa4d" id="casa4dP" role="tabpanel" aria-label="Casa 4D">
+    <div class="ph"><span class="k"><i></i>Casa 4D</span></div>
+    <a class="c4dBtn" href="casa4d/">Abrir Casa 4D</a>
+    <button class="pb" id="casa4dConnect" type="button">Vincular sua casa na aba Casa</button>
+  </section>
+  <nav class="appTabs" role="tablist" aria-label="Navegação principal">
+    <button type="button" role="tab" data-tab-target="home" aria-selected="true">Felyx</button>
+    <button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button>
+    <button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button>
+    <button type="button" role="tab" data-tab-target="news" aria-selected="false">Tech News</button>
+    <button type="button" role="tab" data-tab-target="casa4d" aria-selected="false" aria-controls="casa4dP">Casa 4D</button>
+  </nav>
 </div>
 
 <script>
@@ -1259,6 +1283,7 @@ function renomearSala(velho,novo){VinciHouseV2.renameRoom(velho,novo);if(salas.e
 function salvarSala(){const novo=document.getElementById('rmName').value.trim().slice(0,22);if(!novo)return;const velho=salaEditando;salas.pavDe=salas.pavDe||{};{const pv=document.getElementById('rmPav').value;if(velho&&velho!==novo)delete salas.pavDe[velho];if(pv)salas.pavDe[novo]=pv;else delete salas.pavDe[novo];}salas.ocultas=salas.ocultas.filter(c=>c!==novo);if(!velho){if(!salas.extras.includes(novo))salas.extras.push(novo);}else if(velho!==novo)renomearSala(velho,novo);roomActive=novo;try{localStorage.setItem(roomStoreKey,novo)}catch(e){}saveSalas();saveTiles();fecharSala();renderMatrix();}
 function excluirSala(){const c=salaEditando;if(!c)return;if(salas.extras.includes(c))salas.extras=salas.extras.filter(x=>x!==c);else salas.ocultas.push(c);tiles.forEach(t=>{if(t.s===c||roomForTile(t)===c)t.s=roomConfig.semComodo||'Sem ambiente';});saveSalas();saveTiles();fecharSala();renderMatrix();}
 try{localStorage.removeItem('felyx.tab')}catch(e){}document.getElementById('hud').dataset.tab='home';scrollTo(0,0);
+document.getElementById('casa4dConnect').addEventListener('click', () => document.querySelector('[data-tab-target="rooms"]').click());
 document.querySelectorAll('[data-tab-target]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('hud').dataset.tab=b.dataset.tabTarget;document.querySelectorAll('[data-tab-target]').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));try{localStorage.setItem('felyx.tab',b.dataset.tabTarget)}catch(e){}renderMatrix()}));
 fetch('../vinci/comodos.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){roomConfig={...j,semComodo:"Sem ambiente"};renderMatrix()}}).catch(()=>{});
 
@@ -2881,7 +2906,7 @@ html body #hud .panel{background:linear-gradient(160deg,rgba(58,62,66,.62),rgba(
 html body #hud#hud#hud#hud #matrix{background:linear-gradient(160deg,rgba(58,62,66,.62),rgba(30,33,36,.78))!important;border:1px solid rgba(224,255,0,.22)!important;border-radius:16px!important;padding:12px 14px!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #hud{--dashCard:linear-gradient(160deg,rgba(58,62,66,.62),rgba(30,33,36,.78));--dashBorda:rgba(224,255,0,.22);--dashAcento:#E7FD53;--dashSobreAcento:#0A0B0C}
 </style>
-<link rel="stylesheet" href="dashboard-avatar.css?v=20261209i"><link rel="stylesheet" href="largura-total.css?v=20261209c"><script src="dashboard-avatar.js?v=20261209f" defer></script><script src="noticias-fotos.js?v=20261209e" defer></script>
+<link rel="stylesheet" href="dashboard-avatar.css?v=20261210d"><link rel="stylesheet" href="largura-total.css?v=20261209c"><script src="dashboard-avatar.js?v=20261209f" defer></script><script src="noticias-fotos.js?v=20261209e" defer></script>
 <script>/* 09/12/2026 tarde (Leandro): com o teclado aberto, só o teclado cobre a tela; o conteúdo vai até a borda do teclado, em pé e deitado (iPhone, Duo e iPad). */
 (function(){var vv=window.visualViewport;if(!vv)return;var t=0;
 var ALVOS='#login,dialog[open]';
@@ -2905,6 +2930,6 @@ function aj(){
 function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
 vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
 </script>
-<script src="sair-conta.js?v=20261210a" defer></script>
+<script src="sair-conta.js?v=20261210c" defer></script>
 </body>
 </html>

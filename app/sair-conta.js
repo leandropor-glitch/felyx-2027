@@ -24,7 +24,10 @@
   }
   function montar(){
     if(document.getElementById('contaSair')) return;
-    var ref=document.getElementById('casa4dP'); if(!ref||!ref.parentElement) return;
+    // 10/12/2026 (Claude): com a Casa 4D virando aba própria, o #casa4dP saiu do painel; o Logout fica no fim da coluna do Hoje.
+    var ref=document.getElementById('casa4dP'), col=document.querySelector('#hud .stage .col.left');
+    if(ref&&!ref.closest('.stage')) ref=col&&col.lastElementChild;
+    if(!ref||!ref.parentElement) return;
     var s=document.createElement('section'); s.className='panel contaSair'; s.id='contaSair';
     s.innerHTML='<div class="ph"><span class="k"><i></i>CONTA</span><span class="cs-tel"></span></div>'
       +'<button type="button" class="cs-bt">Logout</button>';

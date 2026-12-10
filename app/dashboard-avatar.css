@@ -127,3 +127,10 @@ html body #hud#hud#hud#hud#hud:is([data-tab="dashboard"],[data-tab="rooms"])>.st
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
   width:150%!important;height:auto!important;aspect-ratio:1/1!important;left:-25%!important;right:auto!important;bottom:-11%!important;object-fit:fill!important}
 html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:140%!important;left:-20%!important;bottom:-4%!important}
+/* 10/12/2026 (Leandro, prints do iPhone Duo): rosto um pouco maior e mais perto do topo do card, sem sobrar fundo em cima;
+   microfone um pouco mais baixo, no peito. Só aumenta a foto/rosto ao vivo; o resto do card não muda. */
+html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:262%!important;left:-81%!important;bottom:-17%!important}
+html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:156%!important;left:-28%!important;bottom:-15%!important}
+html body #hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:164%!important;left:-32%!important;bottom:-17%!important}
+html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:156%!important;left:-28%!important;bottom:-15%!important}
+html body #hud[data-tab="dashboard"] .dashFala{bottom:1.5%!important}
