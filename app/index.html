@@ -286,7 +286,39 @@ body.vision .tile,body.vision .chip{border-radius:28px}
 <script src="../vinci/senha-campos.js?v=4" defer></script><script src="session-expiry.js?v=1"></script>
 <style>/* 09/12/2026 (Leandro): avatar recortado, sem quadrado; o fundo do app aparece atrás. */.stage{background:transparent!important}.stage img{-webkit-mask-image:none!important;mask-image:none!important}</style>
 <script src="rosto-simli-adaptador.js?v=20261209d"></script>
-<link rel="stylesheet" href="tema-2027.css?v=1"><script src="tema-2027.js?v=1"></script></head>
+<link rel="stylesheet" href="tema-2027.css?v=1"><script src="tema-2027.js?v=1"></script>
+<style id="vinci-login-keyboard">
+#login.login-editing {
+  inset: var(--login-visible-top, 0px) 0 auto;
+  box-sizing: border-box;
+  height: var(--login-visible-height, 100dvh);
+  min-height: 0;
+  padding: 12px 16px 16px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+#login.login-editing .face { display: none; }
+#login.login-editing .box {
+  width: min(440px, 100%);
+  flex: none;
+  margin-top: 0;
+  gap: 10px;
+  zoom: 1;
+}
+#login.login-editing input {
+  font-size: max(16px, 1rem);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--acc);
+}
+</style>
+</head>
 <body>
 <script src="abertura.js?v=20261209b" onerror="var s=document.getElementById('abPre');if(s)s.remove()" data-nome="FELYX" data-cor="#E7FD53" data-img="felyx-ombros-recorte.webp?v=20261209c" data-alvo="img.face"></script>
 
@@ -1602,7 +1634,7 @@ avisarNativo('pronto', {});
 </script>
 <script>/* 09/12/2026 tarde (Leandro): com o teclado aberto, só o teclado cobre a tela; o conteúdo vai até a borda do teclado, em pé e deitado (iPhone, Duo e iPad). */
 (function(){var vv=window.visualViewport;if(!vv)return;var t=0;
-var ALVOS='#login,dialog[open]';
+var ALVOS='dialog[open]';
 function campo(el){return el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);}
 function limpar(b){if(!b||!b.dataset.tecl)return;b.style.top=b.style.height=b.style.bottom=b.style.maxHeight=b.style.paddingBottom=b.style.transform=b.style.margin='';delete b.dataset.tecl;}
 function aj(){
@@ -1622,6 +1654,43 @@ function aj(){
 }
 function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
 vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
+</script>
+
+<script>
+(function () {
+  const login = document.getElementById('login');
+  const viewport = window.visualViewport;
+  let frame = 0;
+
+  function fitLogin() {
+    frame = 0;
+    const input = document.activeElement;
+    if (login.hidden || !login.contains(input) || !input.matches('input, textarea')) {
+      login.classList.remove('login-editing');
+      login.style.removeProperty('--login-visible-top');
+      login.style.removeProperty('--login-visible-height');
+      return;
+    }
+    login.classList.add('login-editing');
+    login.style.setProperty('--login-visible-top', Math.max(0, viewport?.offsetTop ?? 0) + 'px');
+    login.style.setProperty('--login-visible-height', Math.max(1, viewport?.height ?? window.innerHeight) + 'px');
+    const panel = login.getBoundingClientRect();
+    const field = input.getBoundingClientRect();
+    if (field.top < panel.top + 12) login.scrollTop += field.top - panel.top - 12;
+    else if (field.bottom > panel.bottom - 12) login.scrollTop += field.bottom - panel.bottom + 12;
+  }
+
+  function scheduleFit() {
+    if (!frame) frame = requestAnimationFrame(fitLogin);
+  }
+
+  login.addEventListener('focusin', fitLogin);
+  login.addEventListener('focusout', scheduleFit);
+  viewport?.addEventListener('resize', scheduleFit);
+  viewport?.addEventListener('scroll', scheduleFit);
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('pageshow', scheduleFit);
+}());
 </script>
 </body>
 </html>
