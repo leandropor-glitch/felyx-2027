@@ -135,9 +135,14 @@ const bq=el('button');bq.id='cdQtd';bq.type='button';
 let medida='',qtd=0,teto=64;try{const q=Number(localStorage.getItem('vinci.cards.qtd'));if(OPCOES.includes(q))qtd=q;}catch(_){}
 function medir(){
  const g=grid.clientWidth||matrix.clientWidth-28;if(!(g>0))return;
- const toque=root.matchMedia('(pointer:coarse)').matches||/iPad|iPhone/.test(root.navigator.userAgent)||root.navigator.maxTouchPoints>1;
  const {innerWidth:w,innerHeight:h}=root;
  const {width:sw,height:sh}=root.screen;
+ // O iPhone Duo aberto usa 669x951 CSS px (951x669 deitado). Alguns
+ // WebViews não expõem pointer:coarse nem um user-agent de iPhone; usar
+ // apenas esses sinais deixava o Duo cair no padrão de 4 colunas.
+ const painelCurto=Math.min(sw||w,sh||h), painelLongo=Math.max(sw||w,sh||h);
+ const duoAberto=painelCurto>=640&&painelCurto<=710&&painelLongo>=900&&painelLongo<=1000;
+ const toque=root.matchMedia('(pointer:coarse)').matches||/iPad|iPhone/.test(root.navigator.userAgent)||root.navigator.maxTouchPoints>1||duoAberto;
  const nav=parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--vinci-nav-height'))||72;
  const altura=Math.max(MINIMO,h-nav-(h<500?56:150));
  const usa=Math.min(qtd,teto=limite({w,sw,sh,toque}));
