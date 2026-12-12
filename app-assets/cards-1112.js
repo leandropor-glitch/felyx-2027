@@ -63,6 +63,10 @@ function icone(nome,tipo){const n=sem(nome);for(const [r,i] of REGRAS)if(r.test(
 function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
  const curto=toque?Math.min(sw||w,sh||h):w;
  const deitado=w>h;
+  // No iPad mini/Duo deitado, a largura é a dimensão que deve definir o lado
+  // dos quadrados. A altura vira área rolável; usá-la como teto aqui encolhe
+  // todos os cards e deixa as margens laterais pretas que o usuário apontou.
+  const larguraPrioritaria=duo||(toque&&deitado&&curto<800);
  let c=4,linhas=0;
  if(toque&&curto>=600&&curto<800){
   c=deitado?8:6;
@@ -79,7 +83,7 @@ function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
  const ladoLargura=Math.floor((grade-vao*(c-1))/c);
  // No Duo aberto, a largura ocupa toda a tela; se forem necessarias mais linhas,
  // a lista rola verticalmente em vez de criar margens laterais.
- const lado=linhas?(duo?ladoLargura:Math.min(ladoLargura,Math.max(60,Math.floor((altura-vao*(linhas-1))/linhas)))):ladoLargura;
+ const lado=linhas?(larguraPrioritaria?ladoLargura:Math.min(ladoLargura,Math.max(60,Math.floor((altura-vao*(linhas-1))/linhas)))):ladoLargura;
  return {c,vao,lado,linhas};
 }
 /* 12/12 (Leandro): o cliente escolhe quantos cards cabem na tela, de 4 a 64. A grade sai sozinha para a tela em pé ou

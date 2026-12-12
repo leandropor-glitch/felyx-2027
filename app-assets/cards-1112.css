@@ -109,3 +109,71 @@ html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{fo
 #hud #matrix .ph .k #cdQtd{white-space:nowrap;min-height:38px;padding:6px 12px;border-radius:12px;border:2px solid var(--cd-cor);background:transparent;color:#fff;font:700 13px/1 inherit;font-size:13px;letter-spacing:0;text-transform:none;cursor:pointer;width:auto;position:relative;z-index:2}
 #cdMenu .cd-qtds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 4px 6px}#cdMenu .cd-qtds button{min-height:56px;border-radius:14px;border:2px solid var(--cd-cor);background:transparent;color:#fff;font:800 20px/1 inherit;font-size:20px;cursor:pointer}#cdMenu .cd-qtds button[data-qtd="0"]{grid-column:1/-1;font-size:16px}#cdMenu .cd-qtds button[aria-pressed="true"]{background:var(--cd-cor);color:var(--cd-tinta)}#cdMenu .cd-caixa p{margin:8px 4px 4px;font:500 14px/1.35 inherit;font-size:14px;color:#ddd}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile,html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.cd-ico,.cd-nome,.cd-star){transition:none!important}
+
+/* 12/12/2026 — iPad mini/Duo: usar a tela inteira na Casa.
+   A versão anterior deixava o painel estreito e calculava o lado do card pela
+   altura. Em paisagem isso criava uma faixa preta lateral e quadrados pequenos.
+   A área vertical continua rolável; a largura passa a ser a referência. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] > .stage {
+  inset-inline:4px!important;
+  padding-inline:0!important;
+  gap:4px!important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 2px 8px!important;
+  box-sizing:border-box!important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > .grid,
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > #grid {
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #grid {
+  justify-content:stretch!important;
+}
+
+/* Paisagem pequena: cabeçalho em duas colunas e sem o vazio vertical. */
+@media (orientation:landscape) and (max-width:1100px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] > .stage {
+    inset-block-start:max(4px,env(safe-area-inset-top))!important;
+    inset-block-end:calc(var(--abas-bottom,66px) + 4px)!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > .ph {
+    min-height:28px!important;
+    padding:0 2px 2px!important;
+    gap:4px!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top {
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-areas:"rooms account" "unassigned unassigned"!important;
+    gap:2px 8px!important;
+    margin-bottom:4px!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top > #ghome {
+    justify-self:end!important;
+    padding:0!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-navigation > nav {
+    min-height:30px!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #catBar {
+    margin:2px 0 5px!important;
+  }
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #catBar > button {
+    min-height:30px!important;
+    padding:4px 2px!important;
+  }
+}
+
+/* A vertical mini keeps the approved third-photo composition, but loses the
+   unnecessary internal side gutters. */
+@media (orientation:portrait) and (min-width:600px) and (max-width:1100px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > .ph {padding-inline:2px!important;}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top {margin-bottom:6px!important;}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #catBar {margin-bottom:7px!important;}
+}
