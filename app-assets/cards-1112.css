@@ -20,9 +20,9 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{display:-webkit-
 /* ligado: moldura branca e ponto aceso, sem perder a cor */
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]{box-shadow:inset 0 0 0 max(3px,calc(var(--cd-lado)*.035)) #fff!important}
 /* estrela: alvo grande, separada do toque do card */
-html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolute!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(38px,calc(var(--cd-lado)*.4))!important;display:grid!important;place-items:center;cursor:pointer;touch-action:manipulation;z-index:3;border-radius:0 0 0 40%}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolute!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(38px,calc(var(--cd-lado)*.4))!important;display:grid!important;place-items:center;cursor:pointer;touch-action:manipulation;z-index:3;border-radius:0 0 0 40%;background:var(--cd-cor)!important}
 /* contorno = não favorito; favorito = estrela cheia preta, sem sombra (Leandro, 12/12) */
-html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:max(25px,calc(var(--cd-lado)*.25));height:max(25px,calc(var(--cd-lado)*.25));fill:none;stroke:var(--cd-tinta);stroke-width:1.900;stroke-linejoin:round;pointer-events:none;overflow:visible}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:max(25px,calc(var(--cd-lado)*.25));height:max(25px,calc(var(--cd-lado)*.25));fill:none;stroke:#777!important;stroke-width:1.100;stroke-linejoin:round;pointer-events:none;overflow:visible}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star[aria-pressed="true"] svg{fill:#000!important;stroke:#000!important;stroke-width:1.500;filter:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.ctlTag,.rcIco){display:none!important}
