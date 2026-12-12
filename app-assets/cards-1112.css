@@ -177,3 +177,10 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #grid {
   html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top {margin-bottom:6px!important;}
   html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #catBar {margin-bottom:7px!important;}
 }
+/* 12/12 (Claude, pedido do Leandro): o menu do (…) é um popup pequeno no meio da tela, nunca em tela cheia,
+   longe da barra de status, com botão Voltar visível embaixo. */
+html body #cdMenu{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 28px) 24px calc(env(safe-area-inset-bottom,0px) + 28px)!important;box-sizing:border-box!important;background:rgba(0,0,0,.72)!important}
+html body #cdMenu[hidden]{display:none!important}
+html body #cdMenu>.cd-caixa{width:min(400px,calc(100vw - 48px))!important;max-width:400px!important;height:auto!important;min-height:0!important;max-height:min(78dvh,620px)!important;flex:0 0 auto!important;align-self:center!important;margin:0!important;overflow-y:auto!important;border-radius:22px!important;box-shadow:0 18px 60px rgba(0,0,0,.8)!important}
+html body #cdMenu .cd-op{min-height:48px!important}
+html body #cdMenu .cd-sair{display:block;width:100%;margin-top:10px;min-height:50px;border:2px solid var(--cd-cor)!important;border-radius:14px;background:transparent;color:#fff!important;font-weight:700;font-size:16px}

@@ -66,7 +66,10 @@ function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
   // No iPad mini/Duo deitado, a largura é a dimensão que deve definir o lado
   // dos quadrados. A altura vira área rolável; usá-la como teto aqui encolhe
   // todos os cards e deixa as margens laterais pretas que o usuário apontou.
-  const larguraPrioritaria=duo||(toque&&deitado&&curto<800);
+  // 12/12 (Claude, ordem do Leandro: ocupar a tela nos dois sentidos): em todo aparelho
+  // de toque a largura define o lado. Limitar pela altura (para caber 8x12 sem rolar)
+  // deixava cards de 71 px no iPad 11" com nomes cortados e meia tela vazia.
+  const larguraPrioritaria=duo||toque;
  let c=4,linhas=0;
  if(toque&&curto>=600&&curto<800){
   c=deitado?8:6;
@@ -381,9 +384,12 @@ function tela(qual){
  menu.replaceChildren(cx);
 }
 menu.addEventListener('click',e=>{if(e.target===menu)fecharMenu();});
+/* 12/12 (Claude): toda tela do menu tem saída. Na primeira, um Voltar embaixo que fecha; nas outras já existe o ‹ Voltar. */
+new MutationObserver(()=>{const cx=menu.querySelector('.cd-caixa');if(!cx||cx.querySelector('.cd-sair,.cd-volta'))return;const b=el('button','cd-sair','‹ Voltar');b.type='button';b.onclick=fecharMenu;cx.append(b);}).observe(menu,{childList:true,subtree:true});
 doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)fecharMenu();});
 const antigo=$('editor');if(antigo)antigo.hidden=true;
-if(typeof root.openEditor==='function')root.openEditor=i=>abrirMenu(i);   // toque longo e toque em edição também caem aqui
+// 12/12 (Leandro): arrastar a tela abria a edição (toque longo e toque no card caíam aqui). A edição só abre pelos três pontinhos (…), que chamam abrirMenu direto.
+if(typeof root.openEditor==='function')root.openEditor=()=>{};
 /* ---------- o widget usa o mesmo ícone (só em aplicativo que entende; os antigos ignoram) ---------- */
 function mandarIcones(){const h=root.webkit?.messageHandlers?.felyx;if(!h)return;const m={};tiles.forEach(t=>{if(t.ic&&D[t.ic]&&(t.googleSceneId||t.googleDeviceId))m[(t.googleSceneId?'cena:'+t.googleSceneId:'disp:'+t.googleDeviceId)]=t.ic;});try{h.postMessage({tipo:'widgetIcones',icones:m});}catch(_){}}
 medir();enfeitar();setTimeout(mandarIcones,2500);

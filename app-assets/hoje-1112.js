@@ -15,3 +15,9 @@ function mostrar(j){
 function ler(){fetch(URLC).then(function(r){if(!r.ok)throw 0;return r.json();}).then(mostrar).catch(function(){if(!box.children.length)box.textContent='Clima indisponível agora';});}
 ler();setInterval(function(){if(document.visibilityState==='visible')ler();},30*60e3);
 })();
+/* 12/12 (Claude): o card de conta (Logout) vai para o fim do Hoje, na largura toda; dentro da coluna do avatar ele ficava espremido. */
+(function(){
+'use strict';
+function mover(){var s=document.querySelector('#hud>.stage'),c=document.getElementById('contaSair');if(s&&c&&c.parentElement!==s)s.appendChild(c);}
+mover();var n=0,t=setInterval(function(){mover();if(++n>40)clearInterval(t);},250);
+})();

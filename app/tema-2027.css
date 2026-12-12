@@ -69,3 +69,13 @@ html[data-produto2027="leda"] [data-whatsapp]{display:none!important}
 #hud:not([data-tab="home"]) #saturno2027{display:none}
 
 @media (prefers-reduced-motion:reduce){#fundo2027 .orbe,#fundo2027::after,#saturno2027,#saturno2027 *{animation:none!important}}
+
+/* 12/12 (Claude, pedido do Leandro): fundo do Felyx com textura discreta como o da Leda, mas diferente:
+   preto com quadriculado cinza fino, em todas as abas. Sem bolinhas verdes soltas. */
+html[data-produto2027="felyx"] #fundo2027{background:radial-gradient(60% 40% at 15% 0%,rgba(231,253,83,.07),transparent 70%),#000!important}
+html[data-produto2027="felyx"] #fundo2027::after{background-image:
+  linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px),
+  radial-gradient(rgba(255,255,255,.22) 1.1px,transparent 1.6px)!important;
+  background-size:26px 26px,26px 26px,26px 26px!important;background-position:0 0,0 0,-.5px -.5px!important}
+html[data-produto2027="felyx"] #fundo2027 .orbe{display:none!important}

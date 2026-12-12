@@ -29,7 +29,17 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .
   html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:172%!important;left:-36%!important}
   html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:196%!important;left:-48%!important}
 }
-@media(min-width:840px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+@media (min-width:840px) and (orientation:landscape),(min-width:1100px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
   grid-template-areas:"av av av mk mk mk mk clima clima clima clima clima" "n1 n1 n1 n1 n1 n1 n2 n2 n2 n2 n2 n2" "fav fav fav fav fav fav fav fav fav fav fav fav" "c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d"!important}
   html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.7rem!important}}
 @media(min-width:1000px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .rows{flex:1!important;justify-content:space-evenly!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:2.1rem!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:1.15rem!important}#hoClima{font-size:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}#hoClima .a b{font-size:64px}#hoClima .a span{font-size:20px}#hoClima dt,#hoClima .d i,#hoClima .d em{font-size:14px}#hoClima dd,#hoClima .d b{font-size:21px}}
+
+/* 12/12 (Claude): iPad em pé — as 4 notícias inteiras acima da barra de abas, sem rolar. Foto mais baixa (16:6). */
+@media (orientation:portrait) and (min-width:600px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){aspect-ratio:16/6!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .tt{-webkit-line-clamp:2!important}
+}
+/* 12/12 (Claude): card de conta (Logout) na largura toda do Hoje; antes caía numa coluna de 1/12 e quebrava "CON/TA". */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair{grid-column:1/-1!important;grid-row:auto!important;grid-area:auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:16px!important;padding:12px 14px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .ph{flex:1 1 auto!important;margin:0!important;padding:0!important;white-space:nowrap}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .cs-bt{width:auto!important;flex:none!important;margin:0!important;padding:12px 22px!important}
