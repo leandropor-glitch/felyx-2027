@@ -5,6 +5,8 @@
 html[data-cards="leda"]{--cd-cor:#FF6A00;--cd-tinta:#120600;--cd-chao:#150D08}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{background:var(--cd-chao)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid color-mix(in srgb,var(--cd-cor) 45%,#000)!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid{display:grid!important;grid-template-columns:repeat(var(--cd-cols),var(--cd-trilho,minmax(0,1fr)))!important;justify-content:center!important;gap:var(--cd-vao,10px)!important;grid-auto-rows:auto!important;align-items:start!important}
+html[data-cd-duo] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{padding:4px 4px 10px!important}
+html[data-cd-duo] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix .grid{padding:0!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile{
   grid-column:auto!important;position:relative!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;
   flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;gap:2px!important;text-align:left!important;
@@ -20,7 +22,7 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{display:-webkit-
 /* ligado: moldura branca e ponto aceso, sem perder a cor */
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]{box-shadow:inset 0 0 0 max(3px,calc(var(--cd-lado)*.035)) #fff!important}
 /* estrela: alvo grande, separada do toque do card */
-html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolute!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(38px,calc(var(--cd-lado)*.4))!important;display:grid!important;place-items:center;cursor:pointer;touch-action:manipulation;z-index:3;border-radius:0 0 0 40%;background:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolute!important;top:4%!important;right:4%!important;left:auto!important;bottom:auto!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(38px,calc(var(--cd-lado)*.4))!important;display:grid!important;place-items:center;cursor:pointer;touch-action:manipulation;z-index:3;border-radius:40%;background:var(--cd-cor)!important}
 /* contorno = não favorito; favorito = estrela cheia preta, sem sombra (Leandro, 12/12) */
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:max(25px,calc(var(--cd-lado)*.25));height:max(25px,calc(var(--cd-lado)*.25));fill:none;stroke:#777!important;stroke-width:1.100;stroke-linejoin:round;pointer-events:none;overflow:visible}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star[aria-pressed="true"] svg{fill:#000!important;stroke:#000!important;stroke-width:1.500;filter:none!important}

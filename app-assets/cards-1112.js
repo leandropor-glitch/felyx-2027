@@ -60,7 +60,7 @@ const REGRAS=[
 const TIPOS={scene:'sparkles',cena:'sparkles',light:'lightbulb.fill',outlet:'poweroutlet.type.b.fill',smartplug:'poweroutlet.type.b.fill',switch:'lightswitch.on',fan:'fan.fill',ar:'snowflake',air_conditioner:'snowflake',thermostat:'snowflake',tv:'tv.fill'};
 function icone(nome,tipo){const n=sem(nome);for(const [r,i] of REGRAS)if(r.test(n))return i;return TIPOS[String(tipo||'').toLowerCase()]||'lightbulb.fill';}
 /* ---------- quantos por linha ---------- */
-function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h}){
+function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
  const curto=toque?Math.min(sw||w,sh||h):w;
  const deitado=w>h;
  let c=4,linhas=0;
@@ -77,7 +77,9 @@ function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h}){
  while(c>2&&(grade-(c-1)*5)/c<60)c--;
  const vao=vaoDe(grade/c);
  const ladoLargura=Math.floor((grade-vao*(c-1))/c);
- const lado=linhas?Math.min(ladoLargura,Math.max(60,Math.floor((altura-vao*(linhas-1))/linhas))):ladoLargura;
+ // No Duo aberto, a largura ocupa toda a tela; se forem necessarias mais linhas,
+ // a lista rola verticalmente em vez de criar margens laterais.
+ const lado=linhas?(duo?ladoLargura:Math.min(ladoLargura,Math.max(60,Math.floor((altura-vao*(linhas-1))/linhas)))):ladoLargura;
  return {c,vao,lado,linhas};
 }
 /* 12/12 (Leandro): o cliente escolhe quantos cards cabem na tela, de 4 a 64. A grade sai sozinha para a tela em pé ou
@@ -152,7 +154,8 @@ function medir(){
  const usa=Math.min(qtd,teto=limite({w,sw,sh,toque}));
  // Se a WKWebView manteve screen antigo, a grade também precisa receber o viewport real.
  const gradeSw=duoAberto?w:sw, gradeSh=duoAberto?h:sh;
- const {c,vao,lado,linhas=0}=usa?arranjo(usa,g,altura):gradeAutomatica({w,h,sw:gradeSw,sh:gradeSh,toque,grade:g,altura});
+ doc.documentElement.toggleAttribute('data-cd-duo',duoAberto);
+ const {c,vao,lado,linhas=0}=usa?arranjo(usa,g,altura):gradeAutomatica({w,h,sw:gradeSw,sh:gradeSh,toque,grade:g,altura,duo:duoAberto});
  const m=[c,vao,lado,usa,linhas].join();rotuloQtd();
  if(m===medida)return;medida=m;const s=doc.documentElement.style;
  s.setProperty('--cd-cols',c);s.setProperty('--cd-vao',vao+'px');s.setProperty('--cd-lado',lado+'px');doc.documentElement.dataset.cdCols=c;
