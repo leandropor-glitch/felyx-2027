@@ -1,0 +1,109 @@
+/* 11/12/2026 (Leandro, "memorize e não retroceda"): cards QUADRADOS, cor SÓLIDA fluorescente (Felyx amarelo, Leda laranja),
+   sem vidro, INVERTE as cores ao acionar (12/12), ícone pelo nome e estrela grande. Mesmo arquivo em felyx-2027 e leda-2027.
+   A grade se adapta ao aparelho e à orientação em cards-1112.js. */
+:root{--cd-cor:#EEFF00;--cd-tinta:#0B0C00;--cd-chao:#0B0C0D;--cd-cols:4;--cd-lado:84px}
+html[data-cards="leda"]{--cd-cor:#FF6A00;--cd-tinta:#120600;--cd-chao:#150D08}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{background:var(--cd-chao)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid color-mix(in srgb,var(--cd-cor) 45%,#000)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid{display:grid!important;grid-template-columns:repeat(var(--cd-cols),var(--cd-trilho,minmax(0,1fr)))!important;justify-content:center!important;gap:var(--cd-vao,10px)!important;grid-auto-rows:auto!important;align-items:start!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile{
+  grid-column:auto!important;position:relative!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;gap:2px!important;text-align:left!important;
+  padding:calc(var(--cd-lado)*.1)!important;border-radius:calc(var(--cd-lado)*.17)!important;border:0!important;
+  background:var(--cd-cor)!important;color:var(--cd-tinta)!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none;overflow:hidden!important;-webkit-tap-highlight-color:transparent}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile::before,html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile::after{content:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-ico{display:block!important;flex:none;width:calc(var(--cd-lado)*.36)!important;height:calc(var(--cd-lado)*.36)!important;color:var(--cd-tinta);pointer-events:none}
+.cd-ico svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cd-ico svg .c{fill:currentColor;stroke:none}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;width:100%!important;margin:0!important;padding:0!important;
+  color:var(--cd-tinta)!important;font-size:clamp(10.5px,calc(var(--cd-lado)*.128),21px)!important;font-weight:700!important;line-height:1.12!important;letter-spacing:0!important;text-align:left!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;hyphens:auto;pointer-events:none}
+/* ligado: moldura branca e ponto aceso, sem perder a cor */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]{box-shadow:inset 0 0 0 max(3px,calc(var(--cd-lado)*.035)) #fff!important}
+/* estrela: alvo grande, separada do toque do card */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolute!important;top:0!important;right:0!important;left:auto!important;bottom:auto!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(38px,calc(var(--cd-lado)*.4))!important;display:grid!important;place-items:center;cursor:pointer;touch-action:manipulation;z-index:3;border-radius:0 0 0 40%}
+/* contorno = não favorito; dourada com brilho = favorito (Leandro, 11/12) */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:max(25px,calc(var(--cd-lado)*.25));height:max(25px,calc(var(--cd-lado)*.25));fill:none;stroke:var(--cd-tinta);stroke-width:1.900;stroke-linejoin:round;pointer-events:none;overflow:visible}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star[aria-pressed="true"] svg{fill:url(#cdOuro);stroke:#5A3A00;stroke-width:1.500;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #FFF3B0)}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.ctlTag,.rcIco){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-res="fail"]{box-shadow:inset 0 0 0 4px #D60000!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
+#grid>.tile .scene-result:not(:empty){background:#B00000!important;color:#fff!important}
+/* edição */
+html body #hud#hud#hud#hud#hud#hud#hud#hud .matrix[data-edit="1"] #grid>.tile,html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix[data-edit="1"] #grid>.tile{touch-action:pan-y!important;cursor:grab!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-marca svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-marcado>.cd-marca{background:var(--cd-tinta);color:#fff}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-marcado{box-shadow:inset 0 0 0 max(4px,calc(var(--cd-lado)*.045)) #fff!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-saindo{opacity:.35!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-alvo{outline:4px solid #fff!important;outline-offset:3px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pasta{outline:4px dashed #fff!important;outline-offset:3px!important;transform:scale(1.06)}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.addTile{background:transparent!important;border:2.5px dashed var(--cd-cor)!important;color:var(--cd-cor)!important;align-items:center!important;justify-content:center!important;font-size:calc(var(--cd-lado)*.4)!important}
+#cdBarra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px;font:600 14px/1.25 inherit;color:#fff}
+#cdBarra[hidden]{display:none!important}
+#cdBarra button,#cdBandeja button,#cdNovo button,#cdAviso button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--cd-cor);background:transparent;color:#fff;cursor:pointer}
+#cdBarra button[aria-pressed="true"],#cdBandeja button.cheio,#cdNovo button.cheio{background:var(--cd-cor);color:var(--cd-tinta)}
+#cdBarra .cd-dica{flex:1 1 100%;font-weight:500;opacity:.92}
+#cdBandeja{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(var(--vinci-nav-height,72px) + 8px);z-index:9000;background:#000;border:2px solid var(--cd-cor);border-radius:18px;padding:12px;color:#fff;font:600 14px/1.25 inherit;font-family:inherit;box-shadow:0 14px 44px rgba(0,0,0,.75)}
+#cdBandeja[hidden]{display:none!important}
+#cdBandeja .cd-linha{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding:3px;-webkit-overflow-scrolling:touch;flex-wrap:wrap;max-height:30vh;overflow-y:auto}
+#cdBandeja button{flex:none;min-height:50px}
+#cdBandeja button.cd-alvo,#roomBar button.cd-alvo{background:#fff!important;color:#000!important;border-color:#fff!important}
+#cdFantasma{position:fixed;left:0;top:0;z-index:9500;pointer-events:none;width:92px;height:92px;border-radius:18px;background:var(--cd-cor);color:var(--cd-tinta);display:grid;place-items:center;box-shadow:6px 6px 0 -1px color-mix(in srgb,var(--cd-cor) 70%,#000),0 16px 36px rgba(0,0,0,.65)}
+#cdFantasma .cd-ico{width:44px;height:44px;display:block}#cdFantasma b{position:absolute;right:-10px;top:-10px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#fff;color:#000;display:grid;place-items:center;font:800 15px/1 system-ui;box-sizing:border-box}
+#cdNovo{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:20px}
+#cdNovo form{width:min(420px,100%);box-sizing:border-box;background:#0E0E0E;border:2px solid var(--cd-cor);border-radius:20px;padding:20px;color:#fff;font:600 15px/1.35 inherit}
+#cdNovo input{width:100%;box-sizing:border-box;font:700 18px/1.2 inherit;font-size:18px;margin:12px 0;padding:13px;border-radius:12px;border:2px solid #777;background:#000;color:#fff}
+#cdNovo .cd-fim{display:flex;gap:10px;justify-content:flex-end}
+#cdAviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--vinci-nav-height,72px) + 14px);z-index:9400;display:flex;align-items:center;gap:12px;background:#fff;color:#000;border-radius:14px;padding:8px 8px 8px 16px;font:700 15px/1.25 inherit;font-family:inherit;max-width:calc(100vw - 28px);box-sizing:border-box;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+#cdAviso[hidden]{display:none!important}#cdAviso button{border-color:#000;color:#000;min-height:40px}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-marca{display:none!important}
+/* … : opções do card, à direita, entre a estrela e o nome */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais{position:absolute!important;right:0!important;left:auto!important;top:38%!important;margin:0!important;padding:0!important;max-width:none!important;width:max(38px,calc(var(--cd-lado)*.4))!important;height:max(24px,calc(var(--cd-lado)*.22))!important;display:grid!important;place-items:center;cursor:pointer;z-index:3;touch-action:manipulation}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais svg{width:max(21px,calc(var(--cd-lado)*.21));height:max(7px,calc(var(--cd-lado)*.07));fill:var(--cd-tinta);pointer-events:none}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.cd-mais,.cd-star){display:none!important}
+#editor{display:none!important}
+#cdMenu{position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.66);display:grid;place-items:center;padding:16px}
+#cdMenu[hidden]{display:none!important}
+#cdMenu .cd-caixa{width:min(370px,100%);max-height:calc(100dvh - 60px);overflow-y:auto;box-sizing:border-box;background:#0E0E0E;border:2px solid var(--cd-cor);border-radius:22px;padding:12px;color:#fff;font-family:inherit}
+#cdMenu .cd-topo{display:flex;align-items:center;gap:12px;background:var(--cd-cor);color:var(--cd-tinta);border-radius:14px;padding:10px 12px;margin-bottom:6px;font-size:18px}
+#cdMenu .cd-topo .cd-ico{width:34px;height:34px;display:block;flex:none}#cdMenu .cd-topo b{flex:1;min-width:0}
+#cdMenu button{font:inherit;cursor:pointer;color:inherit}
+#cdMenu .cd-x{width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:transparent;font-size:20px;font-weight:700}
+#cdMenu .cd-op{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 12px;border:0;border-bottom:1px solid #333;background:transparent;text-align:left;font-weight:600;font-size:16px}
+#cdMenu .cd-op:last-child{border-bottom:0}#cdMenu .cd-op small{font-size:13px;color:var(--cd-cor)}#cdMenu .cd-volta{color:var(--cd-cor)}#cdMenu .cd-fora{color:#FF9A9A}
+#cdMenu form{display:flex;gap:8px;padding:12px 4px 4px}#cdMenu input{flex:1;min-width:0;font:700 18px/1.2 inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #777;background:#000;color:#fff}
+#cdMenu .cheio{background:var(--cd-cor);color:var(--cd-tinta);border:0;border-radius:12px;padding:0 16px;font-weight:700}
+#cdMenu .cd-grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 4px 4px}
+#cdMenu .cd-grade button{aspect-ratio:1;padding:22%;border:0;border-radius:13px;background:var(--cd-cor);color:var(--cd-tinta)}
+#cdMenu .cd-grade button[aria-pressed="true"]{box-shadow:0 0 0 3px #fff}
+#cdMenu .cd-grade .cd-auto{grid-column:span 2;aspect-ratio:auto;padding:4px;background:#222;color:#fff;font-weight:700;font-size:14px}
+#cdMenu :focus-visible{outline:3px solid #fff;outline-offset:1px}
+#grid .tile,#grid .tile *,#cdMenu *,#cdBarra *,#cdBandeja *,#cdAviso *{touch-action:manipulation}
+/* marcando: uma fila só, que rola para o lado, para não cobrir os cards; e folga embaixo para alcançar a última linha */
+#cdBandeja.cd-fila .cd-linha{flex-wrap:nowrap;overflow-y:hidden;max-height:none}
+#cdBandeja.cd-fila{padding:8px 10px}#cdBandeja.cd-fila button{min-height:46px}#cdBandeja.cd-fila .cd-linha{margin-top:4px}
+#cdBandeja .cd-linha *{touch-action:pan-x}
+html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{padding-bottom:150px!important}
+html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-marca{display:grid!important;place-items:center;position:absolute!important;left:auto!important;bottom:auto!important;right:7%!important;top:7%!important;margin:0!important;padding:0!important;width:max(28px,calc(var(--cd-lado)*.28))!important;height:max(28px,calc(var(--cd-lado)*.28))!important;border-radius:50%;border:2.500px solid var(--cd-tinta);color:transparent!important;pointer-events:none;box-sizing:border-box;background:transparent}
+html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-marcado>.cd-marca{background:var(--cd-tinta)!important;color:#fff!important}
+#cdMenu .cd-grade svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cdMenu .cd-grade svg .c{fill:currentColor;stroke:none}
+#hud #matrix[data-edit="1"] .dicaOrdem{display:none!important}
+#cdBandeja.cd-topo2{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}
+/* 12/12 (Leandro): ao acionar não pisca branco, INVERTE: fundo preto, ícone e nome na cor do app */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pisca{background:#000!important;box-shadow:inset 0 0 0 max(2px,calc(var(--cd-lado)*.03)) var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pisca>:is(.cd-ico,.cd-nome){color:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pisca>.cd-star:not([aria-pressed="true"]) svg{stroke:var(--cd-cor)}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pisca>.cd-mais svg{fill:var(--cd-cor)}
+/* Em grades densas, a estrela e o menu continuam acessíveis. */
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{width:38px!important;height:38px!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:calc(var(--cd-lado)*.23)!important;height:calc(var(--cd-lado)*.23)!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais{top:auto!important;bottom:5px!important;width:25px!important;height:26px!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais svg{width:13px!important;height:5px!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile{padding:calc(var(--cd-lado)*.08)!important;padding-right:20px!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-ico{width:calc(var(--cd-lado)*.46)!important;height:calc(var(--cd-lado)*.46)!important}
+html[data-cd-mini] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{font-size:clamp(8.5px,calc(var(--cd-lado)*.17),11.5px)!important;-webkit-line-clamp:1!important;white-space:nowrap!important;display:block!important;text-overflow:ellipsis}
+#hud #matrix .ph .k{display:inline-flex!important;align-items:center;gap:8px;flex-wrap:nowrap}
+#hud #matrix .ph .k #cdQtd{white-space:nowrap;min-height:38px;padding:6px 12px;border-radius:12px;border:2px solid var(--cd-cor);background:transparent;color:#fff;font:700 13px/1 inherit;font-size:13px;letter-spacing:0;text-transform:none;cursor:pointer;width:auto;position:relative;z-index:2}
+#cdMenu .cd-qtds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 4px 6px}#cdMenu .cd-qtds button{min-height:56px;border-radius:14px;border:2px solid var(--cd-cor);background:transparent;color:#fff;font:800 20px/1 inherit;font-size:20px;cursor:pointer}#cdMenu .cd-qtds button[data-qtd="0"]{grid-column:1/-1;font-size:16px}#cdMenu .cd-qtds button[aria-pressed="true"]{background:var(--cd-cor);color:var(--cd-tinta)}#cdMenu .cd-caixa p{margin:8px 4px 4px;font:500 14px/1.35 inherit;font-size:14px;color:#ddd}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile,html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.cd-ico,.cd-nome,.cd-star){transition:none!important}

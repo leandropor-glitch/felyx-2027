@@ -501,7 +501,7 @@ input,select,textarea{font-size:16px!important}
   document.addEventListener('gesturechange', nao, { passive:false });
   document.addEventListener('touchmove', (e)=>{ if(e.touches && e.touches.length > 1) nao(e); if(typeof e.scale === 'number' && e.scale !== 1) nao(e); }, { passive:false });
   let ultimo = 0;
-  document.addEventListener('touchend', (e)=>{ const t = Date.now(); if(t - ultimo < 320 && !(e.target.closest && e.target.closest('input,textarea,select'))) nao(e); ultimo = t; }, { passive:false });
+  document.addEventListener('touchend', (e)=>{ const t = Date.now(); if(t - ultimo < 320 && !(e.target.closest && e.target.closest('input,textarea,select,#grid .tile,#cdMenu,#cdBarra,#cdBandeja,#cdAviso'))) nao(e); ultimo = t; }, { passive:false });
   // área segura: se o aparelho não informar (env = 0) num iPhone com ilha/entalhe, usa uma folga padrão
   function folgas(){
     const d = document.documentElement, sonda = document.createElement('div');
@@ -2890,7 +2890,7 @@ VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActi
 <link rel="stylesheet" href="layout-20261127.css?v=card-inset-20261127b">
 <script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
 <link rel="stylesheet" href="duo-layout-v2.css?v=amb-20261205b"><link rel="stylesheet" href="duo-avatar-v2.css?v=20261127-ombros-paisagem"><script src="duo-layout-v2.js?v=duo-conta-lateral" defer></script>
-<script src="../app-assets/house-editor.js?v=20261205-amb"></script>
+<script src="../app-assets/house-editor.js?v=20261212-cards"></script>
 <script>
 VinciHouseEditor.bind({getTiles:()=>tiles,getRooms:()=>listaSalas(),getSalas:()=>salas,
  getEdit:()=>editMode,setEdit:on=>setEdit(on),getEditing:()=>editing,
@@ -2942,5 +2942,6 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{posi
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
+<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261212-cards"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261212-cards"><script src="../app-assets/hoje-1112.js?v=20261212-cards" defer></script><script src="../app-assets/cards-1112.js?v=20261212-cards" defer></script>
 </body>
 </html>

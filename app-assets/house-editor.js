@@ -62,7 +62,7 @@ function bind(b){
  function valid(a,t){return a.type==='tile'&&(t.type==='tile'||t.type==='room')||a.type==='room'&&(t.type==='room'||t.type==='floor')||a.type==='floor'&&t.type==='floor'&&a.name&&t.name;}
  let drag=null,suppress=false;
  doc.addEventListener('pointerdown',e=>{
-  if(!b.getEdit()||e.button>0)return;const source=describe(e.target);if(!source||source.type==='room'&&source.name==='Favoritos'||source.type==='floor'&&!source.name)return;
+  if(!b.getEdit()||e.button>0||root.VinciCards&&root.VinciCards.cuida&&root.VinciCards.cuida(e))return;const source=describe(e.target);if(!source||source.type==='room'&&source.name==='Favoritos'||source.type==='floor'&&!source.name)return;
   b.cancelPress();e.stopPropagation();drag={source,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,target:null};
  },true);
  doc.addEventListener('pointermove',e=>{

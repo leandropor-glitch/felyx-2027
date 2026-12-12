@@ -1,0 +1,35 @@
+/* 11/12/2026 (Leandro): aba Hoje. Ao lado do avatar só cotações e clima completo; as 4 notícias embaixo, legíveis. Felyx e Leda. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:max-content!important;grid-auto-rows:max-content!important;align-content:start!important;
+  grid-template-areas:"av mk" "av clima" "n1 n1" "n2 n2" "fav fav" "c4d c4d"!important;gap:12px!important;align-items:stretch!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] :is(#market,#climaP){justify-content:flex-start!important;height:auto!important;min-height:0!important;min-width:0!important;padding:12px!important;background:#0B0C0D!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-cards="leda"] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] :is(#market,#climaP,.news){background:#150D08!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox{display:none!important}
+#hoClima{color:#fff;font-size:14px;line-height:1.25}
+#hoClima .a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#hoClima .a b{font-size:clamp(34px,5.400vw,50px);font-weight:700;line-height:1}#hoClima .a span{font-size:15px;font-weight:600}#hoClima .a span::first-letter{text-transform:uppercase}
+#hoClima dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:10px 0 0}#hoClima dt{font-size:12px;color:#C9C9C9}#hoClima dd{margin:0;font-size:16px;font-weight:700;white-space:nowrap}
+#hoClima .d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #3a3a3a;text-align:center}#hoClima .d i{display:block;font-style:normal;font-size:12px;color:#C9C9C9}#hoClima .d b{font-size:15px}#hoClima .d em{display:block;font-style:normal;font-size:12px;color:var(--cd-cor)}
+/* notícias: foto em cima, título embaixo em fundo liso, sem carrossel */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news{display:flex!important;flex-direction:column!important;min-height:0!important;height:auto!important;padding:12px!important;background:#0B0C0D!important;overflow:visible!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news :is(.pf,.bar,.tag,.shade,.ph .pr){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .ph{padding:0 0 8px!important;margin:0!important;min-height:0!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slides{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;aspect-ratio:auto!important;max-height:none!important;min-height:0!important;height:auto!important;margin:0!important;overflow:visible!important;background:transparent!important;border-radius:0!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide{position:relative!important;inset:auto!important;opacity:1!important;pointer-events:auto!important;display:flex!important;flex-direction:column!important;min-width:0;border-radius:14px;overflow:hidden;background:#1C1C1C}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide:nth-of-type(n+3){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){position:static!important;width:100%!important;height:auto!important;aspect-ratio:16/8!important;object-fit:cover!important;animation:none!important;transform:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap{position:static!important;padding:10px 12px 12px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .src{font:600 12px/1.2 inherit!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;color:var(--cd-cor)!important;margin-bottom:5px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .tt{font-size:17px!important;font-weight:600!important;line-height:1.28!important;color:#fff!important;text-shadow:none!important;-webkit-line-clamp:4!important}
+@media(max-width:599px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{gap:10px!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slides{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide{display:grid!important;grid-template-columns:112px minmax(0,1fr)!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){height:100%!important;min-height:100px;aspect-ratio:auto!important}
+  #hoClima dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}#hoClima .d{display:none}#hoClima dd{font-size:14px}#hoClima dl div:nth-child(n+5){display:none}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:310%!important;left:-105%!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:172%!important;left:-36%!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:196%!important;left:-48%!important}
+}
+@media(min-width:840px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-template-areas:"av av av mk mk mk mk clima clima clima clima clima" "n1 n1 n1 n1 n1 n1 n2 n2 n2 n2 n2 n2" "fav fav fav fav fav fav fav fav fav fav fav fav" "c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d"!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.7rem!important}}
+@media(min-width:1000px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .rows{flex:1!important;justify-content:space-evenly!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:2.1rem!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:1.15rem!important}#hoClima{font-size:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}#hoClima .a b{font-size:64px}#hoClima .a span{font-size:20px}#hoClima dt,#hoClima .d i,#hoClima .d em{font-size:14px}#hoClima dd,#hoClima .d b{font-size:21px}}
