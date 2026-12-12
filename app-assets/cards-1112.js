@@ -150,7 +150,9 @@ function medir(){
  const nav=parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--vinci-nav-height'))||72;
  const altura=Math.max(MINIMO,h-nav-(h<500?56:150));
  const usa=Math.min(qtd,teto=limite({w,sw,sh,toque}));
- const {c,vao,lado,linhas=0}=usa?arranjo(usa,g,altura):gradeAutomatica({w,h,sw,sh,toque,grade:g,altura});
+ // Se a WKWebView manteve screen antigo, a grade também precisa receber o viewport real.
+ const gradeSw=duoAberto?w:sw, gradeSh=duoAberto?h:sh;
+ const {c,vao,lado,linhas=0}=usa?arranjo(usa,g,altura):gradeAutomatica({w,h,sw:gradeSw,sh:gradeSh,toque,grade:g,altura});
  const m=[c,vao,lado,usa,linhas].join();rotuloQtd();
  if(m===medida)return;medida=m;const s=doc.documentElement.style;
  s.setProperty('--cd-cols',c);s.setProperty('--cd-vao',vao+'px');s.setProperty('--cd-lado',lado+'px');doc.documentElement.dataset.cdCols=c;
