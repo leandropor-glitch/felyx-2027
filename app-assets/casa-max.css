@@ -1,0 +1,19 @@
+/* 12/12 (Leandro): card Casa em tela cheia, para tablet fixo na parede. Só o card da casa maximiza. */
+#casaMaxBtn{margin-left:auto;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;opacity:.75;cursor:pointer;touch-action:manipulation}
+#casaMaxBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#casaMaxBtn:active{opacity:1}
+#casaMaxSair{display:none}
+html[data-casa-max] #casaMaxBtn{display:none!important}
+html[data-casa-max] body{overflow:hidden!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border-radius:0!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;background:var(--bg,#050505)!important;box-sizing:border-box!important}
+html[data-casa-max] #casaMaxSair{display:grid;place-items:center;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2147483001;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:inherit;opacity:.6;cursor:pointer;touch-action:manipulation}
+html[data-casa-max] #casaMaxSair svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+/* tela cheia é para operar: sem vincular/desvincular, sem editar, sem atualizar, sem três pontinhos */
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud :is(#editBtn,#atualizarBtn,#cdQtd,#ghome,#googleOnboardingLink,#ghomeBtn,#googleHouseNotice,#roomEditor,#editor,#dicaOrdem,#cdBarra,#cdMenu,.ghome-link){display:none!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais{display:none!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix .ph{padding-right:52px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-template-columns:minmax(0,1fr) auto auto auto!important;grid-template-areas:"title refresh edit max"!important}
+#casaMaxBtn{grid-area:max;margin:0 0 0 6px!important;align-self:center}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title"!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud :is(.appTabs,footer.bottom){display:none!important}
+html[data-casa-max] body>footer.bottom{display:none!important}

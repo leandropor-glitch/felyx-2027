@@ -75,8 +75,10 @@ function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
   c=deitado?8:6;
   linhas=deitado?6:8;
  }else if(toque&&curto>=800){
-  c=deitado?12:8;
-  linhas=deitado?8:12;
+  // 12/12 (Leandro): iPad grande deitado com 12 colunas deixava cards minúsculos. Deitado fica 8 colunas,
+  // cards maiores e margem proporcional; o excedente rola.
+  c=8;
+  linhas=deitado?6:12;
  }else if(!toque&&w>=1000){
   c=grade>1700?Math.floor(grade/190):8;
  }
