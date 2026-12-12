@@ -141,7 +141,11 @@ function medir(){
  // WebViews não expõem pointer:coarse nem um user-agent de iPhone; usar
  // apenas esses sinais deixava o Duo cair no padrão de 4 colunas.
  const painelCurto=Math.min(sw||w,sh||h), painelLongo=Math.max(sw||w,sh||h);
- const duoAberto=painelCurto>=640&&painelCurto<=710&&painelLongo>=900&&painelLongo<=1000;
+ // Em WKWebView, screen.width/height pode continuar representando o painel fechado.
+ // O viewport é a medida da área realmente aberta no Duo.
+ const viewportCurto=Math.min(w,h), viewportLongo=Math.max(w,h);
+ const duoAberto=(painelCurto>=640&&painelCurto<=710&&painelLongo>=900&&painelLongo<=1000)
+  ||(viewportCurto>=640&&viewportCurto<=710&&viewportLongo>=900&&viewportLongo<=1000);
  const toque=root.matchMedia('(pointer:coarse)').matches||/iPad|iPhone/.test(root.navigator.userAgent)||root.navigator.maxTouchPoints>1||duoAberto;
  const nav=parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--vinci-nav-height'))||72;
  const altura=Math.max(MINIMO,h-nav-(h<500?56:150));
