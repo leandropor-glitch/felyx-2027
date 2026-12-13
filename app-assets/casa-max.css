@@ -17,3 +17,13 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-tem
 html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title"!important}
 html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud :is(.appTabs,footer.bottom){display:none!important}
 html[data-casa-max] body>footer.bottom{display:none!important}
+/* 13/12 (Leandro): em cima só as abas e o X, com a menor margem possível; o resto da tela é dos cards */
+#casaMaxAbas{display:none}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;display:block!important;gap:0!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>:is(.ph,.duo-house-top,#catBar,#pavBar,#roomBar){display:none!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas{display:flex!important;align-items:flex-end;gap:2px;position:sticky;top:0;z-index:5;height:44px;margin:0 50px 6px 0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg,#050505);box-shadow:none;border:0;border-bottom:2px solid var(--cd-cor)}
+#casaMaxAbas::-webkit-scrollbar{display:none}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas button{flex:0 0 auto;height:42px;min-height:0;margin:0;padding:0 16px;border:0!important;border-radius:11px 11px 0 0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font:700 15px/1 inherit;font-family:inherit;font-size:15px;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:none;cursor:pointer;touch-action:manipulation}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas button[aria-selected="true"]{background:var(--cd-cor)!important;color:var(--cd-tinta)!important}
+html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #grid{grid-template-columns:repeat(var(--cd-cols),minmax(0,1fr))!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
+html[data-casa-max] #casaMaxSair{top:max(4px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));border-radius:11px;opacity:1;color:#fff;background:rgba(255,255,255,.14)}
