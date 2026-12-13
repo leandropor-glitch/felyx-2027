@@ -60,8 +60,7 @@ html body #app {
   background-color:#000!important
 }
 #app .topo,html:not([data-noite="1"]) #app #palco {
+  /* A transparência preserva os pontos da planta em WebKit e Blink. */
   background:var(--vidro-fundo)!important;
   border-color:var(--vidro-linha)!important;
-  -webkit-backdrop-filter:blur(4px) saturate(112%)!important;
-  backdrop-filter:blur(4px) saturate(112%)!important
 }
