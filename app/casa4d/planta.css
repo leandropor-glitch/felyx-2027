@@ -16,7 +16,7 @@ html body #app {
 #app #palco #foto {
   width:var(--largura);height:var(--altura);flex:none;aspect-ratio:auto;
   position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:12px;
-  transform:rotate(var(--giro,0deg));transition:none;overflow:hidden;user-select:none
+  transform:translate(var(--x,0px),var(--y,0px)) scale(var(--zoom,1)) rotate(var(--giro,0deg));transition:none;overflow:hidden;user-select:none
 }
 #app #foto img {object-fit:contain;pointer-events:none}
 #app #chipsFoto .chip,#app #foto .pino {
@@ -95,3 +95,19 @@ html body #app {
 #app #ficha .f-topo b {overflow-wrap:anywhere}
 #app #ficha .f-topo>div {min-width:0}
 @media(max-width:375px){#editor4d form{padding:10px}#editor4d button{padding-inline:6px;font-size:13px}}
+
+/* Um só fundo pontilhado no Duo. Os controles conservam a cor própria. */
+html[data-painel-duo] {color-scheme:dark!important}
+html[data-painel-duo],html[data-painel-duo] body,html[data-painel-duo] body #app,
+html[data-painel-duo] body #app #palco,html[data-painel-duo] body #app .topo {
+  background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#app #palco {touch-action:none}
+#app #palco #foto {transform-origin:50% 50%}
+
+#app #palco #foto[data-original] {border-radius:0}
+#app #foto .projecao {position:absolute;inset:0;transform-origin:0 0}
+#app #foto .projecao canvas {display:block;width:100%;height:100%;pointer-events:none}
+#app #foto .projecao>svg {position:absolute;inset:0;width:100%;height:100%}
+#foto .projecao>svg,#foto .projecao>svg * {stroke:none}

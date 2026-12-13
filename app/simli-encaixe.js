@@ -33,6 +33,12 @@
     var topo = Math.max(fr.top, (nr && !navEmbaixo) ? nr.bottom : 0) + Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
     if(noDuo){ topo=limite.top; fundo=limite.bottom; }
     var alt = Math.max(200, fundo - topo);
+    // Só no Duo. A extremidade transparente da jaqueta termina atrás da barra.
+    // A foto e a fala continuam no mesmo enquadramento, sem cortar o cabelo.
+    if(noDuo && img.classList.contains('retrato')){
+      alt *= 1.055;
+      fundo = topo + alt;
+    }
     [['position','absolute'],['inset','auto'],['top',(fundo - alt - fr.top) + 'px'],['left','50%'],['width',(alt * ((img.naturalWidth || 1) / (img.naturalHeight || 1))) + 'px'],['height',alt + 'px'],['max-width','none'],['max-height','none'],['translate','-50% 0'],['object-fit','fill']].forEach(function(kv){ img.style.setProperty(kv[0], kv[1], 'important'); });
     var vis = getComputedStyle(img).display !== 'none' && img.getBoundingClientRect().width > 0;
     if(!vis || !img.naturalWidth) return;

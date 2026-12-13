@@ -1,11 +1,12 @@
 /* Camada inicial para superar apenas no Duo os estilos da versão nativa já instalada. */
 @layer duoBordas {
   html[data-duo-bordas] {
+    /* O Duo mede os 4 mm a partir do painel, inclusive sob os indicadores. */
     --duo-folga:var(--duo-4mm, 4mm);
-    --duo-t:max(var(--duo-folga),env(safe-area-inset-top,0px));
-    --duo-r:max(var(--duo-folga),env(safe-area-inset-right,0px));
-    --duo-b:max(var(--duo-folga),env(safe-area-inset-bottom,0px));
-    --duo-l:max(var(--duo-folga),env(safe-area-inset-left,0px));
+    --duo-t:var(--duo-folga);
+    --duo-r:var(--duo-folga);
+    --duo-b:var(--duo-folga);
+    --duo-l:var(--duo-folga);
     --duo-tabs:clamp(54px,8dvh,64px);
     --duo-base:calc(var(--duo-b) + var(--duo-tabs) + 8px);
     --duo-util:calc(100dvh - var(--duo-t) - var(--duo-base));
@@ -35,7 +36,15 @@
   html[data-duo-bordas] #hud #matrix #grid {max-width:100%!important}
   html[data-duo-bordas] #hud[data-tab="news"]>.stage>.right {position:relative!important;inset:auto!important;overflow:visible!important;height:auto!important;width:100%!important}
   html[data-duo-bordas] #hud[data-tab="news"] #newsTec{padding:0!important}
-  html[data-duo-bordas] #hud[data-tab="home"] .mic {bottom:calc(var(--duo-base) + 12px)!important;}
+  html[data-duo-bordas] #hud[data-tab="home"] > :is(.stage,.mic) {
+    --duo-base:calc(var(--duo-b) + var(--duo-tabs));
+    --duo-util:calc(100dvh - var(--duo-t) - var(--duo-base));
+  }
+  html[data-duo-bordas] #hud[data-tab="home"] > .mic {
+    position:fixed!important; inset:auto auto calc(var(--duo-base) + 12px) 50%!important;
+    transform:translateX(-50%)!important; translate:none!important; margin:0!important;
+    padding:0!important; display:flex!important; align-items:center!important; justify-content:center!important;
+  }
 
   html[data-duo-bordas][data-casa-max] #hud #matrix {
     --tope:var(--duo-t); --lateral:var(--duo-r);
@@ -87,6 +96,10 @@
   html[data-duo-bordas] #hud #matrix .ph {padding-inline:6px!important;box-sizing:border-box!important}
   html[data-duo-bordas] #hud #matrix #roomBar {scroll-padding-inline:var(--duo-folga)}
 
+  /* Preserva o recorte atual e reduz o desvanecimento só na base da jaqueta. */
+  html[data-duo-bordas] #hud[data-tab="home"] .face img.retrato {
+    filter:url("#duoBusto")!important;
+  }
   /* Capa fechada. A ilha lateral não deve deslocar o eixo do rosto e da barra. */
   html[data-duo-bordas][data-duo-fechado] #hud[data-tab="home"] > :is(.stage,.appTabs,.mic) {
     --duo-t:0px;
@@ -103,5 +116,98 @@
     html[data-duo-bordas] #hud #matrix .ph {gap:3px!important}
     html[data-duo-bordas] #hud #matrix .ph button {margin-inline:0!important;padding-inline:4px!important}
     html[data-duo-bordas] #hud[data-tab="dashboard"]>.stage {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  }
+}
+
+/* A ilha ocupa só uma parte do cabeçalho. A grade usa sempre a largura aprovada. */
+@layer duoBordas {
+  html[data-duo-bordas] {
+    --duo-reserva: max(55px, calc(env(safe-area-inset-right, 0px) - var(--duo-folga)));
+    --duo-abaixo: max(32px, calc(env(safe-area-inset-top, 0px) - var(--duo-folga) - 27px));
+  }
+  /* Aberto, retrato: indicadores em linha. Aberto, paisagem: em coluna. */
+  @media (orientation:portrait) {
+    html[data-duo-bordas]:not([data-duo-fechado]) { --duo-reserva:104px; }
+  }
+  html[data-duo-bordas]:not([data-casa-max]) #hud:is([data-tab="rooms"],[data-tab="dashboard"]) #matrix>.ph {
+    padding-right:var(--duo-reserva)!important; box-sizing:border-box!important;
+  }
+  @media (orientation:portrait) {
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="dashboard"] #market {
+      padding-inline:10px var(--duo-reserva)!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #marketRows .row {
+      display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;
+      column-gap:6px!important;align-items:baseline!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #marketRows .vals {
+      min-width:0!important;white-space:nowrap!important;justify-content:flex-end!important;
+      font-variant-numeric:tabular-nums;
+    }
+    html[data-duo-bordas][data-duo-fechado] #marketRows .val {font-size:clamp(13px,3.15vw,15px)!important}
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #matrix>.duo-house-top {
+      box-sizing:border-box!important;padding-right:var(--duo-reserva)!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] .duo-house-navigation {
+      min-width:0!important;max-width:100%!important;overflow:hidden;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="receitas"] #receitas :is(.rcTopo,.rcFiltro) {
+      margin-inline:0!important;width:calc(100% - var(--duo-reserva))!important;
+    }
+  }
+  @media (orientation:landscape) {
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="dashboard"] #market {
+      margin-top:var(--duo-abaixo)!important;
+    }
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #matrix>.ph {
+      margin-top:var(--duo-abaixo)!important;
+      padding-right:6px!important;
+    }
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #matrix .duo-house-top:has(#ghomeBtn[data-connected="true"]) {
+      margin-block:-2px!important;
+    }
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #ghome:has(#ghomeBtn[data-connected="true"]) {
+      display:flex!important;align-items:center!important;justify-content:flex-end!important;
+      padding:0!important;margin:0!important;gap:0 5px!important;min-width:0!important;
+      flex-wrap:wrap!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghome #ghomeConta:not([hidden]) {
+      flex:0 1 auto!important;min-width:0!important;width:auto!important;max-width:100%!important;
+      margin:0!important;line-height:1.2!important;text-align:right!important;overflow-wrap:anywhere!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghomeBtn[data-connected="true"] {
+      min-height:28px!important;height:auto!important;margin:0!important;padding:4px 2px!important;gap:6px!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghomeBtn[data-connected="true"]::before {
+      content:"–";color:var(--mist,#ddd);
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="receitas"] #receitas .rcTopo {
+      display:block!important;
+    }
+    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="receitas"] #receitas .rcFrase {
+      margin-top:5px!important;width:auto!important;max-width:none!important;
+    }
+  }
+}
+html[data-duo-bordas] #hud #aba4d iframe{background:transparent!important;color-scheme:dark!important}
+
+@layer duoBordas {
+  /* O seletor de cômodos continua rolável. O filtro de tipo e a grade não participam. */
+  @media (orientation:portrait) {
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #roomBar > button {
+      padding-inline:5px!important;
+    }
+  }
+  @media (orientation:landscape) {
+    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #roomBar {
+      column-gap:6px!important;
+    }
+  }
+}
+@media (orientation:portrait) {
+  @layer duoBordas {
+    html[data-produto2027="leda"][data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #roomBar {
+      column-gap:6px!important;
+    }
   }
 }

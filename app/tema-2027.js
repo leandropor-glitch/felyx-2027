@@ -68,7 +68,7 @@
       if (!ativa || sec.firstChild) return;
       const f = document.createElement('iframe');
       const p = new URLSearchParams(location.search).get('p');
-      f.src = 'casa4d/?v=20261213-planta' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
+      f.src = 'casa4d/?v=20261213-duo14' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
       f.title = 'Casa 4D';
       f.allowFullscreen = true;
       f.addEventListener('load', function () {

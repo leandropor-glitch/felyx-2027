@@ -1,4 +1,4 @@
-import {vinculo,preparar} from './planta.mjs?v=20261213-planta';
+import {vinculo,preparar} from './planta.mjs?v=20261213-duo14';
 const origem=vinculo();
 if(origem) {
   document.querySelector('#app').hidden=false;
@@ -81,11 +81,7 @@ const chips=$('#chips');
 for(const d of devs){if(d.kind==='luz')continue;const b=document.createElement('button');b.type='button';b.className='chip k-'+d.kind;b.innerHTML=svgI(d.kind)+'<span></span>';b.onclick=e=>{e.stopPropagation();acionar(d);};d.chip=b;chips.append(b);}
 chips.remove();chips.id='chipsFoto';wrap.append(chips);
 for(const d of devs){if(!d.chip)continue;const oy=d.kind==='ar'?-30:d.kind==='tv'?-36:d.kind==='cortina'?-(d.h/2+22):-44;d.chip.style.left=(d.x/1536*100)+'%';d.chip.style.top=((d.y+oy)/1024*100)+'%';}
-// girar: arrastar gira a casa em torno do centro (sem virar de cabeça para baixo)
-let ang=0,ini=null,mov=false;palco.addEventListener('pointerdown',e=>{if(e.target.closest('#ficha,#editor4d,#editarPlanta,button'))return;ini={x:e.clientX,a:ang};mov=false;});
-addEventListener('pointermove',e=>{if(!ini)return;const dx=e.clientX-ini.x;if(Math.abs(dx)>6)mov=true;if(!mov)return;ang=Math.max(-35,Math.min(35,ini.a+dx*.25));wrap.angulo=ang;wrap.girar?.(ang);});
-addEventListener('pointerup',()=>{ini=null;setTimeout(()=>mov=false,0);});
-palco.addEventListener('click',e=>{if(mov){e.stopPropagation();e.preventDefault();}},true);
+
 
 let noite=false;
 function setNoite(v){noite=v;document.documentElement.dataset.noite=v?'1':'0';$('#diaNoite').innerHTML=svgI(v?'noite':'dia')+`<span>${v?'Noite':'Dia'}</span>`;}
@@ -134,7 +130,7 @@ setNoite(false);cenaDe('cheguei');clearTimeout(tt);toast.hidden=true;for(const d
 window.__c4={cenaDe,devs,setNoite:v=>{setNoite(v);atualizar();}};
 
 preparar({origem,plano:wrap,foto:img,palco,nomes:ROOMS,abrir:abrirComodo,avisar,
-  zerar:()=>{ang=0;wrap.angulo=0;sel=null;$('#ficha').hidden=true;}});
+  zerar:()=>{sel=null;$('#ficha').hidden=true;}});
 } else {
   const p=document.createElement('p');
   p.textContent='Abra a aba Casa e conecte sua casa para visualizar a planta.';
