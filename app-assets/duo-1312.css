@@ -90,6 +90,11 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-
   }
 }
 @layer vinciLayout {
+  /* No Duo, a folha nativa oculta as colunas do HUD. A aba Tech News
+     usa a mesma coluna direita da Casa, com apenas o painel de notícias. */
+  html[data-duo][data-duo-hud] #hud[data-tab="news"] > .stage > .right {
+    display:contents!important;
+  }
   #hud[data-tab="news"]>.stage {
     position:fixed!important;inset:0 0 max(78px,calc(var(--abas-bottom,64px) + 16px))!important;
     height:auto!important;max-height:none!important;min-height:0!important;
