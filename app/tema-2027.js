@@ -42,26 +42,35 @@
     face.appendChild(s);
   }
 
-  /* Felyx: aba Casa 4D dentro do app, com a mesma barra de abas. */
+  /* As duas marcas usam a mesma aba integrada, sob o vínculo verificado do app. */
   function casa4d() {
-    if (leda) return;
-    var hud = document.getElementById('hud');
-    if (!hud || document.getElementById('aba4d')) return;
-    var sec = document.createElement('section');
+    const hud = document.getElementById('hud'), panel = document.getElementById('casa4dP');
+    if (!hud || !panel || document.getElementById('aba4d')) return;
+    const sec = document.createElement('section');
     sec.id = 'aba4d';
+    sec.setAttribute('role', 'tabpanel');
     sec.setAttribute('aria-label', 'Casa 4D');
+    sec.style.cssText = 'position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:2';
     hud.insertBefore(sec, hud.querySelector('.appTabs'));
+    const tab = hud.querySelector('[data-tab-target="casa4d"]');
     function abrir() {
-      if (hud.dataset.tab !== 'casa4d' || sec.querySelector('iframe')) return;
-      var f = document.createElement('iframe');
-      f.src = 'casa4d/?v=2027';
+      const ativa = hud.dataset.tab === 'casa4d';
+      const vinculada = doc.dataset.googleHouse === 'verified' && window.VinciGoogleHouseAllowed?.() === true;
+      sec.style.setProperty('display', ativa && vinculada ? 'block' : 'none', 'important');
+      tab?.setAttribute('aria-controls', vinculada ? 'aba4d' : 'casa4dP');
+      if (!vinculada) { if (sec.firstChild) sec.replaceChildren(); return; }
+      if (!ativa || sec.firstChild) return;
+      const f = document.createElement('iframe');
+      const p = new URLSearchParams(location.search).get('p');
+      f.src = 'casa4d/?v=20261213-max5' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
       f.title = 'Casa 4D';
       f.addEventListener('load', function () {
-        try { var v = f.contentDocument.getElementById('voltar'); if (v) v.style.display = 'none'; } catch (e) {}
+        try { const v = f.contentDocument.getElementById('voltar'); if (v) v.style.display = 'none'; } catch (e) {}
       });
       sec.appendChild(f);
     }
-    new MutationObserver(abrir).observe(hud, { attributes: true, attributeFilter: ['data-tab'] });
+    new MutationObserver(abrir).observe(hud, {attributes:true, attributeFilter:['data-tab']});
+    document.addEventListener('vinci-google-house-change', abrir);
     abrir();
   }
 

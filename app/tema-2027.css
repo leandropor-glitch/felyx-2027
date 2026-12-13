@@ -45,8 +45,8 @@ html[data-produto2027="leda"] body #hud>.appTabs{border:1px solid rgba(249,115,2
 
 /* ---------- Felyx: aba Casa 4D ---------- */
 #aba4d{display:none}
-html[data-produto2027="felyx"] #hud[data-tab="casa4d"]>*:not(.appTabs):not(#aba4d):not(script):not(style){display:none!important}
-html[data-produto2027="felyx"] #hud[data-tab="casa4d"]>#aba4d{display:block;position:fixed;left:0;right:0;top:0;
+html[data-produto2027] #hud[data-tab="casa4d"]:has(> #aba4d iframe)>*:not(.appTabs):not(#aba4d):not(script):not(style){display:none!important}
+html[data-produto2027] #hud[data-tab="casa4d"]:has(> #aba4d iframe)>#aba4d{display:block;position:fixed;left:0;right:0;top:0;
   bottom:calc(76px + env(safe-area-inset-bottom));z-index:2}
 #aba4d iframe{width:100%;height:100%;border:0;background:#000}
 html[data-produto2027="felyx"] body #hud>.appTabs button[data-tab-target="casa4d"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E")}
@@ -70,12 +70,200 @@ html[data-produto2027="leda"] [data-whatsapp]{display:none!important}
 
 @media (prefers-reduced-motion:reduce){#fundo2027 .orbe,#fundo2027::after,#saturno2027,#saturno2027 *{animation:none!important}}
 
-/* 12/12 (Claude, pedido do Leandro): fundo do Felyx com textura discreta como o da Leda, mas diferente:
-   preto com quadriculado cinza fino, em todas as abas. Sem bolinhas verdes soltas. */
-html[data-produto2027="felyx"] #fundo2027{background:radial-gradient(60% 40% at 15% 0%,rgba(231,253,83,.07),transparent 70%),#000!important}
-html[data-produto2027="felyx"] #fundo2027::after{background-image:
-  linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px),
-  radial-gradient(rgba(255,255,255,.22) 1.1px,transparent 1.6px)!important;
-  background-size:26px 26px,26px 26px,26px 26px!important;background-position:0 0,0 0,-.5px -.5px!important}
-html[data-produto2027="felyx"] #fundo2027 .orbe{display:none!important}
+
+/* VINCI · Malha comum e painéis de vidro, 13/12/2026. */
+html[data-produto2027="felyx"] {
+  --vidro-fundo: rgba(39,42,47,.24);
+  --vidro-fino: rgba(73,75,80,.13);
+  --vidro-linha: rgba(210,215,220,.16);
+  --ponto-base: rgba(186,186,186,.51);
+  --ponto-par: rgba(175,175,175,.29);
+}
+html[data-produto2027="leda"] {
+  --vidro-fundo: rgba(92,55,34,.20);
+  --vidro-fino: rgba(153,95,55,.12);
+  --vidro-linha: rgba(255,209,171,.17);
+  --ponto-base: rgba(251,146,60,.40);
+  --ponto-par: rgba(251,146,60,.22);
+}
+html[data-produto2027="felyx"] #fundo2027 {background:#000!important}
+html[data-produto2027="felyx"] #fundo2027 .orbe {display:none!important}
+html[data-produto2027="leda"] #fundo2027 {
+  background:radial-gradient(85% 65% at 10% 0%,rgba(246,134,62,.18),transparent 77%),
+             radial-gradient(85% 90% at 100% 50%,rgba(172,112,70,.22),transparent 90%),
+             linear-gradient(168deg,rgba(82,45,25,.65),rgba(65,40,24,.53) 54%,rgba(39,24,15,.5))!important
+}
+html[data-produto2027] #fundo2027::after {
+  background-image:radial-gradient(var(--ponto-base) 1px,transparent 1.5px),radial-gradient(var(--ponto-par) 1.5px,transparent 2px)!important;
+  background-size:26px 26px,52px 52px!important;
+  background-position:0 0,13px 13px!important;
+}
+html[data-produto2027] body::after{background:none!important}
+html[data-produto2027] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud :is(.panel,.rcCard,.rc-card,.rcItem,.hjCard,.hjNews,.hjNoticia,.news .slide,.news .slide .cap,.contaBox,.dashFace,.appTabs) {
+  background:var(--vidro-fundo)!important;
+  border-color:var(--vidro-linha)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  -webkit-backdrop-filter: blur(4px) saturate(112%)!important;
+  backdrop-filter: blur(4px) saturate(112%)!important;
+}
+html[data-produto2027] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab=home] .panel.face{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){
+  html[data-produto2027="leda"]{--vidro-fundo:#2a1910}
+  html[data-produto2027="felyx"]{--vidro-fundo:#15171a}
+}
+html[data-produto2027="felyx"] body #hud>.appTabs button::before {
+  flex:0 0 22px!important;
+  width:22px!important;height:22px!important;
+  min-width:22px!important;min-height:22px!important;
+  -webkit-mask-size:contain!important;mask-size:contain!important;
+}
+/* VINCI · Casa, Hoje e edição. Sem moldura. O foco por teclado continua visível. */
+@layer vinciCasaVidro {
+  html[data-produto2027="leda"] { --casa-vidro:rgba(111,68,39,.065); --casa-menu:rgba(51,29,18,.76) }
+  html[data-produto2027="felyx"] { --casa-vidro:rgba(115,117,122,.035); --casa-menu:rgba(14,15,17,.76) }
+  html[data-produto2027] :is(#matrix, #houseEditActions, #cdBarra, #matrix .editor) {
+    background:var(--casa-vidro)!important;
+    -webkit-backdrop-filter:blur(1.35px) saturate(106%)!important;
+    backdrop-filter:blur(1.35px) saturate(106%)!important;
+  }
+  html[data-produto2027] :is(#grid,#matrix>.ph,#roomBar,#pavBar) {background:transparent!important}
+  html[data-produto2027] :is(#matrix,#matrix *,#cdBarra,#houseEditActions,#houseEditActions *,#cdBandeja,#cdBandeja *,#cdNovo form,#cdNovo form *,#cdMenu .cd-caixa,#cdMenu .cd-caixa *,#cdFantasma,#cdAviso,#cdAviso *,#hud .panel,#hud .hjCard,#hud .hjNews,#hud .hjNoticia,#hud .news .slide,#hud .dashFace,#hud .contaBox) {
+    border:0!important; box-shadow:none!important;
+  }
+  html[data-produto2027] :is(#matrix,#matrix *,#cdBarra button,#cdBandeja button,#cdMenu button,#cdNovo button):not(:focus-visible) { outline:none!important }
+  html[data-produto2027] :is(#matrix .tile,#matrix button,#cdBarra button,#cdBandeja button,#cdMenu button,#cdNovo button):focus-visible {
+    outline:3px solid #fff!important;outline-offset:2px!important
+  }
+  html[data-produto2027] :is(#matrix .tile,#matrix,#roomBar button,#cdQtd)::before,
+  html[data-produto2027] :is(#matrix .tile,#matrix,#roomBar button,#cdQtd)::after {border:0!important;box-shadow:none!important}
+  html[data-produto2027] :is(#cdBandeja,#cdNovo form,#cdMenu .cd-caixa) {
+    background:var(--casa-menu)!important;
+    -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important
+  }
+  html[data-produto2027] :is(#cdMenu,#cdNovo) {background:rgba(0,0,0,.26)!important}
+  html[data-produto2027] :is(#matrix #cdQtd,#cdBarra button:not([aria-pressed="true"]),#cdBandeja button:not(.cheio):not(.cd-alvo),#cdMenu .cd-qtds button:not([aria-pressed="true"]),#cdMenu .cd-sair,#cdNovo button:not(.cheio),#cdNovo input,#cdMenu input) {
+    background:rgba(255,255,255,.10)!important;
+  }
+  html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-nome {font-weight:850!important}
+  html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-ico {background:rgba(255,255,255,.48)!important;border-radius:40%}
+  html[data-produto2027] #grid>.tile:is(.cd-alvo,.cd-pasta,.house-drag-target) {filter:brightness(1.2) saturate(.55)}
+  @media (prefers-reduced-transparency:reduce) {
+    html[data-produto2027] :is(#matrix,#cdMenu .cd-caixa,#cdBandeja,#cdNovo form,#houseEditActions){background:var(--vidro-fundo)!important}
+  }
+}
+@layer vinciCasaVidro {
+  html[data-produto2027] #hud[data-tab="dashboard"] .stage>.center {border:0!important;box-shadow:none!important}
+  html[data-produto2027] #matrix #editBtn:is([data-on="1"],[aria-pressed="true"]) {color:var(--cd-cor)!important;background:transparent!important}
+}
+@layer vinciCasaVidro {
+  html[data-produto2027] #matrix #houseEditActions {position:static!important}
+}
+/* Cabeçalho comum. A grade em tela cheia não herda estes ajustes. */
+@layer vinciCasaVidro {
+  html[data-produto2027] {
+    --nav-mancha:rgba(221,244,38,.105);
+    --nav-cor:#effc65;
+  }
+  html[data-produto2027="leda"] {
+    --nav-mancha:rgba(255,144,66,.105);
+    --nav-cor:#ffb378;
+  }
+  html[data-produto2027] #hud>.appTabs,
+  html[data-produto2027] #hud>.appTabs button[data-tab-target],
+  html[data-produto2027] #hud>.appTabs button[data-tab-target]::after,
+  html[data-produto2027] #hud>.appTabs::before,
+  html[data-produto2027] #hud>.appTabs::after {
+    border:0!important; box-shadow:none!important;
+  }
+  html[data-produto2027] #hud>.appTabs button[data-tab-target] {
+    border-radius:10px!important; background:transparent!important;
+  }
+  html[data-produto2027] #hud>.appTabs button[data-tab-target][aria-selected="true"] {
+    background:var(--nav-mancha)!important; color:var(--nav-cor)!important;
+    -webkit-backdrop-filter:blur(5px)!important; backdrop-filter:blur(5px)!important;
+  }
+  html:not([data-casa-max])[data-google-house="verified"] #hud[data-tab="rooms"] #matrix {
+    --linha:36px; --texto:14px; --titulo:16px;
+    row-gap:1px!important;
+    & > .ph {
+      margin:0!important;padding-block:0!important; min-height:0!important;
+      column-gap:3px!important;align-items:center!important;
+      & .k {
+        min-width:0!important; flex-wrap:nowrap!important; gap:6px!important;
+        padding:0!important; margin:0!important; justify-self:start!important;
+        font-size:var(--titulo)!important;
+      }
+      & .k .lbSala {
+        font:600 var(--titulo)/1.1 system-ui,sans-serif!important;
+        letter-spacing:.025em!important; white-space:nowrap!important;
+      }
+      & button:is(#editBtn,#atualizarBtn,#cdQtd,#casaMaxBtn) {
+        box-sizing:border-box!important; height:var(--linha)!important; min-height:var(--linha)!important;
+        width:auto!important; min-width:0!important; flex-shrink:0!important;
+        margin:0!important; padding:0 7px!important; border-radius:8px!important;
+        font:600 var(--texto)/1.15 system-ui,sans-serif!important;
+        letter-spacing:normal!important; white-space:nowrap!important;text-transform:none!important;
+      }
+      & #casaMaxBtn svg {width:20px!important;height:20px!important}
+    }
+    & .duo-house-top {
+      display:flex!important;flex-flow:row wrap!important;align-items:flex-end!important;
+      padding:0!important; margin:0!important;gap:0 4px!important;min-height:0!important;
+    }
+    & .duo-house-navigation {
+      flex:1 1 0%!important;min-width:0!important; width:auto!important;
+      margin:0!important; padding:0!important; min-height:0!important;gap:1px!important;
+    }
+    & .duo-house-top>#ghome {flex:1 0 100%!important;order:3!important;margin-block:0!important;}
+    & :is(#roomBar,#duoUnassigned,#pavBar,#catBar) {
+      min-height:0!important;height:auto!important; margin:0!important;padding:0!important;
+      align-items:center!important;gap:3px!important;
+    }
+    & #roomBar {
+      display:flex!important; flex-flow:row wrap!important; width:100%!important; max-height:calc(2 * var(--linha) + 4px)!important;row-gap:1px!important;
+      justify-content:flex-start!important; overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;
+      touch-action:pan-x pan-y;
+    }
+    & #roomBar::-webkit-scrollbar {display:none}
+    & #roomBar [data-house-room="Cenas"] {order:1!important}
+    & #roomBar [data-house-room="Sem ambiente"] {order:2!important;text-transform:none!important;margin-left:auto!important;}
+    & #catBar:not([hidden]) {
+      display:grid!important;grid-template-columns:none!important;
+      grid-auto-flow:column!important;grid-auto-columns:minmax(max-content,1fr)!important;
+    }
+    & :is(#roomBar,#duoUnassigned,#pavBar,#catBar)>button:not(.cd-alvo):not(.house-drag-target) {
+      box-sizing:border-box!important; margin:0!important; padding:0 7px!important; border:0!important;
+      height:var(--linha)!important;min-height:var(--linha)!important;min-width:0!important;max-width:none!important;
+      font:600 var(--texto)/1.1 system-ui,sans-serif!important;letter-spacing:normal!important;
+      white-space:nowrap!important; word-break:normal!important; border-radius:8px!important;
+      color:rgba(255,255,255,.8)!important; background:transparent!important;flex:none!important;
+    }
+    & #catBar>button[data-cat] {width:100%!important;padding:0 2px!important;font-size:calc(var(--texto) - 1px)!important;text-transform:none!important}
+    & :is(#roomBar,#duoUnassigned,#pavBar,#catBar)>button:is([aria-selected="true"],[aria-pressed="true"],[data-on="1"]):not(.cd-alvo):not(.house-drag-target) {
+      color:var(--nav-cor)!important;background:var(--nav-mancha)!important;
+      -webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important;
+    }
+    & #grid {margin-top:0!important;padding-top:4px!important}
+    @media (orientation:landscape) and (max-height:540px) {--linha:33px}
+    @media (max-width:485px) {
+      --titulo:14px;--texto:13px;
+      & > .ph {column-gap:1px!important;padding-inline:0!important}
+      & > .ph .k {gap:4px!important}
+      & #roomBar button[data-house-room] {text-transform:none!important; padding-inline:4px!important;}
+      & > .ph button:is(#editBtn,#atualizarBtn,#cdQtd,#casaMaxBtn) {padding-inline:4px!important}
+    }
+    @media (min-width:440px) and (max-width:529px){& #roomBar button[data-house-room]{padding-inline:3px!important;text-transform:none!important}}
+    @media (max-width:374px) {
+      --titulo:13px;--texto:12px;
+      & > .ph .k i {display:none!important}
+      & > .ph .k .lbSala {letter-spacing:0!important}
+      & > .ph button:is(#editBtn,#atualizarBtn,#cdQtd,#casaMaxBtn) {padding-inline:2px!important}
+      & > .ph button#atualizarBtn{font-size:0!important;width:28px!important}
+      & > .ph button#atualizarBtn::before{content:'↻'!important;font:23px/1 system-ui!important;display:block!important}
+    }
+  }
+}
+@layer vinciCasaVidro {
+  html[data-produto2027] #hud[data-tab="casa4d"]:has(> #aba4d iframe) > #casa4dP {display:none!important}
+  html[data-produto2027] #hud[data-tab="casa4d"]:not(:has(> #aba4d iframe)) > #casa4dP {display:block!important}
+}

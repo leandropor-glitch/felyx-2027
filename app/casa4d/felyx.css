@@ -18,3 +18,50 @@ body *{font-family:inherit}
 .room:hover{fill:rgba(214,255,26,.07)!important}
 .dev.on .ar-led{fill:#E7FD53!important;filter:drop-shadow(0 0 4px #E7FD53)!important}
 a{color:#E7FD53}
+#app {max-width:none;}
+#app #palco {background:#111410; border-color:#30352b}
+#app #foto {border-radius:15px;overflow:hidden}
+#app .topo {padding-right:max(10px,env(safe-area-inset-right))}
+#app #ambientes {justify-content:safe center}
+@media(orientation:landscape) and (max-height:525px){
+  #app .topo {padding-block:5px}
+  #app #selo {display:none}
+  #app #palco {min-height:0;flex:1 1 auto}
+  #app #foto {height:calc(100dvh - 200px)}
+  #app #cenas {padding:5px 6px 3px}
+  #app #cenas button {height:65px}
+  #app #ambientes {padding-block:4px}
+  #app #chipsFoto .chip {font-size:11px!important; padding:2px 3px}
+  #app .dica {display:none}
+}
+@media(orientation:landscape) and (max-height:725px), (max-width:740px) {
+  #app #chipsFoto .chip{padding:0!important;width:22px!important;height:22px!important;justify-content:center;gap:0}
+  #app #chipsFoto .chip span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #app #chipsFoto .chip svg{width:14px;height:14px}
+}
+@media(orientation:portrait) and (max-width:540px) {
+  #app #cenas {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #app #cenas button {width:auto;height:auto;min-height:62px;padding-block:8px}
+  #app #cenas button, #app #cenas button * {font-size:12px!important}
+  #app #ambientes {justify-content:flex-start;flex-wrap:wrap;gap:6px}
+  #app #ambientes button {padding:8px 10px;font-size:12px!important}
+  #app #palco {padding:0}
+}
+html body #app {
+  --vidro-fundo: rgba(39,42,47,.24);
+  --vidro-fino: rgba(73,75,80,.13);
+  --vidro-linha: rgba(210,215,220,.16);
+  --ponto-base: rgba(186,186,186,.51);
+  --ponto-par: rgba(175,175,175,.29);
+
+  background-image:radial-gradient(var(--ponto-base) 1px,transparent 1.5px),radial-gradient(var(--ponto-par) 1.5px,transparent 2px)!important;
+  background-size:26px 26px,52px 52px!important;
+  background-position:0 0,13px 13px!important;
+  background-color:#000!important
+}
+#app .topo,html:not([data-noite="1"]) #app #palco {
+  background:var(--vidro-fundo)!important;
+  border-color:var(--vidro-linha)!important;
+  -webkit-backdrop-filter:blur(4px) saturate(112%)!important;
+  backdrop-filter:blur(4px) saturate(112%)!important
+}

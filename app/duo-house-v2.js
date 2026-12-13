@@ -103,7 +103,7 @@ function afterRender(){
   const t=list[Number(el.dataset.i)];if(!t)return;
   const cat=category(t),removed=!!t.houseRemoved;
   el.dataset.cat=cat;el.dataset.houseRemoved=String(removed);
-  const excluded=el.hidden||(rooms?filter!=='Tudo'&&filter!==cat:!t.fav)||removed&&(!rooms||active!=='Sem ambiente');
+  const excluded=rooms&&grid.ownerDocument.documentElement.hasAttribute('data-casa-max')?(el.hidden||removed):el.hidden||(rooms?filter!=='Tudo'&&filter!==cat:!t.fav)||removed&&(!rooms||active!=='Sem ambiente');
   el.dataset.houseFiltered=String(excluded);
   el.style.setProperty('display',excluded?'none':'flex','important');
   if(removed){el.title='Removido da sua seleção. Toque para restaurar.';el.setAttribute('aria-label',t.n+' — removido, restaurar');

@@ -5,7 +5,10 @@ const q=new URLSearchParams(location.search);
 try{if(q.get('marca')==='felyx')sessionStorage.setItem('marca','felyx');if(q.get('marca')==='palanteer')sessionStorage.removeItem('marca');if(sessionStorage.getItem('marca')==='felyx')document.documentElement.dataset.marca='felyx';}catch{}
 if(q.get('embed')==='1')document.documentElement.dataset.embed='1';
 const felyx=document.documentElement.dataset.marca==='felyx';
-$('#marca').textContent=felyx?'FELYX':'PALANTEER';document.title='Casa 4D · '+(felyx?'Felyx':'Palanteer');if(felyx)$('#voltar').href='../full.html';
+$('#marca').textContent=felyx?'FELYX':'PALANTEER';document.title='Casa 4D · '+(felyx?'Felyx':'Palanteer');if(felyx){
+ const p=q.get('p');
+ $('#voltar').href='../full.html?v=20261213-max5'+(['ios','ipad','mac','vision','android'].includes(p)?'&p='+p:'');
+}
 const NS='http://www.w3.org/2000/svg';
 const ICONE={luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',ar:'<path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3l3 3 3-3M9 21l3-3 3 3"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',cortina:'<path d="M3 3h18M5 3v18M19 3v18M5 3c3 4 3 14 0 18M19 3c-3 4-3 14 0 18"/>',ventilador:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2 0 2 3-3 7zM14 12c4-1 7 0 7 3 0 2-3 2-7-3zM12 14c1 4 0 7-3 7-2 0-2-3 3-7zM10 12c-4 1-7 0-7-3 0-2 3-2 7 3z"/>',som:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',cheguei:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-5h4v5"/>',saindo:'<path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3"/>',master:'<path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/>',cinema:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m10 9 5 3-5 3z"/>',noite:'<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>',dia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[k]||''}</svg>`;

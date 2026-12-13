@@ -8,6 +8,9 @@ const sem=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
 const D={
  'lightbulb.fill':'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/>',
  'light.recessed.fill':'<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M7 14l-1.500 4M12 14.500V20M17 14l1.500 4"/>',
+ 'chandelier.fill':'<path d="M9 2h6M12 2v17M5 10v3c0 3 4 4 7 4s7-1 7-4v-3M3 10h4M17 10h4M5 5v2M19 5v2M10 21h4"/>',
+ 'lamp.ceiling.fill':'<path d="M9 2h6M12 2v4M6 11a6 5 0 0 1 12 0ZM10.5 11a1.5 1.5 0 0 0 3 0M3 17h18M6 17v5M18 17v5"/>',
+ 'light.strip.2.fill':'<path d="M2 8 12 3l10 5-10 5ZM2 12l10 5 10-5M2 8v4M12 13v4M22 8v4M5 17l-1 2M12 20v2M19 17l1 2"/>',
  'lamp.table.fill':'<path d="M8 3h8l3 8H5l3-8ZM12 11v8M8 20h8"/>',
  'lightswitch.on':'<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><rect x="9.500" y="7" width="5" height="10" rx="1"/><path d="M9.500 12h5"/>',
  'slider.horizontal.3':'<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/>',
@@ -43,6 +46,7 @@ const D={
  'button.programmable':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'
 };
 const ORDEM=Object.keys(D);
+const iluminacao={'chandelier.fill':'Lustre','lamp.ceiling.fill':'Pendente sobre a mesa','light.strip.2.fill':'Teto com iluminação indireta'};
 /* ---------- ícone pelo nome: ação, depois aparelho, depois cômodo ---------- */
 const REGRAS=[
  [/\b(ar|ac|split|clima\w*|frio)\b|ar ?cond/,'snowflake'],[/ventila/,'fan.fill'],
@@ -173,7 +177,7 @@ function medir(){
  s.setProperty('--cd-trilho',usa||linhas?lado+'px':'minmax(0,1fr)');doc.documentElement.toggleAttribute('data-cd-mini',lado<76);
 }
 /* ---------- quantos cards na tela (vale neste aparelho) ---------- */
-function rotuloQtd(){const n=Math.min(qtd,teto),x=(n?n+' cards':'Auto')+' ▾';if(bq.textContent===x)return;bq.textContent=x;bq.setAttribute('aria-label','Quantos cards na tela: '+(n||'automático'));}
+function rotuloQtd(){const n=Math.min(qtd,teto),x=(n?n+' cards':'Cards por tela')+' ▾';if(bq.textContent===x)return;bq.textContent=x;bq.setAttribute('aria-label','Quantos cards na tela: '+(n||'automático'));}
 function escolherQtd(n){qtd=n;try{n?localStorage.setItem('vinci.cards.qtd',n):localStorage.removeItem('vinci.cards.qtd');}catch(_){}rotuloQtd();medir();enfeitar();}
 function telaQtd(){
  const cx=el('div','cd-caixa');cx.setAttribute('role','dialog');cx.setAttribute('aria-label','Quantos cards na tela');
@@ -377,7 +381,7 @@ function tela(qual){
  }else if(qual==='icone'){
   volta();const g=el('div','cd-grade'),auto=icone(t.n,cena?'scene':t.googleTipo||t.houseKind),pôr=k=>{mudar(q=>{if(k)q.ic=k;else delete q.ic;},'Ícone trocado');fecharMenu();};
   const b=el('button','cd-auto');b.type='button';b.textContent='Pelo nome';b.setAttribute('aria-pressed',t.ic?'false':'true');b.onclick=()=>pôr('');g.append(b);
-  [auto,...ORDEM.filter(k=>k!==auto)].forEach(k=>{const q=el('button','',svg(k));q.type='button';q.dataset.ic=k;q.setAttribute('aria-label','Ícone '+k.replace(/[._]/g,' '));q.setAttribute('aria-pressed',t.ic===k?'true':'false');q.onclick=()=>pôr(k);g.append(q);});cx.append(g);
+  [auto,...ORDEM.filter(k=>k!==auto)].forEach(k=>{const q=el('button','',svg(k));q.type='button';q.dataset.ic=k;q.setAttribute('aria-label',iluminacao[k]||'Ícone '+k.replace(/[._]/g,' '));if(iluminacao[k])q.title=iluminacao[k];q.setAttribute('aria-pressed',t.ic===k?'true':'false');q.onclick=()=>pôr(k);g.append(q);});cx.append(g);
  }else if(qual==='ambiente'){
   volta();const at=roomForTile(t),ir=n=>{const j=iM();fecharMenu();if(j>=0)levar([j],n);};linha('+ Novo ambiente',()=>ir('\u0000novo'));
   listaSalas().filter(c=>c!==SALA_CENAS).forEach(c=>linha(c,()=>ir(c),c===at?'está aqui':''));
@@ -395,6 +399,45 @@ const antigo=$('editor');if(antigo)antigo.hidden=true;
 // 12/12 (Leandro): arrastar a tela abria a edição (toque longo e toque no card caíam aqui). A edição só abre pelos três pontinhos (…), que chamam abrirMenu direto.
 if(typeof root.openEditor==='function')root.openEditor=()=>{};
 /* ---------- o widget usa o mesmo ícone (só em aplicativo que entende; os antigos ignoram) ---------- */
-function mandarIcones(){const h=root.webkit?.messageHandlers?.felyx;if(!h)return;const m={};tiles.forEach(t=>{if(t.ic&&D[t.ic]&&(t.googleSceneId||t.googleDeviceId))m[(t.googleSceneId?'cena:'+t.googleSceneId:'disp:'+t.googleDeviceId)]=t.ic;});try{h.postMessage({tipo:'widgetIcones',icones:m});}catch(_){}}
+// Android recebe o mapa somente depois da validação da casa. A troca de
+// ambientes não exige nova sincronização se os ícones continuam os mesmos.
+let iconesAndroidEnviados='',timerIconesAndroid;
+function enviarIconesAndroid(){
+ const android=root.FelyxAndroid;
+ if(typeof android?.evento!=='function')return;
+ if(root.VinciGoogleHouseAllowed?.()!==true){iconesAndroidEnviados='';return;}
+ const icones={};
+ let disponivel=false;
+ for(const t of tiles){
+  if(!t||(!t.googleSceneId&&!t.googleDeviceId))continue;
+  if(disponivel&&!t.ic)continue;
+  if(root.VinciGoogleHousePermittedTile?.(t)!==true)continue;
+  disponivel=true;
+  if(t.houseRemoved||!t.ic||!Object.prototype.hasOwnProperty.call(D,t.ic))continue;
+  icones[t.googleSceneId?'cena:'+t.googleSceneId:'disp:'+t.googleDeviceId]=t.ic;
+ }
+ if(!disponivel)return;
+ const mensagem=JSON.stringify({tipo:'widgetIcones',icones});
+ if(mensagem===iconesAndroidEnviados)return;
+ try{android.evento(mensagem);iconesAndroidEnviados=mensagem;}catch(_){}
+}
+function agendarIconesAndroid(){
+ if(typeof root.FelyxAndroid?.evento!=='function')return;
+ clearTimeout(timerIconesAndroid);
+ timerIconesAndroid=setTimeout(enviarIconesAndroid,120);
+}
+new MutationObserver(agendarIconesAndroid).observe(grid,{childList:true});
+doc.addEventListener('vinci-google-house-change',()=>{
+ iconesAndroidEnviados='';
+ agendarIconesAndroid();
+});
+function mandarIcones(){
+ enviarIconesAndroid();
+ const h=root.webkit?.messageHandlers?.felyx;
+ if(!h)return;
+ const m={};
+ tiles.forEach(t=>{if(t.ic&&D[t.ic]&&(t.googleSceneId||t.googleDeviceId))m[(t.googleSceneId?'cena:'+t.googleSceneId:'disp:'+t.googleDeviceId)]=t.ic;});
+ try{h.postMessage({tipo:'widgetIcones',icones:m});}catch(_){}
+}
 medir();enfeitar();setTimeout(mandarIcones,2500);
 })(typeof window==='object'?window:null);

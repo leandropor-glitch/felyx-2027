@@ -44,3 +44,63 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="new
 @media (max-width:599px){html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(1){margin-right:calc(var(--cam) - 10px)!important}}
 @media (min-width:600px) and (max-width:999px){html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(2){margin-right:calc(var(--cam) - 10px)!important}}
 html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud .news .slides>.empty{position:static!important;inset:auto!important;grid-column:1/-1;padding:26px 12px!important;text-align:center;min-height:0!important}
+
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #roomBar>button{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;flex:0 0 auto!important}
+@media (max-width:699px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"account" "rooms" "unassigned"!important}}
+@media (min-width:700px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] .duo-house-top{grid-template-columns:minmax(min-content,1fr) minmax(0,max-content)!important}}
+@layer vinciLayout {
+  #hud #newsPol {display:none!important}
+  #hud[data-tab="dashboard"]>.stage {inset-inline:10px!important; width:auto!important; max-width:none!important;grid-template-areas:"av mk" "av clima" "n2 n2" "fav fav" "c4d c4d"!important}
+  #hud[data-tab="dashboard"] #newsTec {display:flex!important; grid-area:n2!important}
+  #hud[data-tab="dashboard"] #newsTec .slide:nth-of-type(-n+4){display:flex!important}
+  #hud[data-tab="dashboard"] #newsTec .slide:nth-of-type(n+5){display:none!important}
+  @media(max-width:599px){#hud[data-tab="dashboard"] #newsTec .slide:nth-of-type(-n+4){display:grid!important;grid-template-columns:108px minmax(0,1fr)!important}}
+  @media(min-width:840px) and (orientation:landscape),(min-width:1100px) {
+    #hud[data-tab="dashboard"]>.stage {grid-template-areas:"av av av mk mk mk mk clima clima clima clima clima" "n2 n2 n2 n2 n2 n2 n2 n2 n2 n2 n2 n2" "fav fav fav fav fav fav fav fav fav fav fav fav" "c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d"!important}
+    #hud[data-tab="dashboard"] #newsTec .slides {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  }
+  #hud[data-tab="receitas"]>#receitas {inset-inline:10px!important;width:auto!important;max-width:none!important;padding-inline:4px!important;box-sizing:border-box!important}
+  #receitas :is(.rcTopo,.rcFiltro,.rcLista){max-width:none!important}
+  #receitas .rcFiltro{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+  #receitas .rcFiltro button{padding:8px 10px!important;letter-spacing:.04em!important;font-size:12px!important}
+  #receitas .rcLista {grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))!important}
+}
+@layer vinciLayout {
+  #hud[data-tab="news"]>.stage { bottom:calc(var(--abas-bottom,64px) + 14px)!important; }
+  #hud[data-tab="receitas"]>#receitas { bottom:calc(var(--abas-bottom,64px) + 14px)!important; padding-top:6px!important; }
+  #hud[data-tab="dashboard"] .center { max-height:none!important; aspect-ratio:auto!important; align-self:stretch!important; }
+  #hud[data-tab="dashboard"] #market .rows {flex:1!important; justify-content:space-evenly!important}
+  #hud[data-tab="news"] #newsTec .slides .slide {margin-inline:0!important}
+  @media(orientation:landscape) and (max-height:525px){
+    #hud[data-tab="dashboard"] #hoClima .d {display:none!important}
+    #hud[data-tab="dashboard"] #market .rows {min-height:94px!important}
+    #hud[data-tab="dashboard"] .center {min-height:175px!important}
+    #hud[data-tab="news"] #newsTec .slide :is(img,.noimg){aspect-ratio:3.4!important}
+    #hud[data-tab="news"] #newsTec .cap .tt{font-size:16px!important;line-height:1.2!important}
+    #receitas .rcTopo{margin-bottom:7px!important;display:flex!important;align-items:center!important;gap:16px!important}
+    #receitas .rcTopo .rcK {display:none!important}
+    #receitas .rcTopo h2{font-size:22px!important;white-space:nowrap!important;margin:0!important}
+    #receitas .rcFrase{font-size:13px!important;line-height:1.25!important}
+    #receitas .rcFiltro{margin-bottom:8px!important}
+    #receitas .rcCard::before{height:clamp(65px,calc(100dvh - 325px),110px)!important;margin-bottom:1px!important}
+    #receitas .rcCard{gap:3px!important;padding-bottom:7px!important}
+    #receitas .rcCard p {font-size:13px!important;line-height:1.2!important}
+    #receitas .rcCard h3 {font-size:16px!important}
+    #receitas .rcCard button {padding-block:7px!important}
+  }
+}
+@layer vinciLayout {
+  #hud[data-tab="news"]>.stage {
+    position:fixed!important;inset:0 0 max(78px,calc(var(--abas-bottom,64px) + 16px))!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    width:auto!important;padding:10px!important;overflow-y:auto!important;
+  }
+  #hud[data-tab="news"] #newsTec {flex:0 0 auto!important;height:auto!important}
+  #hud[data-tab="rooms"] #roomBar {
+    flex-wrap:wrap!important;align-content:center!important;gap:4px!important;
+    overflow:visible!important;block-size:auto!important;min-height:36px!important;padding:4px 0!important;
+  }
+  #hud[data-tab="rooms"] #roomBar>button {padding:8px!important;min-height:35px!important}
+  #hud[data-tab="rooms"] .duo-house-top {min-height:0!important;row-gap:4px!important;padding-block:3px!important;margin-block:3px!important}
+  #hud[data-tab="rooms"] #catBar {padding-block:0!important;margin-block:5px!important}
+}

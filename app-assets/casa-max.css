@@ -1,29 +1,43 @@
-/* 12/12 (Leandro): card Casa em tela cheia, para tablet fixo na parede. Só o card da casa maximiza. */
-#casaMaxBtn{margin-left:auto;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;opacity:.75;cursor:pointer;touch-action:manipulation}
-#casaMaxBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* A grade usa a área segura medida do painel. Voltar à Casa normal somente pelo X. */
+#casaMaxBtn{grid-area:max;margin:0 0 0 6px!important;align-self:center;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;opacity:.75;cursor:pointer;touch-action:manipulation}
+#casaMaxBtn svg,#casaMaxSair svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #casaMaxBtn:active{opacity:1}
-#casaMaxSair{display:none}
-html[data-casa-max] #casaMaxBtn{display:none!important}
-html[data-casa-max] body{overflow:hidden!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border-radius:0!important;border:0!important;overflow:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;background:var(--bg,#050505)!important;box-sizing:border-box!important}
-html[data-casa-max] #casaMaxSair{display:grid;place-items:center;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2147483001;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:inherit;opacity:.6;cursor:pointer;touch-action:manipulation}
-html[data-casa-max] #casaMaxSair svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
-/* tela cheia é para operar: sem vincular/desvincular, sem editar, sem atualizar, sem três pontinhos */
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud :is(#editBtn,#atualizarBtn,#cdQtd,#ghome,#googleOnboardingLink,#ghomeBtn,#googleHouseNotice,#roomEditor,#editor,#dicaOrdem,#cdBarra,#cdMenu,.ghome-link){display:none!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-mais{display:none!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix .ph{padding-right:52px!important}
-html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-template-columns:minmax(0,1fr) auto auto auto!important;grid-template-areas:"title refresh edit max"!important}
-#casaMaxBtn{grid-area:max;margin:0 0 0 6px!important;align-self:center}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>.ph:has(#casaMaxBtn){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"title"!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud :is(.appTabs,footer.bottom){display:none!important}
-html[data-casa-max] body>footer.bottom{display:none!important}
-/* 13/12 (Leandro): em cima só as abas e o X, com a menor margem possível; o resto da tela é dos cards */
-#casaMaxAbas{display:none}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix{padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;display:block!important;gap:0!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #matrix>:is(.ph,.duo-house-top,#catBar,#pavBar,#roomBar){display:none!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas{display:flex!important;align-items:flex-end;gap:2px;position:sticky;top:0;z-index:5;height:44px;margin:0 50px 6px 0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg,#050505);box-shadow:none;border:0;border-bottom:2px solid var(--cd-cor)}
-#casaMaxAbas::-webkit-scrollbar{display:none}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas button{flex:0 0 auto;height:42px;min-height:0;margin:0;padding:0 16px;border:0!important;border-radius:11px 11px 0 0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font:700 15px/1 inherit;font-family:inherit;font-size:15px;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:none;cursor:pointer;touch-action:manipulation}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas button[aria-selected="true"]{background:var(--cd-cor)!important;color:var(--cd-tinta)!important}
-html[data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud #grid{grid-template-columns:repeat(var(--cd-cols),minmax(0,1fr))!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
-html[data-casa-max] #casaMaxSair{top:max(4px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));border-radius:11px;opacity:1;color:#fff;background:rgba(255,255,255,.14)}
+#casaMaxSair,#casaMaxBtn[hidden]{display:none!important}
+@layer vinciCasaVidro {
+  #hud #matrix>.ph:has(#casaMaxBtn:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto auto!important;grid-template-areas:"title refresh edit max"!important}
+  html[data-casa-max],html[data-casa-max] body{overflow:hidden!important}
+  html[data-casa-max] #hud>.stage,html[data-casa-max] #hud #matrix{
+    display:block!important;position:fixed!important;inset:0!important;z-index:2147483000!important;box-sizing:border-box!important;
+    transform:none!important;overflow:hidden!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-width:0!important;
+    height:auto!important;max-height:none!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  html[data-casa-max] #hud>.stage{background:transparent!important}
+  html[data-casa-max] #hud #matrix{
+    --tope:max(2px,env(safe-area-inset-top,0px));
+    --lateral:max(5px,env(safe-area-inset-right,0px));
+    padding:calc(var(--tope) + 44px) var(--lateral) max(5px,env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px))!important;
+  }
+  html[data-casa-max] #hud>.stage>.col.right{display:contents!important}
+  html[data-casa-max] #hud>.stage>.col.right>:not(#matrix),html[data-casa-max] #hud>.stage>:not(#matrix):not(:has(#matrix)),html[data-casa-max] #hud #matrix>:not(#casaMaxSair):not(#grid):not(#avisoCena),
+  html[data-casa-max] :is(.appTabs,footer.bottom,#casaMaxBtn,#cdBandeja,#cdBarra,#cdMenu,#cdNovo,#houseEditActions),
+  html[data-casa-max] #grid :is(.cd-mais,.cd-star,.cd-marca,.house-restore),
+  html[data-casa-max] #grid>.tile:is([hidden],[data-house-removed="true"],[data-empty="1"],.addTile){display:none!important}
+  html[data-casa-max] #hud #matrix #grid{
+    box-sizing:border-box!important;display:grid!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;
+    padding:0!important;margin:0!important;grid-template-columns:repeat(var(--max-colunas),var(--cd-lado))!important;
+    grid-template-rows:none!important;grid-auto-rows:var(--cd-lado)!important;grid-auto-flow:row!important;gap:var(--max-y) var(--max-x)!important;
+    place-content:start center!important;overscroll-behavior:contain;scrollbar-width:none;overflow-x:hidden!important;overflow-y:auto!important;
+    scroll-snap-type:y proximity;
+  }
+  html[data-casa-max] #grid::-webkit-scrollbar{display:none}
+  html[data-casa-max] #grid::before,html[data-casa-max] #grid::after{content:none!important;display:none!important}
+  html[data-casa-max] #hud #grid>.tile{width:var(--cd-lado)!important;height:var(--cd-lado)!important;padding:calc(.09 * var(--cd-lado))!important;scroll-snap-align:start}
+  html[data-casa-max] #hud #grid>.tile>.cd-ico{width:calc(.38 * var(--cd-lado))!important;height:calc(.38 * var(--cd-lado))!important}
+  html[data-casa-max] #hud #grid>.tile>.cd-nome{white-space:normal!important;-webkit-line-clamp:2!important;font-size:clamp(10px,calc(.127 * var(--cd-lado)),21px)!important}
+  html[data-casa-max] #hud #matrix #casaMaxSair{display:grid!important;place-items:center;position:absolute;top:var(--tope);right:var(--lateral)!important;z-index:2;
+    width:44px;height:44px;cursor:pointer;background:transparent;color:#fff;padding:0;touch-action:manipulation}
+}
+@layer vinciCasaVidro {
+  /* No Duo, o X respeita a câmera na faixa superior e a grade ocupa a largura toda. */
+  html[data-cam][data-casa-max] #hud #matrix {padding-right:5px!important}
+}
