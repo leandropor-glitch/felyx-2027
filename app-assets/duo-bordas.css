@@ -1,0 +1,94 @@
+/* Camada inicial para superar apenas no Duo os estilos da versão nativa já instalada. */
+@layer duoBordas {
+  html[data-duo-bordas] {
+    --duo-folga:var(--duo-4mm, 4mm);
+    --duo-t:max(var(--duo-folga),env(safe-area-inset-top,0px));
+    --duo-r:max(var(--duo-folga),env(safe-area-inset-right,0px));
+    --duo-b:max(var(--duo-folga),env(safe-area-inset-bottom,0px));
+    --duo-l:max(var(--duo-folga),env(safe-area-inset-left,0px));
+    --duo-tabs:clamp(54px,8dvh,64px);
+    --duo-base:calc(var(--duo-b) + var(--duo-tabs) + 8px);
+    --duo-util:calc(100dvh - var(--duo-t) - var(--duo-base));
+  }
+  html[data-duo-bordas] #hud>.appTabs {
+    position:fixed!important; inset:auto var(--duo-r) var(--duo-b) var(--duo-l)!important;
+    height:var(--duo-tabs)!important; width:auto!important; min-height:0!important; max-width:none!important;
+    padding:4px!important; gap:1px!important; margin:0!important; transform:none!important;
+    align-items:center!important; box-sizing:border-box!important;
+  }
+  html[data-duo-bordas] #hud>.appTabs>button{
+    min-width:0!important; flex:1 1 0!important; padding:3px 1px!important;
+    height:44px!important; line-height:1.15!important; letter-spacing:0!important; font-size:clamp(10px,1.8vw,13px)!important;
+  }
+  html[data-duo-bordas]:not([data-casa-max]) #hud[data-tab] > :is(.stage,#receitas,#aba4d,#casa4dP,.moreView) {
+    position:fixed!important;inset:var(--duo-t) var(--duo-r) var(--duo-base) var(--duo-l)!important;
+    width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+    box-sizing:border-box!important; padding:0!important; margin:0!important; transform:none!important;
+  }
+  html[data-duo-bordas] #hud:is([data-tab="dashboard"],[data-tab="rooms"],[data-tab="news"])>.stage,
+  html[data-duo-bordas] #hud[data-tab="receitas"]>#receitas {
+    overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;overscroll-behavior:contain;
+  }
+  html[data-duo-bordas]:not([data-casa-max]) #hud #matrix {padding:0!important; margin-inline:0!important;max-width:100%!important;box-sizing:border-box!important}
+  html[data-duo-bordas] #hud #matrix>:is(.ph,.duo-house-top),
+  html[data-duo-bordas] #hud #receitas .rcTopo,html[data-duo-bordas] #hud #newsTec>.ph {padding-inline:0!important}
+  html[data-duo-bordas] #hud #matrix #grid {max-width:100%!important}
+  html[data-duo-bordas] #hud[data-tab="news"]>.stage>.right {position:relative!important;inset:auto!important;overflow:visible!important;height:auto!important;width:100%!important}
+  html[data-duo-bordas] #hud[data-tab="news"] #newsTec{padding:0!important}
+  html[data-duo-bordas] #hud[data-tab="home"] .mic {bottom:calc(var(--duo-base) + 12px)!important;}
+
+  html[data-duo-bordas][data-casa-max] #hud #matrix {
+    --tope:var(--duo-t); --lateral:var(--duo-r);
+    padding:calc(var(--duo-t) + 44px) var(--duo-r) var(--duo-b) var(--duo-l)!important;
+  }
+  html[data-duo-bordas][data-casa-max] #hud #matrix #casaMaxSair {right:var(--duo-r)!important;top:var(--duo-t)!important}
+  html[data-duo-bordas][data-casa-max] #hud #grid::before {content:none!important;display:none!important}
+  html[data-duo-bordas] #controleCasa {position:fixed!important;inset:0!important;transform:none!important;translate:none!important;box-sizing:border-box!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:var(--duo-t) var(--duo-r) var(--duo-b) var(--duo-l)!important; --margem:0px;}
+  html[data-duo-bordas] #controleCasa :is(.vc-main,.vc-choose){padding:0!important;width:100%!important;max-width:none!important}
+  html[data-duo-bordas] #controleCasa .vc-status:not(:empty){bottom:var(--duo-b)!important;max-width:calc(100% - var(--duo-l) - var(--duo-r))!important}
+  html[data-duo-bordas] #controleCasa .vc-top button {gap:3px}
+  html[data-duo-bordas] #controleCasa .vc-slot-name {font-weight:500}
+  html[data-duo-bordas] #controleCasa .vc-grid .vc-slot {min-width:0!important;max-height:100%!important}
+
+  html[data-duo-bordas] #controleCasa .vc-choose{grid-template-rows:44px auto 42px minmax(80px,1fr)!important}
+  html[data-duo-bordas] #hud #matrix .duo-house-top, html[data-duo-bordas] #hud #matrix #catBar {max-width:100%!important}
+  html[data-duo-bordas] #cdMenu {padding:max(16px,var(--duo-t)) max(16px,var(--duo-r)) max(16px,var(--duo-b)) max(16px,var(--duo-l))!important}
+  html[data-duo-bordas] #cdMenu .cd-caixa {max-height:calc(100dvh - max(16px,var(--duo-t)) - max(16px,var(--duo-b)))!important}
+  html[data-duo-bordas] #hud[data-tab="home"]>.stage {overflow:hidden!important}
+  html[data-duo-bordas] #hud[data-tab="home"]>.stage :is(.center,.orbWrap,.face) {
+    position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+    max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
+    padding:0!important;margin:0!important;transform:none!important;translate:none!important;
+  }
+  html[data-duo-bordas] #hud[data-tab="home"] .face :is(img.retrato,img.ledaBusto,#avatarVideo) {
+    position:absolute!important;inset:0!important;object-fit:contain!important;object-position:center bottom!important;
+    transform:none!important;translate:none!important;margin:0!important;width:100%!important;height:100%!important;
+    max-width:100%!important;max-height:100%!important;
+  }
+  html[data-duo-bordas] #hud #matrix #roomBar {
+    flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+    min-width:0!important;width:100%!important;scrollbar-width:none!important;
+  }
+  html[data-duo-bordas] #hud #matrix #roomBar button {flex-shrink:0!important}
+  html[data-duo-bordas] #hud[data-tab="rooms"] #matrix :is(.duo-house-top,#catBar) {margin-block:2px!important;padding-block:0!important}
+  html[data-duo-bordas] #hud #matrix #grid .cd-star {background:transparent!important}
+  html[data-duo-bordas] #hud[data-tab="rooms"] #grid>.tile>.cd-ico {width:calc(var(--cd-lado)*.34)!important; height:calc(var(--cd-lado)*.34)!important}
+  html[data-duo-bordas] #hud[data-tab="dashboard"] #market {padding-right:12px!important}
+  html[data-duo-bordas] #hud[data-tab="home"]>.stage .face {
+    position:fixed!important;inset:var(--duo-t) var(--duo-r) var(--duo-base) var(--duo-l)!important;
+    width:auto!important;height:auto!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html[data-duo-bordas] #controleCasa .vc-title button:not(.vc-close):focus-visible {outline-offset:-3px!important}
+  html[data-duo-bordas] #controleCasa .vc-title {padding:0 6px!important}
+  html[data-duo-bordas] :is(#cdNovo,#addSheet,#remote,#iaFull) {
+    box-sizing:border-box!important; padding:max(14px,var(--duo-t)) max(14px,var(--duo-r)) max(14px,var(--duo-b)) max(14px,var(--duo-l))!important;
+  }
+  html[data-duo-bordas] #hud[data-tab="rooms"] #grid>.tile {scroll-margin-block:var(--duo-folga)}
+  html[data-duo-bordas] #hud #matrix .ph {padding-inline:6px!important;box-sizing:border-box!important}
+  html[data-duo-bordas] #hud #matrix #roomBar {scroll-padding-inline:var(--duo-folga)}
+  @media (max-width:540px) {
+    html[data-duo-bordas] #hud #matrix .ph {gap:3px!important}
+    html[data-duo-bordas] #hud #matrix .ph button {margin-inline:0!important;padding-inline:4px!important}
+    html[data-duo-bordas] #hud[data-tab="dashboard"]>.stage {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  }
+}

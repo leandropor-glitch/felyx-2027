@@ -1,3 +1,7 @@
+import {vinculo,preparar} from './planta.mjs?v=20261213-planta';
+const origem=vinculo();
+if(origem) {
+  document.querySelector('#app').hidden=false;
 /* Casa 4D sobre a foto do Leandro (ordem expressa 24/11/2026 22h04): a planta isométrica dele é a casa,
    com os aparelhos desenhados por cima e clicáveis. Coordenadas no espaço da imagem (1536 × 1024). */
 const $=s=>document.querySelector(s);
@@ -78,8 +82,8 @@ for(const d of devs){if(d.kind==='luz')continue;const b=document.createElement('
 chips.remove();chips.id='chipsFoto';wrap.append(chips);
 for(const d of devs){if(!d.chip)continue;const oy=d.kind==='ar'?-30:d.kind==='tv'?-36:d.kind==='cortina'?-(d.h/2+22):-44;d.chip.style.left=(d.x/1536*100)+'%';d.chip.style.top=((d.y+oy)/1024*100)+'%';}
 // girar: arrastar gira a casa em torno do centro (sem virar de cabeça para baixo)
-let ang=0,ini=null,mov=false;palco.addEventListener('pointerdown',e=>{if(e.target.closest('#ficha'))return;ini={x:e.clientX,a:ang};mov=false;});
-addEventListener('pointermove',e=>{if(!ini)return;const dx=e.clientX-ini.x;if(Math.abs(dx)>6)mov=true;if(!mov)return;ang=Math.max(-35,Math.min(35,ini.a+dx*.25));wrap.style.transform=`rotate(${ang}deg) scale(${1-Math.abs(ang)/220})`;});
+let ang=0,ini=null,mov=false;palco.addEventListener('pointerdown',e=>{if(e.target.closest('#ficha,#editor4d,#editarPlanta,button'))return;ini={x:e.clientX,a:ang};mov=false;});
+addEventListener('pointermove',e=>{if(!ini)return;const dx=e.clientX-ini.x;if(Math.abs(dx)>6)mov=true;if(!mov)return;ang=Math.max(-35,Math.min(35,ini.a+dx*.25));wrap.angulo=ang;wrap.girar?.(ang);});
 addEventListener('pointerup',()=>{ini=null;setTimeout(()=>mov=false,0);});
 palco.addEventListener('click',e=>{if(mov){e.stopPropagation();e.preventDefault();}},true);
 
@@ -112,16 +116,27 @@ function abrirFicha(d,soAtualiza){sel=d;const f=$('#ficha');if(soAtualiza&&f.hid
   else if(d.kind==='cortina'){ctl.innerHTML='<button type="button">Abrir</button><button type="button">Fechar</button>';const [a,b]=ctl.querySelectorAll('button');a.onclick=()=>definir(d,{on:false});b.onclick=()=>definir(d,{on:true});}
   if(ctl.innerHTML)f.append(ctl);
   const cs=cenasCom(d);if(cs.length){const w=document.createElement('div');w.className='f-cenas';w.innerHTML='<span>Cenas com este aparelho</span>';for(const c of cs){const b=document.createElement('button');b.type='button';b.innerHTML=svgI(c.icone)+c.nome;b.onclick=()=>cenaDe(c.id);w.append(b);}f.append(w);}
-  const n=document.createElement('p');n.className='f-nota';n.textContent='Simulação no desenho. Para acionar de verdade, ligue a casa no onboarding.';f.append(n);}
+  const n=document.createElement('p');n.className='f-nota';n.textContent='Simulação da planta.';f.append(n);}
 function abrirComodo(id){sel=null;const f=$('#ficha');f.hidden=false;f.innerHTML='';const lista=devs.filter(d=>d.room===id||(id==='sala'&&d.room==='jantar'));
   const h=document.createElement('div');h.className='f-topo';h.innerHTML=`<i>${svgI('cheguei')}</i><div><b></b><small></small></div><button class="x" type="button" aria-label="Fechar">✕</button>`;h.querySelector('b').textContent=ROOMS[id];h.querySelector('small').textContent=lista.length+' aparelhos · toque para ligar ou desligar';h.querySelector('.x').onclick=()=>f.hidden=true;f.append(h);
   const g=document.createElement('div');g.className='f-lista';for(const d of lista){const b=document.createElement('button');b.type='button';b.className=ativo(d)?'on':'';b.innerHTML=svgI(d.kind)+'<span></span><small></small>';b.querySelector('span').textContent=d.name;b.querySelector('small').textContent=texto(d);b.onclick=()=>{definir(d,{on:!d.state.on});abrirComodo(id);};g.append(b);}f.append(g);
   const t=document.createElement('div');t.className='f-cenas';for(const [rot,ic,v] of [['Tudo ligado','dia',true],['Tudo desligado','master',false]]){const b=document.createElement('button');b.type='button';b.innerHTML=svgI(ic)+rot;b.onclick=()=>{for(const d of lista)if(d.kind!=='cortina')d.state.on=v;atualizar();abrirComodo(id);};t.append(b);}f.append(t);}
 svg.addEventListener('click',e=>{if(e.target===svg||e.target.classList.contains('noite')){sel=null;$('#ficha').hidden=true;}});
-for(const c of CENAS){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.innerHTML=svgI(c.icone)+`<span>${c.nome}</span>`;b.onclick=()=>cenaDe(c.id);$('#cenas').append(b);}
+for(const c of CENAS){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.innerHTML=svgI(c.icone)+`<span>${c.nome}</span>`;b.setAttribute('aria-label',c.nome);
+  const curto=({saindo:'Sair',master:'Desligar',dia:'Bom dia',noite:'Noite'})[c.id];
+  if(curto){b.querySelector('span').className='longo';const r=document.createElement('span');r.className='curto';r.textContent=curto;b.append(r);}
+  b.onclick=()=>cenaDe(c.id);$('#cenas').append(b);}
 const amb=$('#ambientes');for(const [id,n] of Object.entries(ROOMS)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>abrirComodo(id);amb.append(b);}
 $('#diaNoite').onclick=()=>{setNoite(!noite);atualizar();};
 $('#tela').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#app').requestFullscreen?.();
-$('#titulo').textContent='Minha Casa 4D';$('#selo').textContent='Simulação de cenários';$('#carregando').hidden=true;
-setNoite(false);cenaDe('cheguei');for(const d of devs)if(d.kind==='tv')d.state.on=true;atualizar();
+$('#titulo').textContent='Casa 4D';$('#selo').textContent='Simulação de cenários';$('#carregando').hidden=true;
+setNoite(false);cenaDe('cheguei');clearTimeout(tt);toast.hidden=true;for(const d of devs)if(d.kind==='tv')d.state.on=true;atualizar();
 window.__c4={cenaDe,devs,setNoite:v=>{setNoite(v);atualizar();}};
+
+preparar({origem,plano:wrap,foto:img,palco,nomes:ROOMS,abrir:abrirComodo,avisar,
+  zerar:()=>{ang=0;wrap.angulo=0;sel=null;$('#ficha').hidden=true;}});
+} else {
+  const p=document.createElement('p');
+  p.textContent='Abra a aba Casa e conecte sua casa para visualizar a planta.';
+  document.body.replaceChildren(p);
+}

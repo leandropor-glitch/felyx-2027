@@ -144,7 +144,7 @@ html[data-produto2027="felyx"] body #hud>.appTabs button::before {
   html[data-produto2027] :is(#matrix #cdQtd,#cdBarra button:not([aria-pressed="true"]),#cdBandeja button:not(.cheio):not(.cd-alvo),#cdMenu .cd-qtds button:not([aria-pressed="true"]),#cdMenu .cd-sair,#cdNovo button:not(.cheio),#cdNovo input,#cdMenu input) {
     background:rgba(255,255,255,.10)!important;
   }
-  html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-nome {font-weight:850!important}
+  html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-nome {font-weight:500!important}
   html[data-produto2027] #grid>.tile:is(.cd-alvo,.cd-pasta,.house-drag-target) {filter:brightness(1.2) saturate(.55)}
   @media (prefers-reduced-transparency:reduce) {
     html[data-produto2027] :is(#matrix,#cdMenu .cd-caixa,#cdBandeja,#cdNovo form,#houseEditActions){background:var(--vidro-fundo)!important}
