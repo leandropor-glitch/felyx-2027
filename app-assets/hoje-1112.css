@@ -39,10 +39,36 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .
   html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){aspect-ratio:16/6!important}
   html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .tt{-webkit-line-clamp:2!important}
 }
-/* 12/12 (Claude): card de conta (Logout) na largura toda do Hoje; antes caía numa coluna de 1/12 e quebrava "CON/TA". */
-html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair{grid-column:1/-1!important;grid-row:auto!important;grid-area:auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:16px!important;padding:12px 14px!important}
-html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .ph{flex:1 1 auto!important;margin:0!important;padding:0!important;white-space:nowrap}
-html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .cs-bt{width:auto!important;flex:none!important;margin:0!important;padding:12px 22px!important}
+/* O rodapé da aba Hoje acompanha a largura da grade em qualquer orientação. */
+@layer vinciLayout {
+  /* O aviso de desfazer a última edição não pode cobrir a confirmação de saída. */
+  #hud[data-tab="dashboard"] ~ #cdAviso {
+    top:max(12px,env(safe-area-inset-top,0px))!important;
+    bottom:auto!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair {
+    grid-column:1 / -1!important;
+    grid-row:auto!important;
+    justify-self:stretch!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    box-sizing:border-box!important;height:auto!important;
+    display:flex!important;flex-flow:row wrap!important;
+    align-items:center!important;justify-content:space-between!important;
+    gap:8px 12px!important;padding:12px 14px!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair .ph {
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex:1 0 max-content!important;gap:12px!important;
+    margin:0!important;padding:0!important;white-space:nowrap!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair .cs-bt {
+    touch-action:manipulation;
+    flex:0 0 auto!important;width:auto!important;
+    max-width:100%!important;min-height:44px!important;
+    margin:0 0 0 auto!important;padding:10px 16px!important;
+    box-sizing:border-box!important;white-space:normal!important;
+  }
+}
 
 /* 13/12 (Leandro): no painel Hoje a cabeça do Felyx aparece inteira, com folga em cima, em qualquer tela.
    A foto se prende pelo topo do cabelo (2,4% da foto), não mais pela base. O rosto ao vivo segue a mesma medida. */

@@ -43,10 +43,33 @@ const D={
  'drop.fill':'<path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3Z"/>',
  'cup.and.saucer.fill':'<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8ZM16 9.500h1.500a2.500 2.500 0 0 1 0 5H16M4 21h13M8.500 3v2M12.500 3v2"/>',
  'av.remote.fill':'<rect x="7.500" y="2.500" width="9" height="19" rx="3"/><circle cx="12" cy="7" r="1.500"/><path d="M10.500 12h3M10.500 15.500h3"/>',
- 'button.programmable':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'
+ 'button.programmable':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ // Escolhas manuais. As chaves também identificam símbolos nativos nos widgets.
+ 'poweron':'<rect x="2.5" y="6" width="7.5" height="12" rx="3.75"/><path d="M14 18V6l7.5 12V6"/>',
+ 'poweroff':'<rect x="1.5" y="6" width="5.5" height="12" rx="2.75"/><path d="M10.5 18V6H15m-4.5 5.5H14M18 18V6h4.5M18 11.5h3.5"/>',
+ 'arrow.left.and.line.vertical.and.arrow.right':'<path d="M12 4v16M9 12H2m4-4-4 4 4 4m9-4h7m-4-4 4 4-4 4"/>',
+ 'arrow.right.and.line.vertical.and.arrow.left':'<path d="M12 4v16M2 12h7M5 8l4 4-4 4m17-4h-7m4-4-4 4 4 4"/>',
+ 'plus':'<path d="M4 12h16M12 4v16"/>',
+ 'minus':'<path d="M4 12h16"/>',
+ 'checkmark':'<rect x="2.5" y="6" width="7.5" height="12" rx="3.75"/><path d="M14 6v12M21.5 6 14 13m3-3 4.5 8"/>',
+ 'arrow.uturn.backward':'<path d="m9 4-6 6 6 6M3 10h12a6 6 0 0 1 6 6v4"/>',
+ 'house':'<path class="c" d="M1 11 12 2l11 9-1.5 1.8-1.5-1.2V21h-6v-7h-4v7H4v-9.4l-1.5 1.2Z"/>',
+ 'arrow.up':'<path d="M12 21V3M4.5 10.5 12 3l7.5 7.5"/>',
+ 'arrow.down':'<path d="M12 3v18M4.5 13.5 12 21l7.5-7.5"/>',
+ 'arrow.left':'<path d="M21 12H3m7.5-7.5L3 12l7.5 7.5"/>',
+ 'arrow.right':'<path d="M3 12h18m-7.5-7.5L21 12l-7.5 7.5"/>',
+ 'cable.connector':'<path d="M2 7h20v6l-4 4H6l-4-4ZM6 11h12"/>',
+ 'waveform.circle.fill':'<circle cx="12" cy="12" r="10"/><path d="M5.8 9q6-2.1 12.4 1.1M6.8 12.4q5.3-1.6 10.2 1.1M7.8 15.5q4-1.1 8.1 1"/>',
+ 'n.square.fill':'<path class="c" d="M5 2h4.6l5 11.8V2H19v20l-4.6-.6-5-11.6v11.6L5 22Z"/>'
 };
 const ORDEM=Object.keys(D);
-const iluminacao={'chandelier.fill':'Lustre','lamp.ceiling.fill':'Pendente sobre a mesa','light.strip.2.fill':'Teto com iluminação indireta'};
+const rotulosIcones={
+ 'chandelier.fill':'Lustre','lamp.ceiling.fill':'Pendente sobre a mesa','light.strip.2.fill':'Teto com iluminação indireta',
+ poweron:'ON',poweroff:'OFF','arrow.left.and.line.vertical.and.arrow.right':'Abrir','arrow.right.and.line.vertical.and.arrow.left':'Fechar',
+ plus:'Mais (+)',minus:'Menos (−)',checkmark:'OK','arrow.uturn.backward':'Voltar',house:'Home',
+ 'arrow.up':'Seta para cima','arrow.down':'Seta para baixo','arrow.left':'Seta para a esquerda','arrow.right':'Seta para a direita',
+ 'cable.connector':'HDMI','waveform.circle.fill':'Spotify','n.square.fill':'Netflix'
+};
 /* ---------- ícone pelo nome: ação, depois aparelho, depois cômodo ---------- */
 const REGRAS=[
  [/\b(ar|ac|split|clima\w*|frio)\b|ar ?cond/,'snowflake'],[/ventila/,'fan.fill'],
@@ -126,6 +149,7 @@ const ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800l2.
 const CERTO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 doc.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cdOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".35" stop-color="#FFD21F"/><stop offset="1" stop-color="#C98A00"/></linearGradient></defs></svg>');
 const chave=t=>root.VinciHouseV2.key(t);
+api.desenho=t=>svg(icDe(t));
 const icDe=t=>t.ic&&D[t.ic]?t.ic:icone(t.n,isSceneTile(t)?'scene':t.googleTipo||t.houseKind||t.tipo);
 const el=(tag,cls,html)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;};
 const SALA_CENAS=typeof CENAS_SALA!=='undefined'?CENAS_SALA:null;   // Felyx: cenas ficam em Cenas; Leda: cena pode ir a qualquer ambiente
@@ -381,13 +405,20 @@ function tela(qual){
  }else if(qual==='icone'){
   volta();const g=el('div','cd-grade'),auto=icone(t.n,cena?'scene':t.googleTipo||t.houseKind),pôr=k=>{mudar(q=>{if(k)q.ic=k;else delete q.ic;},'Ícone trocado');fecharMenu();};
   const b=el('button','cd-auto');b.type='button';b.textContent='Pelo nome';b.setAttribute('aria-pressed',t.ic?'false':'true');b.onclick=()=>pôr('');g.append(b);
-  [auto,...ORDEM.filter(k=>k!==auto)].forEach(k=>{const q=el('button','',svg(k));q.type='button';q.dataset.ic=k;q.setAttribute('aria-label',iluminacao[k]||'Ícone '+k.replace(/[._]/g,' '));if(iluminacao[k])q.title=iluminacao[k];q.setAttribute('aria-pressed',t.ic===k?'true':'false');q.onclick=()=>pôr(k);g.append(q);});cx.append(g);
+  [auto,...ORDEM.filter(k=>k!==auto)].forEach(k=>{
+   const q=el('button','',svg(k));
+   q.type='button';q.dataset.ic=k;
+   q.title=rotulosIcones[k]||'Ícone '+k.replace(/[._]/g,' ');
+   q.setAttribute('aria-label',q.title);
+   q.setAttribute('aria-pressed',t.ic===k?'true':'false');
+   q.onclick=()=>pôr(k);g.append(q);
+  });cx.append(g);
  }else if(qual==='ambiente'){
   volta();const at=roomForTile(t),ir=n=>{const j=iM();fecharMenu();if(j>=0)levar([j],n);};linha('+ Novo ambiente',()=>ir('\u0000novo'));
   listaSalas().filter(c=>c!==SALA_CENAS).forEach(c=>linha(c,()=>ir(c),c===at?'está aqui':''));
  }else{
   volta();const ops=cena?[['','Automático, pelo nome'],['tv','Televisão'],['ar','Ar-condicionado'],['som','Som'],['nao','Nenhum']]:[['','Mostrador de temperatura'],['remoto','Teclas de controle remoto']];
-  ops.forEach(([v,n])=>linha(n,()=>{mudar(q=>{q.rc=v;},'Controle salvo');fecharMenu();},(t.rc||'')===v?'em uso':''));
+  ops.forEach(([v,n])=>linha(n,()=>{mudar(q=>{q.rc=v;q.rcEscolhido=true;},'Controle salvo');fecharMenu();},(!cena&&!t.rcEscolhido?'remoto':t.rc==='nao'&&!t.rcEscolhido?'':t.rc||'')===v?'em uso':''));
  }
  menu.replaceChildren(cx);
 }

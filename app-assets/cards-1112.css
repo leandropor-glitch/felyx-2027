@@ -14,7 +14,7 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile{
   background:var(--cd-cor)!important;color:var(--cd-tinta)!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none;overflow:hidden!important;-webkit-tap-highlight-color:transparent}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile::before,html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile::after{content:none!important}
-html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-ico{display:block!important;flex:none;width:calc(var(--cd-lado)*.36)!important;height:calc(var(--cd-lado)*.36)!important;color:var(--cd-tinta);pointer-events:none}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-ico{display:block!important;flex:none;width:calc(var(--cd-lado)*.36)!important;height:calc(var(--cd-lado)*.36)!important;background:transparent!important;color:#000;pointer-events:none}
 .cd-ico svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cd-ico svg .c{fill:currentColor;stroke:none}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-nome{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;width:100%!important;margin:0!important;padding:0!important;
@@ -27,7 +27,26 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star{position:absolut
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star svg{width:max(25px,calc(var(--cd-lado)*.25));height:max(25px,calc(var(--cd-lado)*.25));fill:none!important;stroke:#000!important;stroke-opacity:1!important;stroke-width:1.1;filter:none!important;box-shadow:none!important;stroke-linejoin:round;pointer-events:none;overflow:visible}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star[aria-pressed="true"] svg{fill:#000!important;stroke:#000!important;stroke-opacity:1;stroke-width:1.500;filter:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.cd-star:focus-visible{outline:3px solid #fff;outline-offset:-5px}
-html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.ctlTag,.rcIco){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>.ctlTag{display:none!important}
+/* Indicação da ação secundária. A tecla inteira continua recebendo o toque. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>svg.rcIco{
+  position:absolute!important;display:block!important;pointer-events:none;
+  left:auto!important;right:7%!important;top:auto!important;bottom:7%!important;
+  width:16%!important;height:21%!important;transform:none!important;
+  fill:none!important;stroke:#555!important;color:#555!important;opacity:1!important;
+  stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>svg.rcIco~.cd-nome{
+  width:calc(100% - .16 * var(--cd-lado))!important
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile.cd-pisca>svg.rcIco{stroke:#bbb!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]:has(>.rcIco)::after{
+  inset:auto 12% 30% auto!important;width:calc(.06 * var(--cd-lado))!important;height:calc(.06 * var(--cd-lado))!important
+}
+html[data-casa-max] #remote,html[data-casa-max] #arCtl{z-index:2147483600!important}
+#remote .rc{max-height:calc(100dvh - env(safe-area-inset-top) - 6px);overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}
+#remote .rc h3{min-width:0;overflow-wrap:anywhere}
+#remote .rc header button{flex-shrink:0}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-res="fail"]{outline:4px solid #D60000!important;outline-offset:calc(-1 * 4px)!important;box-shadow:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile:focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
 #grid>.tile .scene-result:not(:empty){background:#B00000!important;color:#fff!important}
@@ -77,7 +96,7 @@ html[data-cd-marcar="1"] body #hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile>:is(.
 #cdMenu form{display:flex;gap:8px;padding:12px 4px 4px}#cdMenu input{flex:1;min-width:0;font:700 18px/1.2 inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #777;background:#000;color:#fff}
 #cdMenu .cheio{background:var(--cd-cor);color:var(--cd-tinta);border:0;border-radius:12px;padding:0 16px;font-weight:700}
 #cdMenu .cd-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 4px 4px}
-#cdMenu .cd-grade button{box-sizing:border-box;min-width:0;min-height:0;display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:13px;background:var(--cd-cor);color:var(--cd-tinta)}
+#cdMenu .cd-grade button{box-sizing:border-box;min-width:0;min-height:0;display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:13px;background:var(--cd-cor);color:#000}
 #cdMenu .cd-grade button[aria-pressed="true"]{box-shadow:0 0 0 3px #fff}
 #cdMenu .cd-grade .cd-auto{grid-column:span 1;aspect-ratio:1;padding:1px;background:#222;color:#fff;font-weight:700;font-size:clamp(11px,3vw,13px);white-space:normal;line-height:1.06}
 #cdMenu :focus-visible{outline:3px solid #fff;outline-offset:1px}

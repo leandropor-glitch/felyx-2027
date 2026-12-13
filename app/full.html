@@ -501,7 +501,7 @@ input,select,textarea{font-size:16px!important}
   document.addEventListener('gesturechange', nao, { passive:false });
   document.addEventListener('touchmove', (e)=>{ if(e.touches && e.touches.length > 1) nao(e); if(typeof e.scale === 'number' && e.scale !== 1) nao(e); }, { passive:false });
   let ultimo = 0;
-  document.addEventListener('touchend', (e)=>{ const t = Date.now(); if(t - ultimo < 320 && !(e.target.closest && e.target.closest('input,textarea,select,#grid .tile,#cdMenu,#cdBarra,#cdBandeja,#cdAviso'))) nao(e); ultimo = t; }, { passive:false });
+  document.addEventListener('touchend', (e)=>{ const t = Date.now(); if(t - ultimo < 320 && !(e.target.closest && e.target.closest('input,textarea,select,#grid .tile,#cdMenu,#cdBarra,#cdBandeja,#cdAviso,#contaSair .cs-bt,#controleCasa button,#arCtl button'))) nao(e); ultimo = t; }, { passive:false });
   // área segura: se o aparelho não informar (env = 0) num iPhone com ilha/entalhe, usa uma folga padrão
   function folgas(){
     const d = document.documentElement, sonda = document.createElement('div');
@@ -627,7 +627,7 @@ html body #hud>.appTabs button[data-tab-target="home"]{--ic:url("data:image/svg+
 html body #hud>.appTabs button[data-tab-target="rooms"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
 html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
 </style>
-<link rel="stylesheet" href="tema-2027.css?v=20261213-max5"><script src="tema-2027.js?v=20261213-max5"></script><style id="abas-2027">
+<link rel="stylesheet" href="tema-2027.css?v=20261213-controles"><script src="tema-2027.js?v=20261213-max5"></script><style id="abas-2027">
 html body #hud>.appTabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html body #hud>.appTabs button{min-width:0;padding-inline:2px;white-space:nowrap}
 @media(max-width:380px){
@@ -1376,65 +1376,154 @@ function editarPavimento(nome){
   saveSalas(); renderMatrix();
 }
 function limparEstadosDeCena(){ tiles.forEach((t,i)=>{ if(isSceneTile(t)) delete tileOn[i]; }); saveOn(); }
-const RC_TV = /\b(tv|televis|apple ?tv|playstation|globo|netflix|youtube)/i, RC_AR = /(^|\s)(ar|split|clima)(\s|$)/i, RC_SOM = /(m[uú]sica|\bsom\b|\bvol\b|caixa de som|spotify)/i;   // 14/11/2026: som também tem controle
-const RC_ICO = '<svg class="rcIco" viewBox="0 0 24 24" aria-label="abre o controle remoto" role="img"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.5"/><path d="M10 11.5h4M10 14.5h4M10 17.5h4"/></svg>';
-function tipoControle(t){ if(window.VinciGoogleHouseMode?.())return ''; if(!t || !t.n) return ''; if(t.rc === 'nao') return ''; if(t.rc) return t.rc; if(!isSceneTile(t)) return ''; return RC_TV.test(t.n) ? 'tv' : (RC_AR.test(t.n) ? 'ar' : (RC_SOM.test(t.n) ? 'som' : '')); }
+const RC_TV = /\b(tv|televis|apple ?tv|playstation|globo|netflix|youtube)/i, RC_AR = /\b(ar|ac|split|clima)\b/i, RC_SOM = /(m[uú]sica|\bsom\b|\bvol\b|caixa de som|spotify)/i;   // 14/11/2026: som também tem controle
+const RC_ICO = '<svg class="rcIco" viewBox="4 1 16 22" aria-label="abre o controle remoto" role="img"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.5"/><path d="M10 11.5h4M10 14.5h4M10 17.5h4"/></svg>';
+function tipoControle(t){
+  if(!t?.n || t.houseRemoved || (t.googleSceneId && t.googleExecutable===false)) return '';
+  if(t.googleDeviceId){
+    if(t.googleTipo==='ar') return 'ar';
+    if(t.rc==='remoto') return 'remoto';
+    return t.rcDispositivo || '';
+  }
+  if(!isSceneTile(t) || (t.rc==='nao' && (t.rcEscolhido || !t.googleSceneId))) return '';
+  if(['tv','ar','som'].includes(t.rc)) return t.rc;
+  // Na primeira importação antiga, 'nao' vinha em todas as cenas, inclusive TVs.
+  return RC_TV.test(t.n) ? 'tv' : (RC_AR.test(t.n) ? 'ar' : (RC_SOM.test(t.n) ? 'som' : ''));
+}
+function controleDispositivo(d){
+  const tipo=String(d.tipo||'').toLowerCase(), nome=String(d.nome||'').trim();
+  if(/^(tv|television)$/.test(tipo))return 'tv';
+  if(/^(ar|ac|air_conditioner|thermostat)$/.test(tipo))return 'ar';
+  if(/^(light|luz|dimmer|fan)$/.test(tipo))return '';
+  if(/^(?:tv\b|televis|apple ?tv\b|smart ?tv\b)/i.test(nome))return 'tv';
+  if(/^(?:ar\b|ac\b|split\b|ar[- ]?condicionado)/i.test(nome))return 'ar';
+  return '';
+}
 function renderMatrix(){
   if(window.VinciGoogleHouseAllowed?.()!==true){gridEl.replaceChildren();const notice=document.getElementById('houseTileNotice');notice.hidden=true;notice.textContent='';roomBar.replaceChildren();document.getElementById('pavBar').replaceChildren();return;}
   tiles=tiles.filter(t=>window.VinciGoogleHousePermittedTile?.(t)===true);
   limparEstadosDeCena();renderRoomTabs();
   const naSala=document.getElementById('hud').dataset.tab==='rooms', ordem=tiles.map((t,i)=>i).sort((a,b)=>naSala?0:(tiles[b].fav?1:0)-(tiles[a].fav?1:0));
-  gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&document.documentElement.hasAttribute('data-casa-max'))?(!t.n||!!t.houseRemoved):(naSala&&(roomActive==='Favoritos'?!t.fav:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena&&t.googleExecutable===false?'data-indisp="1" ':''}${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl||t.googleTipo==='ar'?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
+  gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&document.documentElement.hasAttribute('data-casa-max'))?(!t.n||!!t.houseRemoved):(naSala&&(roomActive==='Favoritos'?!t.fav:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena&&t.googleExecutable===false?'data-indisp="1" ':''}${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
   renderRoomTabs(); renderPavimentos();
 }
 renderMatrix();
 /* ---------- controle remoto (09/11/2026): cena de TV ou ar executa a cena e, no fim, abre o controle ---------- */
 /* Cada botão do controle dispara uma CENA da central (a central só entende cenas). Os botões são do cliente:
    no "editar botões" ele troca o nome, escolhe a cena de cada um, cria e apaga botões. Fica salvo por cena. */
-const RC_PADRAO = { tv: [], ar: [], som: [] };
+const RC_PADRAO = {
+  tv:['ON','Mudo','OFF','Vol −','▲','Vol +','◀','OK','▶','Voltar','▼','Setup'],
+  ar:['ON','Modo','OFF','−','Ventilar','+'],
+  som:['ON','Mudo','OFF','Vol −','Pausa','Vol +']
+};
 let rcAtual = null, rcEditando = -1, rcModoEditar = false;
-function rcChave(t){ return (t.googleDeviceId && t.rc === 'remoto') ? 'felyx.rc.botoes.g:' + t.googleDeviceId : 'felyx.rc.botoes.' + t.n; }
+function rcChave(t){
+  const vinculada=window.VinciGoogleHouse?.identity?.(window.VinciGoogleHouseBridge?.getState?.());
+  if(!vinculada || !window.VinciGoogleHouseAllowed?.() || !window.VinciGoogleHousePermittedTile?.(t))return '';
+  const id=t.googleDeviceId?'d:'+t.googleDeviceId:'c:'+t.googleSceneId;
+  return 'felyx.rc.botoes.v2.'+JSON.stringify([document.documentElement.dataset.produto2027,window.VinciGoogleHouseOwner(),vinculada.accountId||vinculada.email,vinculada.structureId,id]);
+}
+function rcCenasAtivas(){
+  return tiles.filter(t=>t.googleSceneId && isSceneTile(t) && !t.houseRemoved && t.googleExecutable!==false && window.VinciGoogleHousePermittedTile?.(t));
+}
+function rcResolverCena(nome,id){
+  const normal=s=>String(s||'').trim().toLocaleLowerCase();
+  const candidatas=rcCenasAtivas().filter(t=>id ? t.googleSceneId===id : normal(t.n)===normal(nome));
+  return candidatas.length===1?candidatas[0]:null;
+}
 /* 05/12 (Leandro): modelo controle remoto do aparelho infravermelho que o Google vê como ar-condicionado.
    Teclas com comandos do próprio aparelho (só os que o Google aceita) ou com uma cena da casa, escolhida pelo cliente. */
 const RC_CMD = { '▸ Ligar o aparelho': ['ligar'], '▸ Desligar o aparelho': ['desligar'], '▸ Subir 1 °C': ['ar', 1], '▸ Descer 1 °C': ['ar', -1] };
 function rcOps(){ try{ return window.VinciGoogleHouseBridge?.getState?.().operations || []; }catch(e){ return []; } }
-function rcCmdsDisponiveis(){ const ops = rcOps(); return Object.keys(RC_CMD).filter(k=>ops.includes(RC_CMD[k][0])); }
+function rcCmdsDisponiveis(t){
+  if(!t.googleDeviceId)return [];
+  const ops=rcOps();
+  return Object.keys(RC_CMD).filter(k=>ops.includes(RC_CMD[k][0]) && (RC_CMD[k][0]!=='ar'||t.googleTipo==='ar'));
+}
+function abrirMostrador(t){
+  const chave=rcChave(t); if(!chave||!t.googleDeviceId)return;
+  const i=tiles.findIndex(x=>x.googleDeviceId===t.googleDeviceId);
+  if(i<0)return;
+  window.VinciControleAr.abrir({id:t.googleDeviceId,nome:t.n,sala:roomForTile(t),ligado:!!tileOn[i],
+    aoMudar(on){
+      const k=tiles.findIndex(x=>x.googleDeviceId===t.googleDeviceId);
+      if(k<0 || chave!==rcChave(t) || typeof on!=='boolean')return;
+      if(on)tileOn[k]=1;else delete tileOn[k];saveOn();renderMatrix();
+    }});
+}
 function abrirRemotoGoogle(t){
   delete document.getElementById('remote').dataset.co; document.getElementById('rcBotoes').classList.remove('co-cards');
-  let botoes = null; try{ const j = JSON.parse(localStorage.getItem(rcChave(t)) || 'null'); if(Array.isArray(j)) botoes = j; }catch(e){}
-  if(!botoes) botoes = [['Ligar','▸ Ligar o aparelho'],['Desligar','▸ Desligar o aparelho'],['+','▸ Subir 1 °C'],['−','▸ Descer 1 °C']].filter(([,c])=>rcCmdsDisponiveis().includes(c)).map(([rot,cena])=>({ rot, cena }));
-  rcAtual = { tipo:'ar', t, botoes, google:true }; rcModoEditar = false;
-  document.getElementById('rcTitulo').textContent = t.n;
-  const cenas = tiles.filter(x=>isSceneTile(x) && x.googleSceneId && x.n).map(x=>x.n);
-  document.getElementById('rcCenas').innerHTML = [...rcCmdsDisponiveis(), ...new Set(cenas)].map((n)=>`<option value="${esc(n)}">`).join('');
+  const chave=rcChave(t); if(!chave)return;
+  let botoes;
+  try{
+    const valor=localStorage.getItem(chave);
+    // Conservar os controles que o usuário já configurou para este dispositivo.
+    const legado=!valor && t.googleDeviceId && t.rc==='remoto' && localStorage.getItem('felyx.rc.botoes.g:'+t.googleDeviceId);
+    const j=JSON.parse(valor||legado||'null');
+    if(Array.isArray(j))botoes=j.filter(b=>b && typeof b.rot==='string' && typeof b.cena==='string');
+  }catch(e){}
+  const comandos=rcCmdsDisponiveis(t);
+  if(window.VinciControleCasa){
+    const atual={tipo:tipoControle(t),t,botoes:botoes||[],google:true,chave};
+    const validar=()=>rcAtual===atual && chave===rcChave(t);
+    rcAtual=atual;
+    const termostato=t.googleDeviceId && t.googleTipo==='ar' && window.VinciControleAr && rcOps().includes('ar');
+    window.VinciControleCasa.abrir({
+      chave,nome:t.n,tipo:atual.tipo,valid:validar,mapped:atual.botoes,commands:comandos,
+      scenes:rcCenasAtivas,find:rcResolverCena,send:rcEnviarGoogle,
+      icon:item=>item?window.VinciCards?.desenho?.(item)||'':'',
+      end(){if(rcAtual===atual)rcAtual=null;},
+      thermostat:termostato?()=>abrirMostrador(t):null
+    });
+    return;
+  }
+  if(!botoes) botoes=[['Ligar','▸ Ligar o aparelho'],['Desligar','▸ Desligar o aparelho'],['+','▸ Subir 1 °C'],['−','▸ Descer 1 °C']].filter(([,c])=>comandos.includes(c)).map(([rot,cena])=>({rot,cena}));
+  if(!botoes.length && t.googleSceneId) botoes=RC_PADRAO[tipoControle(t)]?.map(rot=>({rot,cena:''}))||[];
+  rcAtual={tipo:tipoControle(t),t,botoes,google:true,chave};rcModoEditar=!botoes.length;
+  document.getElementById('rcTitulo').textContent=t.n;
+  const cenas=rcCenasAtivas().map(x=>x.n);
+  document.getElementById('rcCenas').innerHTML=[...comandos,...new Set(cenas)].map(n=>'<option value="'+esc(n)+'"></option>').join('');
+  document.getElementById('rcBotoes').closest('.rc').scrollTop=0;
   rcDesenhar(); document.getElementById('rcRes').textContent = '';
   document.getElementById('remote').hidden = false;
 }
-async function rcEnviarGoogle(alvo, btn){
+async function rcEnviarGoogle(alvo, btn, cenaId, estado){
+  const controle=rcAtual;
+  if(!controle?.chave || controle.chave!==rcChave(controle.t) || btn?.dataset.busy==='1') return;
   if(window.VinciGoogleHouseAllowed?.()!==true) return;
   if(window.VinciGoogleHouseDisconnected?.()){ document.getElementById('rcRes').textContent = 'Casa desconectada.'; return; }
-  const res = document.getElementById('rcRes'), t = rcAtual.t, cmd = RC_CMD[alvo];
+  const res = estado || document.getElementById('rcRes'), t = rcAtual.t, cmd = !cenaId && Object.hasOwn(RC_CMD,alvo) ? RC_CMD[alvo] : null;
   if(btn) btn.dataset.busy = '1'; res.textContent = 'enviando…'; let ok = false, msg = '';
   try{
     if(cmd){
-      if(!rcOps().includes(cmd[0])) throw Error('Este aplicativo ainda não tem esse comando. Atualize o aplicativo.');
+      if(!rcCmdsDisponiveis(t).includes(alvo)) throw Error('Este aplicativo ainda não tem esse comando. Atualize o aplicativo.');
       const quem = window.VinciGoogleHouse?.identity?.(window.VinciGoogleHouseBridge.getState()); if(!quem) throw Error('Casa Google não vinculada. Toque em Atualizar.');
       const r = await window.VinciGoogleHouseBridge.request(cmd[0], Object.assign({}, quem, cmd[0] === 'ar' ? { dispositivo: t.googleDeviceId, acao: 'passo', graus: cmd[1] } : { dispositivo: t.googleDeviceId }));
-      ok = !!(r && r.ok === true); msg = r && (r.resultado || r.erro) || '';
+      if(controle!==rcAtual || controle.chave!==rcChave(t))return;
+      ok=!!(r && r.ok===true); msg=ok && r.confirmado===false ? 'enviado' : (r?.resultado||r?.erro||'');
+      if(ok && (cmd[0]==='ligar'||cmd[0]==='desligar')){
+        const idx=tiles.findIndex(item=>item.googleDeviceId===t.googleDeviceId);
+        if(idx>=0){if(cmd[0]==='ligar')tileOn[idx]=1;else delete tileOn[idx];saveOn();renderMatrix();}
+      }
       if(ok && cmd[0] === 'ar'){ try{ const k = 'felyx.ar.' + t.googleDeviceId, v = JSON.parse(localStorage.getItem(k) || 'null'); if(v && typeof v.t === 'number') localStorage.setItem(k, JSON.stringify({ t: Math.min(30, Math.max(16, v.t + cmd[1])), em: Date.now() })); }catch(e){} }
     } else {
-      const q = String(alvo).trim().toLowerCase(), cena = tiles.find(x=>isSceneTile(x) && x.googleSceneId && String(x.n).trim().toLowerCase() === q);
+      const cena=rcResolverCena(alvo,cenaId);
       if(!cena) throw Error('Cena não encontrada nesta casa.');
       const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: 'ativar a cena ' + cena.n, googleSceneId: cena.googleSceneId }); const j = await r.json();
-      if(sessaoCaiu(r, j)) return; ok = j.ok === true; msg = j.text || j.erro || '';
+      if(controle!==rcAtual||controle.chave!==rcChave(t)||sessaoCaiu(r,j))return; ok = j.ok === true; msg = j.confirmado===false && ok ? 'enviado' : j.text || j.erro || '';
     }
   }catch(e){ msg = String(e && e.message || e); }
-  if(btn) btn.dataset.busy = '0'; res.textContent = ok ? 'feito' : ('não concluído' + (msg ? ': ' + msg : ''));
+  if(controle!==rcAtual||controle.chave!==rcChave(t))return;
+  if(btn) btn.dataset.busy = '0'; res.textContent = ok ? (msg==='enviado'?'enviado':'feito') : ('não concluído' + (msg ? ': ' + msg : ''));
 }
 function rcCarregar(tipo, t){ try{ const j = JSON.parse(localStorage.getItem(rcChave(t)) || 'null'); if(Array.isArray(j)) return j; }catch(e){} return RC_PADRAO[tipo].map((rot)=>({ rot, cena:'' })); }
-function rcSalvar(){ try{ localStorage.setItem(rcChave(rcAtual.t), JSON.stringify(rcAtual.botoes)); }catch(e){} }
+function rcSalvar(){ const k=rcChave(rcAtual.t); if(!k||k!==rcAtual.chave)return; try{localStorage.setItem(k, JSON.stringify(rcAtual.botoes));}catch(e){document.getElementById('rcRes').textContent='Não foi possível salvar as teclas.';} }
 function nomesDeCenas(){ return [...new Set(tiles.filter(t=>isSceneTile(t)&&!coTile(t)).map((t)=>{ const m = String(t.f).match(/\b(?:ativar|acionar)\s+(?:a\s+)?cena\s+(.+)/i); return m ? m[1].trim() : t.n; }))]; }
 function abrirControle(tipo, t){
+  if(window.VinciGoogleHouseMode?.()){
+    if(tipo && tipoControle(t) && rcChave(t)) abrirRemotoGoogle(t);
+    return;
+  }
   if(window.felyxCO && window.felyxCO.afterScene(t.n)) return;
   delete document.getElementById('remote').dataset.co; document.getElementById('rcBotoes').classList.remove('co-cards');
   rcAtual = { tipo, t, botoes: rcCarregar(tipo, t) }; rcModoEditar = false;
@@ -1474,19 +1563,27 @@ async function rcEnviar(frase, btn){
 }
 document.getElementById('remote').addEventListener('click', (e)=>{
   if(e.target.id === 'remote' || e.target.closest('#rcFechar')){ document.getElementById('remote').hidden = true; return; }
+  if(rcAtual?.google && (!rcAtual.chave || rcAtual.chave!==rcChave(rcAtual.t))){document.getElementById('remote').hidden=true;rcAtual=null;return;}
   if(e.target.closest('#rcEditar') && rcAtual && rcAtual.google){ rcModoEditar = !rcModoEditar; rcDesenhar(); return; }
   if(e.target.closest('#rcEditar')){ window.felyxCO.reload(true).catch(()=>{document.getElementById('rcRes').textContent='não respondeu';}); return; }
   if(e.target.closest('[data-rcadd]')){ rcAbrirEditor(rcAtual.botoes.length); return; }
   if(e.target.closest('#rcEdCancel')){ document.getElementById('rcEd').hidden = true; return; }
   if(e.target.closest('#rcEdSave')){
     const rot = document.getElementById('rcEdRot').value.trim().slice(0,18), cena = document.getElementById('rcEdCena').value.trim();
-    if(!rot) return; rcAtual.botoes[rcEditando] = { rot, cena }; rcSalvar(); rcDesenhar(); return;
+    if(!rot || rcEditando<0)return;
+    const botao={rot,cena};
+    if(rcAtual.google && cena && !rcCmdsDisponiveis(rcAtual.t).includes(cena)){
+      const alvo=rcResolverCena(cena);
+      if(!alvo){document.getElementById('rcRes').textContent='Escolha uma cena com nome único desta casa.';return;}
+      botao.cenaId=alvo.googleSceneId;
+    }
+    rcAtual.botoes[rcEditando]=botao;rcSalvar();rcDesenhar();return;
   }
   if(e.target.closest('#rcEdDel')){ rcAtual.botoes.splice(rcEditando, 1); rcSalvar(); rcDesenhar(); return; }
   const k = e.target.closest('[data-rcb]'); if(!k) return;
   const i = Number(k.dataset.rcb), b = rcAtual.botoes[i];
   if(rcModoEditar || !b.cena){ if(!rcModoEditar){ rcModoEditar = true; rcDesenhar(); } rcAbrirEditor(i); return; }
-  if(rcAtual.google){ rcEnviarGoogle(b.cena, k); return; }
+  if(rcAtual.google){ rcEnviarGoogle(b.cena, k, b.cenaId); return; }
   rcEnviar('ativar a cena ' + b.cena, k);
 });
 gridEl.addEventListener('click', (e)=>{
@@ -1495,12 +1592,11 @@ gridEl.addEventListener('click', (e)=>{
   const i = Number(b.dataset.i);
   if(editMode){ openEditor(i); return; }
   if(!tiles[i].n || !tiles[i].f){ openEditor(i, true); return; }
-  // 05/12 (Leandro): o ar pode virar controle remoto (renomeável, ex.: TV); cada tecla dispara uma cena ou um comando do aparelho.
-  if(tiles[i].googleTipo==='ar' && tiles[i].rc==='remoto' && tiles[i].googleDeviceId && window.VinciGoogleHouseAllowed?.()===true){ abrirRemotoGoogle(tiles[i]); return; }
-  // 05/12 (Leandro): ar-condicionado abre o controle aprovado (mostrador, −/+, ligar/desligar), não liga direto.
-  if(tiles[i].googleTipo==='ar' && tiles[i].googleDeviceId && window.VinciControleAr && window.VinciGoogleHouseAllowed?.()===true){
-    const t=tiles[i]; window.VinciControleAr.abrir({id:t.googleDeviceId,nome:t.n,sala:roomForTile(t),ligado:tileOn[i]?true:false,
-      aoMudar:(on)=>{const k=tiles.indexOf(t);if(k<0||typeof on!=='boolean')return;if(on)tileOn[k]=1;else delete tileOn[k];saveOn();renderMatrix();}});
+  const t=tiles[i];
+  if(t.googleDeviceId && tipoControle(t)){
+    if(t.googleTipo==='ar' && t.rc!=='remoto' && window.VinciControleAr && rcOps().includes('ar') && (t.rcEscolhido || !window.VinciControleCasa)){
+      abrirMostrador(t);
+    }else abrirRemotoGoogle(t);
     return;
   }
   runTile(i, b);
@@ -1594,7 +1690,8 @@ async function runTile(i, btn){
   if(window.VinciGoogleHouseDisconnected?.()){setState("idle","Casa desconectada");return;}
   const t = tiles[i]; if(!t || !t.f) return;
   const cena = isSceneTile(t);
-  if(cena && tipoControle(t)) setTimeout(()=>abrirControle(tipoControle(t), t), 350);   // a cena roda e, por fim, o controle remoto abre na mão do cliente
+  const controleDaCena=cena && tipoControle(t);
+  const abaDoComando=document.getElementById('hud').dataset.tab;
   const bridge=window.VinciGoogleHouseBridge, binding=bridge.getState(), session=SESSAO;
   const id=cena?t.googleSceneId:t.googleDeviceId;
   const key=JSON.stringify([session,binding.structureId,binding.accountId||binding.email,cena,id]);
@@ -1623,6 +1720,9 @@ async function runTile(i, btn){
   if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
   const currentIndex=tiles.findIndex(tile=>cena?tile.googleSceneId===id:tile.googleDeviceId===id);
   if(currentIndex<0)return;
+  if(ok && controleDaCena && document.getElementById('hud').dataset.tab===abaDoComando && tipoControle(tiles[currentIndex])===controleDaCena && !editMode && !window.VinciControleCasa?.aberto() && document.getElementById('remote').hidden){
+    abrirControle(controleDaCena,tiles[currentIndex]);
+  }
   if(!cena&&!ok&&t.googleDeviceId){ if(antesOn) tileOn[currentIndex]=1; else delete tileOn[currentIndex]; }
   if(!cena&&ok&&typeof observed==='boolean'){
     if(observed)tileOn[currentIndex]=1;else delete tileOn[currentIndex];
@@ -2272,9 +2372,10 @@ window.VinciCasa = VinciCasa;
 document.addEventListener('DOMContentLoaded', () => {
   VinciGoogleHouseUI.install({
     product:'felyx',getSession:()=>SESSAO,
-    lock:()=>{editMode=false;editing=-1;document.getElementById('editor').hidden=true;document.getElementById('roomEditor').hidden=true;document.getElementById('remote').hidden=true;},
+    lock:()=>{window.VinciControleCasa?.fechar();window.VinciControleAr?.fechar?.();editMode=false;editing=-1;document.getElementById('editor').hidden=true;document.getElementById('roomEditor').hidden=true;document.getElementById('remote').hidden=true;},
     render:()=>renderMatrix(),
     clear:()=>{
+      window.VinciControleCasa?.fechar();window.VinciControleAr?.fechar?.();
       VinciHouseV2.resetCurrent();
       const keys=[MATRIX_KEY,MATRIX_ON_KEY,SALAS_KEY,roomStoreKey,'felyx.casa','felyx.casaGen'];
       for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith('felyx.rc.'))keys.push(key);}
@@ -2284,9 +2385,9 @@ document.addEventListener('DOMContentLoaded', () => {
     import:(data,account,{reset})=>{
       const incoming=[];
       if(account.operations.includes('ligar')&&account.operations.includes('desligar')){
-        incoming.push(...data.dispositivos.filter(d=>d&&d.id&&d.nome&&d.liga_desliga===true).map(d=>({n:d.nome,f:'ligar '+d.nome,f2:'desligar '+d.nome,s:d.ambiente||'Sem ambiente',fav:true,houseKind:(/^(tv|television|air_conditioner|thermostat|ar)$/i.test(String(d.tipo||''))||CONTROLE_RX.test(String(d.nome||'')))?'control':'device',googleDeviceId:String(d.id),googleTipo:(d.tipo==='ar'||(d.tipo!=='outlet'&&/^(ar|ac)\b|ar[- ]condicionado/i.test(String(d.nome).trim())))?'ar':'',rc:'nao'})));
+        incoming.push(...data.dispositivos.filter(d=>d&&d.id&&d.nome&&d.liga_desliga===true).map(d=>({n:d.nome,f:'ligar '+d.nome,f2:'desligar '+d.nome,s:d.ambiente||'Sem ambiente',fav:true,houseKind:(/^(tv|television|air_conditioner|thermostat|ar)$/i.test(String(d.tipo||''))||CONTROLE_RX.test(String(d.nome||'')))?'control':'device',googleDeviceId:String(d.id),rcDispositivo:controleDispositivo(d),googleTipo:(d.tipo==='ar'||(d.tipo!=='outlet'&&/^(ar|ac)\b|ar[- ]condicionado/i.test(String(d.nome).trim())))?'ar':'',rc:'nao'})));
       }
-      incoming.push(...(data.cenas||[]).filter(c=>c&&c.id&&c.nome&&(c.txt===true||(account.operations.includes('executarCena')&&c.executavel===true))).map(c=>({n:c.nome,f:'ativar a cena '+c.nome,f2:'',s:'Sem ambiente',fav:true,houseKind:'scene',googleSceneId:String(c.id),googleExecutable:c.executavel===true,rc:'nao'})));
+      incoming.push(...(data.cenas||[]).filter(c=>c&&c.id&&c.nome&&(c.txt===true||(account.operations.includes('executarCena')&&c.executavel===true))).map(c=>({n:c.nome,f:'ativar a cena '+c.nome,f2:'',s:'Sem ambiente',fav:true,houseKind:'scene',googleSceneId:String(c.id),googleExecutable:c.executavel===true,rc:''})));
       const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
       const present=new Set(incoming.map(key));
       tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
@@ -2966,7 +3067,7 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{posi
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
-<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-max5-luz"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-rosto"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261213-max5" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><script src="../app-assets/casa-max.js?v=20261213-max5" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213a" defer></script>
+<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-controles"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261213-controles" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-r1"><script src="../app-assets/controle-casa.js?v=20261213-r1" defer></script><script src="../app-assets/casa-max.js?v=20261213-max5" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213a" defer></script>
 <style id="vinci-smart-glass-v2">
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
   gap: 4px !important;

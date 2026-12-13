@@ -145,7 +145,6 @@ html[data-produto2027="felyx"] body #hud>.appTabs button::before {
     background:rgba(255,255,255,.10)!important;
   }
   html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-nome {font-weight:850!important}
-  html[data-produto2027] #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-pisca) .cd-ico {background:rgba(255,255,255,.48)!important;border-radius:40%}
   html[data-produto2027] #grid>.tile:is(.cd-alvo,.cd-pasta,.house-drag-target) {filter:brightness(1.2) saturate(.55)}
   @media (prefers-reduced-transparency:reduce) {
     html[data-produto2027] :is(#matrix,#cdMenu .cd-caixa,#cdBandeja,#cdNovo form,#houseEditActions){background:var(--vidro-fundo)!important}
