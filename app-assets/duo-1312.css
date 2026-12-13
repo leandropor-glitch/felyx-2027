@@ -1,0 +1,46 @@
+/* 13/12/2026 (Leandro): Duo fechado e aberto, contorno dos cards e Tech News com imagem. Igual nos dois apps. */
+
+/* 1. Casa e Hoje sem linha de contorno: nem no quadro, nem nos filtros, nem nos cards (ligado, favorito ou não) */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud:is([data-tab="rooms"],[data-tab="dashboard"]) #matrix{border:0!important;outline:0!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #matrix :is(#catBar,#roomBar,#pavBar) button:not(.addSala):not(.cd-alvo){border-color:transparent!important;box-shadow:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]:not(.cd-marcado):not(.cd-alvo):not(.cd-pasta):not(.cd-pisca):not([data-res="fail"]):not(:focus-visible){outline:0!important}
+/* ligado: um ponto no canto, no lugar da linha */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #grid>.tile[data-toggle="1"][data-on="1"]::after{content:""!important;display:block!important;position:absolute!important;inset:auto 9% 9% auto!important;width:max(8px,calc(var(--cd-lado)*.085))!important;height:max(8px,calc(var(--cd-lado)*.085))!important;border-radius:50%!important;background:var(--cd-tinta)!important;opacity:1!important;transform:none!important;animation:none!important;box-shadow:none!important;border:0!important;pointer-events:none}
+
+/* 2. Câmera do Duo: só o que fica ao lado dela cede espaço; o resto usa a tela inteira */
+html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud:is([data-tab="dashboard"])>.stage{left:10px!important;right:10px!important}
+html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market{padding-right:calc(var(--cam) - 6px)!important}
+@media not all and (min-width:840px) and (orientation:landscape){@media (max-width:1099px){
+  html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-columns:calc((100% - 10px - var(--cam))/2) minmax(0,1fr)!important}
+}}
+@media (min-width:840px) and (orientation:landscape){html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market{padding-right:12px!important} html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP{padding-right:calc(var(--cam) - 6px)!important}}
+html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix>:is(.ph,.duo-house-top){padding-right:var(--cam)!important;box-sizing:border-box!important}
+html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="receitas"]>#receitas{left:10px!important;right:10px!important;padding-inline:4px!important}
+html[data-cam] body #receitas .rcTopo{padding-right:calc(var(--cam) - 8px)!important;box-sizing:border-box}
+html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec>.ph{padding-right:var(--cam)!important}
+/* maximizado: o relógio fica no lugar de um card; os outros enchem a tela */
+html[data-cam][data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #matrix{padding-left:6px!important;padding-right:6px!important}
+html[data-cam][data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #casaMaxAbas{margin-right:calc(var(--cam) + 46px)!important}
+html[data-cam][data-casa-max] body #casaMaxSair{right:calc(var(--cam) - 2px)!important}
+html[data-cam][data-casa-max] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud #grid::before{content:"";display:block;grid-row:1;grid-column:-2/-1;min-width:0;visibility:hidden}
+
+/* 3. Busto da Leda vai até a base do card, sem corte no meio */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"],
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="leda-busto-recorte"]) canvas#rostoSimli{--fx:max(min(125cqh,178cqw),103.2cqh)!important}
+
+/* 4. Tech News: foto em cima, título embaixo, até 6 manchetes */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"]>.stage{padding:10px 10px calc(var(--abas-bottom,66px) + 30px)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec{width:100%!important;max-width:none!important;align-self:stretch!important;padding:12px!important;overflow:visible!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec :is(.pf,.bar,.tag,.shade){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slides{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;aspect-ratio:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;background:transparent!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;opacity:1!important;pointer-events:auto!important;aspect-ratio:auto!important;min-width:0;border-radius:14px;overflow:hidden;background:#1C1C1C}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide :is(img,.noimg){position:static!important;width:100%!important;height:auto!important;aspect-ratio:16/8!important;object-fit:cover!important;animation:none!important;transform:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .cap{position:static!important;padding:10px 12px 13px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .cap .src{font-size:12px!important;letter-spacing:0!important;text-transform:none!important;color:var(--cd-cor)!important;margin-bottom:5px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .cap .tt{font-size:18px!important;font-weight:600!important;line-height:1.28!important;color:#fff!important;text-shadow:none!important;-webkit-line-clamp:4!important}
+@media (min-width:600px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slides{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (min-width:1000px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slides{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* ao lado da câmera, a primeira linha de notícias cede a faixa dela */
+@media (max-width:599px){html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(1){margin-right:calc(var(--cam) - 10px)!important}}
+@media (min-width:600px) and (max-width:999px){html[data-cam] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(2){margin-right:calc(var(--cam) - 10px)!important}}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud .news .slides>.empty{position:static!important;inset:auto!important;grid-column:1/-1;padding:26px 12px!important;text-align:center;min-height:0!important}
