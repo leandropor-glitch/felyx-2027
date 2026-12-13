@@ -20,6 +20,8 @@
       const px=Math.ceil(4*ppi/25.4);
       html.style.setProperty('--duo-4mm',Math.ceil(px*escala*10)/10+'px');
     } else html.style.removeProperty('--duo-4mm');
+    html.toggleAttribute('data-duo-fechado',usar && (nativo==='closed' ||
+      (nativo!=='fullyOpen' && (postura==='fechado' || (s>=438 && s<=470 && l>=636 && l<=685)))));
     html.toggleAttribute('data-duo-bordas',usar);
   };
   addEventListener('vinci:postura-nativa', e=>{nativo=e.detail?.status;atualizar()});

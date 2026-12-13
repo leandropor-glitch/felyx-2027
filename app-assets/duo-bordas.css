@@ -86,6 +86,19 @@
   html[data-duo-bordas] #hud[data-tab="rooms"] #grid>.tile {scroll-margin-block:var(--duo-folga)}
   html[data-duo-bordas] #hud #matrix .ph {padding-inline:6px!important;box-sizing:border-box!important}
   html[data-duo-bordas] #hud #matrix #roomBar {scroll-padding-inline:var(--duo-folga)}
+
+  /* Capa fechada. A ilha lateral não deve deslocar o eixo do rosto e da barra. */
+  html[data-duo-bordas][data-duo-fechado] #hud[data-tab="home"] > :is(.stage,.appTabs,.mic) {
+    --duo-t:0px;
+    --duo-l:0px;
+    --duo-r:0px;
+    --duo-b:max(6px,env(safe-area-inset-bottom,0px));
+    --duo-base:calc(var(--duo-b) + var(--duo-tabs));
+    --duo-util:calc(100dvh - var(--duo-base));
+  }
+  html[data-duo-bordas][data-duo-fechado] #hud[data-tab="home"] > .appTabs {
+    padding-inline:clamp(6px,2vw,14px)!important;
+  }
   @media (max-width:540px) {
     html[data-duo-bordas] #hud #matrix .ph {gap:3px!important}
     html[data-duo-bordas] #hud #matrix .ph button {margin-inline:0!important;padding-inline:4px!important}
