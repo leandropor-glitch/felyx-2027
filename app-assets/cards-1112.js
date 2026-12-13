@@ -47,8 +47,10 @@ const D={
  // Escolhas manuais. As chaves também identificam símbolos nativos nos widgets.
  'poweron':'<rect x="2.5" y="6" width="7.5" height="12" rx="3.75"/><path d="M14 18V6l7.5 12V6"/>',
  'poweroff':'<rect x="1.5" y="6" width="5.5" height="12" rx="2.75"/><path d="M10.5 18V6H15m-4.5 5.5H14M18 18V6h4.5M18 11.5h3.5"/>',
- 'arrow.left.and.line.vertical.and.arrow.right':'<path d="M12 4v16M9 12H2m4-4-4 4 4 4m9-4h7m-4-4 4 4-4 4"/>',
- 'arrow.right.and.line.vertical.and.arrow.left':'<path d="M12 4v16M2 12h7M5 8l4 4-4 4m17-4h-7m4-4-4 4 4 4"/>',
+ 'arrow.left.and.line.vertical.and.arrow.right':'<path d="M9 5 2 12l7 7M15 5l7 7-7 7"/>',
+ 'arrow.right.and.line.vertical.and.arrow.left':'<path d="M2 5l7 7-7 7M22 5l-7 7 7 7"/>',
+ 'arrow.up.and.line.horizontal.and.arrow.down':'<path d="M5 9l7-7 7 7M5 15l7 7 7-7"/>',
+ 'arrow.down.and.line.horizontal.and.arrow.up':'<path d="M5 2l7 7 7-7M5 22l7-7 7 7"/>',
  'plus':'<path d="M4 12h16M12 4v16"/>',
  'minus':'<path d="M4 12h16"/>',
  'checkmark':'<rect x="2.5" y="6" width="7.5" height="12" rx="3.75"/><path d="M14 6v12M21.5 6 14 13m3-3 4.5 8"/>',
@@ -60,12 +62,14 @@ const D={
  'arrow.right':'<path d="M3 12h18m-7.5-7.5L21 12l-7.5 7.5"/>',
  'cable.connector':'<path d="M2 7h20v6l-4 4H6l-4-4ZM6 11h12"/>',
  'waveform.circle.fill':'<circle cx="12" cy="12" r="10"/><path d="M5.8 9q6-2.1 12.4 1.1M6.8 12.4q5.3-1.6 10.2 1.1M7.8 15.5q4-1.1 8.1 1"/>',
+ 'apple.logo':'<path class="c" fill="currentColor" stroke="none" d="M16.7 1c.08 1.34-.56 2.65-1.37 3.56-.88.97-2.19 1.57-3.4 1.48-.13-1.19.46-2.55 1.31-3.45A5.3 5.3 0 0 1 16.7 1ZM20.84 8.23c-2.86 1.78-3.06 6.07.51 7.81-.53 1.71-1.28 3.12-2.3 4.5-1.18 1.57-2.13 2.53-3.9 1.91-2.38-.88-3.25-.84-5.44.02-1.72.66-2.89-.38-4.06-1.96C3.77 18.01 2.64 14.13 3.1 11.41c.4-2.72 2.45-5.17 5.46-5.24 1.4-.03 2.83.97 3.66.97.94 0 2.6-1.1 4.04-1.04 1.89.04 3.34.68 4.58 2.13Z"/>',
  'n.square.fill':'<path class="c" d="M5 2h4.6l5 11.8V2H19v20l-4.6-.6-5-11.6v11.6L5 22Z"/>'
 };
 const ORDEM=Object.keys(D);
 const rotulosIcones={
  'chandelier.fill':'Lustre','lamp.ceiling.fill':'Pendente sobre a mesa','light.strip.2.fill':'Teto com iluminação indireta',
  poweron:'ON',poweroff:'OFF','arrow.left.and.line.vertical.and.arrow.right':'Abrir','arrow.right.and.line.vertical.and.arrow.left':'Fechar',
+ 'arrow.up.and.line.horizontal.and.arrow.down':'Abrir persiana','arrow.down.and.line.horizontal.and.arrow.up':'Fechar persiana','apple.logo':'Apple TV',
  plus:'Mais (+)',minus:'Menos (−)',checkmark:'OK','arrow.uturn.backward':'Voltar',house:'Home',
  'arrow.up':'Seta para cima','arrow.down':'Seta para baixo','arrow.left':'Seta para a esquerda','arrow.right':'Seta para a direita',
  'cable.connector':'HDMI','waveform.circle.fill':'Spotify','n.square.fill':'Netflix'
