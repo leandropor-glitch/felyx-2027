@@ -43,3 +43,20 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .
 html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair{grid-column:1/-1!important;grid-row:auto!important;grid-area:auto!important;width:auto!important;max-width:none!important;display:flex!important;align-items:center!important;gap:16px!important;padding:12px 14px!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .ph{flex:1 1 auto!important;margin:0!important;padding:0!important;white-space:nowrap}
 html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage>#contaSair .cs-bt{width:auto!important;flex:none!important;margin:0!important;padding:12px 22px!important}
+
+/* 13/12 (Leandro): no painel Hoje a cabeça do Felyx aparece inteira, com folga em cima, em qualquer tela.
+   A foto se prende pelo topo do cabelo (2,4% da foto), não mais pela base. O rosto ao vivo segue a mesma medida. */
+@supports (width:1cqh){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="felyx-ombros-recorte"]){container-type:size;}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{--fx:min(206cqh,328cqw);
+    width:var(--fx)!important;height:auto!important;left:calc(50cqw - .4975*var(--fx))!important;top:calc(6cqh - .0137*var(--fx))!important;bottom:auto!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="felyx-ombros-recorte"]) canvas#rostoSimli{--fx:min(206cqh,328cqw);
+    width:calc(.5656*var(--fx))!important;height:auto!important;left:calc(50cqw - .2731*var(--fx))!important;top:calc(6cqh - .0478*var(--fx))!important;bottom:auto!important}
+}
+/* 13/12 (Leandro): a mesma regra para a Leda. Cabelo inteiro, com folga pequena e igual em todas as telas. Foto e rosto ao vivo no mesmo quadro. */
+@supports (width:1cqh){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="leda-busto-recorte"]){container-type:size}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"],
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="leda-busto-recorte"]) canvas#rostoSimli{--fx:min(125cqh,178cqw);
+    width:var(--fx)!important;height:auto!important;left:calc(50cqw - .5*var(--fx))!important;top:calc(6cqh - .0879*var(--fx))!important;bottom:auto!important}
+}

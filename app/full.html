@@ -601,6 +601,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 #matrix .addTile,#matrix [data-add],#matrix .edTipoLinha,#edReset{display:none!important}
 </style>
 <script src="session-expiry.js?v=1"></script>
+<script src="client-session.js?v=20261213"></script>
 <style id="dashboard-ordem-20261204">/* 04/12/2026 (Leandro): Dashboard igual em todos os apps e telas, inclusive Duo: mini avatar no topo, depois Favoritos, Cotações, Notícias e o resto. */
 html body #hud#hud#hud#hud[data-tab="dashboard"]>.stage{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;height:auto!important;max-height:none!important;grid-template-areas:none!important;width:auto!important;max-width:920px!important;box-sizing:border-box!important;margin:0 auto!important}
 html body #hud#hud#hud#hud[data-tab="dashboard"] .col{display:contents!important}
@@ -740,7 +741,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
     <button class="pb" id="casa4dConnect" type="button">Vincular sua casa na aba Casa</button>
   </section>
   <nav class="appTabs" role="tablist" aria-label="Navegação principal">
-    <button type="button" role="tab" data-tab-target="home" aria-selected="true">Felyx</button>
+    <button type="button" role="tab" data-tab-target="home" aria-selected="true">Avatar</button>
     <button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button>
     <button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button>
     <button type="button" role="tab" data-tab-target="news" aria-selected="false">Tech News</button>
@@ -1044,6 +1045,7 @@ function salvarSessao(t,telefone){
 function comS(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 's=' + encodeURIComponent(SESSAO); }
 try{ VinciOnboarding.iniciar({ ia:'felyx', sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
 const confirmarExpiracao = felyxSessionGuard(()=>SESSAO, ()=>{
+  vinciClientSession(window, 'felyx').clear(SESSAO, 'revoked');
   salvarSessao('');
   try{ if(conv) stop(); }catch(e){}
   mostrarLogin('A sessão expirou. Entre de novo.');
@@ -1182,16 +1184,21 @@ class NewsPanel {
     el.style.setProperty('--dur', (this.dur/1000)+'s');
   }
   set(items){
-    const list = (items||[]).filter(n=>n && n.title).slice(0, 6);
-    if(!list.length){ if(!this.items.length) this.slides.innerHTML = '<div class="empty">sem manchetes agora</div>'; return; }
+    const list = (items||[]).filter(n=>n && n.title && typeof n.image === 'string' && n.image.trim() && urlSegura(n.image) !== '#').slice(0, 6);
+    if(!list.length){ clearTimeout(this.timer); this.items = []; this.i = -1; this.dots.replaceChildren(); this.slides.innerHTML = '<div class="empty">sem manchetes com imagem agora</div>'; return; }
     this.items = list; this.i = -1;
     this.slides.innerHTML = list.map((n, k)=>`
       <a class="slide" data-k="${k}" href="${esc(urlSegura(n.link))}" target="_blank" rel="noopener noreferrer" data-on="0" tabindex="-1">
-        ${urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="${k===0?'eager':'lazy'}" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
+        ${urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="eager" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
         <div class="shade"></div>
         <div class="cap"><div class="src">${esc(n.source||'')}${n.cat ? ' · '+esc(n.cat) : ''}${n.date ? ' · '+esc(timeAgo(n.date)) : ''}</div><div class="tt">${esc(n.title)}</div></div>
       </a>`).join('') + '<div class="bar"></div><div class="tag" data-tag></div>';
-    this.slides.querySelectorAll('img[data-fonte]').forEach((img)=>img.addEventListener('error', ()=>{ const d = document.createElement('div'); d.className = 'noimg'; d.textContent = img.dataset.fonte; img.replaceWith(d); }, { once: true }));
+    this.slides.querySelectorAll('img[data-fonte]').forEach((img)=>img.addEventListener('error', ()=>{ const slide = img.closest('.slide');
+      if (!slide || !this.slides.contains(slide)) return;
+      const index = Number(slide.dataset.k);
+      if (Number.isInteger(index) && this.items[index]) {
+        this.set(this.items.filter((_, itemIndex) => itemIndex !== index));
+      } }, { once: true }));
     this.dots.innerHTML = list.map(()=>'<i></i>').join('');
     this.next(true);
   }
@@ -2930,7 +2937,7 @@ function aj(){
 function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
 vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
 </script>
-<script src="sair-conta.js?v=20261210c" defer></script>
+<script src="sair-conta.js?v=20261213" defer></script>
 <style id="noticia-card-2027">/* 10/12/2026 (auditoria): a foto da notícia fica presa ao card, proporção fixa, sem estourar a tela. */
 html body #hud#hud#hud#hud#hud#hud#hud .news .slides{flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/10!important;max-height:340px!important;position:relative!important;overflow:hidden!important;border-radius:12px}
 html body #hud#hud#hud#hud#hud#hud#hud .news{height:auto!important;min-height:0!important;max-height:none!important;align-self:start!important;flex:none!important}
@@ -2942,6 +2949,47 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{posi
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
-<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261212-claude2"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261212-claude2"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261212-claude2" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261212-claude2"><script src="../app-assets/casa-max.js?v=20261212-claude2" defer></script>
+<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-bandeja"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-rosto"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261213-pares-claude" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261212-claude2"><script src="../app-assets/casa-max.js?v=20261212-claude2" defer></script>
+<style id="vinci-smart-glass-v2">
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
+  gap: 4px !important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > .ph {
+  min-height: 0 !important;
+  padding-block: 3px !important;
+  margin-block: 0 !important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix > :is(#roomBar, #pavBar) {
+  padding-block: 2px !important;
+  margin-block: 0 !important;
+  min-height: 0 !important;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab] {
+    --abas-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab]>.appTabs {
+  inset-inline: 10px !important;
+  width: auto !important;
+  max-width: calc(100% - 20px) !important;
+  margin-inline: 0 !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"]>.stage {
+  bottom: calc(var(--abas-bottom, 72px) + 12px) !important;
+  padding-bottom: 8px !important;
+}
+
+html body #hud#hud#hud#hud#hud#hud#hud#hud>.appTabs {
+  background: linear-gradient(154deg, rgba(255,255,255,.13), transparent 52%), rgba(19,23,29,.78) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid rgba(255,255,255,.18) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.13), 0 10px 32px rgba(0,0,0,.32) !important;
+}
+</style>
 </body>
 </html>

@@ -47,7 +47,7 @@ const ORDEM=Object.keys(D);
 const REGRAS=[
  [/\b(ar|ac|split|clima\w*|frio)\b|ar ?cond/,'snowflake'],[/ventila/,'fan.fill'],
  [/boa noite|dormir|\bnoite\b|\bsono\b|\blua\b/,'moon.fill'],[/bom dia|acordar|\bmanha\b|\bsol\b/,'sun.max.fill'],
- [/restart|reinicia/,'arrow.clockwise'],[/\boff|desliga|apaga/,'power'],[/saindo|\bsair\b|saida/,'figure.walk.departure'],[/chegu|chegada|chegar/,'house.fill'],
+ [/restart|reinicia/,'arrow.clockwise'],[/\boff\b|desliga|apaga/,'power'],[/saindo|\bsair\b|saida/,'figure.walk.departure'],[/chegu|chegada|chegar/,'house.fill'],
  [/playstation|ps5|\bgame|\bjogo|xbox/,'gamecontroller.fill'],[/cinema|filme/,'film.fill'],[/\btv\b|televis|netflix|globo|youtube|receiver/,'tv.fill'],
  [/\bmudo\b|\bmute\b/,'speaker.slash.fill'],[/musica|\bsom\b|\bvol\b|radio|spotify|caixa de som/,'music.note'],
  [/persiana|cortina|\bcort\b|blackout/,'blinds.horizontal.closed'],[/\brgb\b|\bcor(es)?\b|colorid/,'paintpalette.fill'],[/dimmer|dimer/,'slider.horizontal.3'],
@@ -60,6 +60,8 @@ const REGRAS=[
 const TIPOS={scene:'sparkles',cena:'sparkles',light:'lightbulb.fill',outlet:'poweroutlet.type.b.fill',smartplug:'poweroutlet.type.b.fill',switch:'lightswitch.on',fan:'fan.fill',ar:'snowflake',air_conditioner:'snowflake',thermostat:'snowflake',tv:'tv.fill'};
 function icone(nome,tipo){const n=sem(nome);for(const [r,i] of REGRAS)if(r.test(n))return i;return TIPOS[String(tipo||'').toLowerCase()]||'lightbulb.fill';}
 /* ---------- quantos por linha ---------- */
+/* 13/12 (Leandro): colunas sempre em pares, só 4, 6 ou 8. Nunca 3, 5, 7 ou mais de 8. */
+const COLUNAS=[4,6,8];
 function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
  const curto=toque?Math.min(sw||w,sh||h):w;
  const deitado=w>h;
@@ -75,15 +77,15 @@ function gradeAutomatica({w,h,sw,sh,toque,grade,altura=h,duo=false}){
   c=deitado?8:6;
   linhas=deitado?6:8;
  }else if(toque&&curto>=800){
-  // 12/12 (Leandro): iPad grande deitado com 12 colunas deixava cards minúsculos. Deitado fica 8 colunas,
-  // cards maiores e margem proporcional; o excedente rola.
   c=8;
   linhas=deitado?6:12;
  }else if(!toque&&w>=1000){
-  c=grade>1700?Math.floor(grade/190):8;
+  c=8;
+ }else if(toque&&deitado){
+  c=8; // telefone deitado: com 4 o card passava por baixo da barra
  }
  // Em janelas estreitas, mantenha os alvos utilizáveis e deixe o excedente rolar.
- while(c>2&&(grade-(c-1)*5)/c<60)c--;
+ while(c>4&&(grade-(c-1)*5)/c<60)c-=2;
  const vao=vaoDe(grade/c);
  const ladoLargura=Math.floor((grade-vao*(c-1))/c);
  // No Duo aberto, a largura ocupa toda a tela; se forem necessarias mais linhas,
@@ -99,9 +101,9 @@ const OPCOES=[4,6,8,12,16,24,32,48,64];
 function limite(o){const c=o.toque?Math.min(o.w,o.sw||o.w,o.sh||o.w):9999;return c<450?24:c<600?16:c<720?32:64;}
 const MINIMO=44,vaoDe=x=>x<60?5:x<100?7:x<150?10:13;
 function arranjo(n,w,h){
- let m={c:1,lado:0};
- for(let c=1;c<=n;c++){const l=Math.ceil(n/c),v=vaoDe(w/c),lado=Math.floor(Math.min((w-v*(c-1))/c,(h-v*(l-1))/l));if(lado>m.lado)m={c,lado,vao:v};}
- if(m.lado<MINIMO){const c=Math.max(1,Math.floor((w+5)/(MINIMO+5)));m={c,lado:Math.floor((w-5*(c-1))/c),vao:5};}   // não cabe com o dedo: rola
+ let m={c:4,lado:0};
+ for(const c of COLUNAS){if(n%c&&n!==6)continue;const l=Math.ceil(n/c),v=vaoDe(w/c),lado=Math.floor(Math.min((w-v*(c-1))/c,(h-v*(l-1))/l));if(lado>m.lado)m={c,lado,vao:v};}
+ if(m.lado<MINIMO){const c=COLUNAS.filter(x=>(w-5*(x-1))/x>=MINIMO).pop()||4;m={c,lado:Math.floor((w-5*(c-1))/c),vao:5};}   // não cabe com o dedo: rola
  return m;
 }
 /* ---------- marcar por nome ---------- */

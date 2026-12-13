@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style>
-<meta charset="utf-8"><script src="limite-pedidos.js"></script>
+<meta charset="utf-8"><script src="limite-pedidos.js"></script><script src="client-session.js?v=20261213"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#06070a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -582,7 +582,8 @@ function abrirSite(endereco){
 document.addEventListener('click', (e) => { const a = e.target.closest('a[target="_blank"]'); if (a && NATIVO){ e.preventDefault(); abrirExterno(a.href); } });
 
 /* ===================== sessão ===================== */
-let sessao = store.get('felyx.sessao', null);   // { token, nome, telefone }
+const sessaoCliente = vinciClientSession(window, 'felyx', APP_URL);
+let sessao = sessaoCliente.current();   // { token, nome, telefone }
 function primeiroNome(){ return (sessao && sessao.nome) ? sessao.nome.split(' ')[0] : ''; }
 
 /* ===================== login ===================== */
@@ -669,8 +670,8 @@ $('#fSenha').addEventListener('submit', async (e) => {
 });
 function entrou(j){
   sessao = { token: j.token, nome: j.nome || '', telefone: L.tel, demo: !!j.demo };
-  store.set('felyx.sessao', sessao);
-  avisarNativo('login', { nome: sessao.nome, token: sessao.token });
+  sessaoCliente.save(sessao);
+  void sessaoCliente.mirror(sessao).catch(()=>{});
   abrirApp();
 }
 function avisarNativo(tipo, dados){
@@ -679,10 +680,11 @@ function avisarNativo(tipo, dados){
 }
 async function sair(){
   const token = tokenSessao();
-  limparSessaoLocal();
+  limparSessaoLocal('explicit');
   try{ await api('sair', { token }); }catch(e){}
   }
-function limparSessaoLocal(){
+function limparSessaoLocal(motivo = 'revoked'){
+  sessaoCliente.clear(tokenSessao(), motivo);
   if (conv) conv.end();
   sessao = null; store.del('felyx.sessao'); localStorage.removeItem('felyx_sessao'); avisarNativo('logout', {});
   $('#app').hidden = true; $('#login').hidden = false; mostraForm('fTel'); $('#senha').value = '';
@@ -1628,7 +1630,11 @@ setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carre
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarNoticias(); } }, 30 * 60e3);
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarCasa(true); } }, 10 * 60e3);   // mantém o indicador da casa honesto
 requestAnimationFrame(animarBarras);
-if (sessao && sessao.token) abrirApp(); else { $('#login').hidden = false; mostraForm('fTel'); }
+sessaoCliente.start(recuperada => {
+  sessao = recuperada;
+  if (sessao) abrirApp();
+  else { $('#login').hidden = false; mostraForm('fTel'); }
+});
 // o app nativo espera este aviso; sem ele (rede ruim, script que não rodou) mostra a tela de "tentar de novo"
 avisarNativo('pronto', {});
 </script>

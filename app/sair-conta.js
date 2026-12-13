@@ -16,8 +16,7 @@
     try{ window.webkit.messageHandlers.felyx.postMessage(av); }catch(e){}
     try{ var an=window.FelyxAndroid||window.LedaAndroid; an && an.evento && an.evento(JSON.stringify(av)); }catch(e){}
     try{ window.VinciAndroidSession && VinciAndroidSession.clear && VinciAndroidSession.clear(tk); }catch(e){}
-    try{ localStorage.setItem('leda.signed-out','1'); }catch(e){}
-    try{ localStorage.setItem('leda.signed-out','1'); }catch(e){}
+    try{ localStorage.setItem('felyx.signed-out','1'); }catch(e){}
     if(window.felyxVoltarAoLogin) return window.felyxVoltarAoLogin();
     try{ localStorage.removeItem('felyx.sessao'); localStorage.removeItem('felyx_sessao'); }catch(e){}
     location.replace('./'+location.search);
