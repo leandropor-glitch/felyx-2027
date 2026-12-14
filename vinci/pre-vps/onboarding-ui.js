@@ -43,7 +43,7 @@
   const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara', paola:'Paola' };
   const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara', paola:'a Paola' };
   // 04/12/2026: a Barbara segue o fluxo do Felyx (casa pelo Google nativo), com o próprio nome.
-  // 05/12/2026 (Leandro): onboarding igual nos 5 apps — "Conectar CASA" (sem Amazon) + "PRINT DAS CENAS".
+  // Após conectar a casa, o cliente segue diretamente aos ambientes.
   const modeloFelyx = ()=> ['felyx','barbara','leo','leda','paola'].includes(opt.ia);   // todos iguais ao Felyx
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
@@ -115,15 +115,6 @@
     }catch(e){}
   }
 
-  /* ---------- PRINT DAS CENAS (05/12/2026): guarda os arquivos no aparelho para a IA ler e montar as cenas depois ---------- */
-  function cenasAbrirDB(){ return new Promise((ok,no)=>{ try{ const q = indexedDB.open('vinciCenas', 1); q.onupgradeneeded = ()=>{ const db = q.result; if(!db.objectStoreNames.contains('arquivos')) db.createObjectStore('arquivos', { keyPath:'id', autoIncrement:true }); }; q.onsuccess = ()=> ok(q.result); q.onerror = ()=> no(q.error); }catch(e){ no(e); } }); }
-  async function cenasGuardar(files){
-    try{ const db = await cenasAbrirDB(); await new Promise((ok,no)=>{ const tx = db.transaction('arquivos','readwrite'), s = tx.objectStore('arquivos'); for(const f of files) s.add({ ia: opt.ia, sessao: opt.sessao(), nome: f.name, tipo: f.type, tamanho: f.size, quando: Date.now(), arquivo: f }); tx.oncomplete = ()=> ok(); tx.onerror = ()=> no(tx.error); }); }catch(e){}
-    try{ const k = chave() + '.cenas'; const meta = JSON.parse(localStorage.getItem(k) || '[]'); for(const f of files) meta.push({ nome: f.name, tipo: f.type, tamanho: f.size, quando: Date.now() }); localStorage.setItem(k, JSON.stringify(meta.slice(-80))); }catch(e){}
-  }
-  function cenasResumo(){ try{ const meta = JSON.parse(localStorage.getItem(chave() + '.cenas') || '[]'); if(!meta.length) return ''; const v = meta.filter(m=>/^video/.test(m.tipo || '')).length, i = meta.length - v, partes = []; if(i) partes.push(i + (i > 1 ? ' imagens' : ' imagem')); if(v) partes.push(v + (v > 1 ? ' vídeos' : ' vídeo')); return 'Recebido: ' + partes.join(' e ') + '. Vou montar as suas cenas.'; }catch(e){ return ''; } }
-
-  /* ---------- texto que entra no cérebro Gemini Live ---------- */
   function contexto(){ try{ return contextoSeguro(); }catch(e){ return ''; } }
   function contextoSeguro(){
     const p = perfil || normalizar(lerLocal());
@@ -163,7 +154,7 @@
   }
 
   /* ---------- tela ---------- */
-  let el = null, passo = 0, rascunho = null, soCenas = false;
+  let el = null, passo = 0, rascunho = null;
   function css(){
     if(document.getElementById('vonbCss')) return;
     const st = document.createElement('style'); st.id = 'vonbCss';
@@ -211,7 +202,7 @@
     document.head.appendChild(st);
   }
 
-  const PASSOS = ['chamar', 'casa', 'cenas', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
+  const PASSOS = ['chamar', 'casa', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
 
   function sincronizarSessao(){
     const sessao = opt.sessao();
@@ -227,7 +218,7 @@
 
   function abrir(cb, etapaInicial){
     if(!sincronizarSessao()) return;
-    if(etapaInicial !== 'cenas') soCenas = false;
+    if(etapaInicial === 'cenas') etapaInicial = casaConfirmada() ? 'ambientes' : 'casa';
     if(typeof cb === 'function') aoTerminar.add(cb);
     if(el) return;
     geracao++; // leituras iniciadas antes da edição não podem substituí-la
@@ -270,16 +261,6 @@
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
       podeSeguir = !!casaConfirmada();
-    } else if(id === 'cenas'){
-      // 05/12/2026 (Leandro): "PRINT DAS CENAS" — o cliente manda print, foto ou vídeo das cenas (de qualquer app, até papel escrito);
-      // a IA lê o nome e as execuções e monta as cenas. Etapa opcional, sem configuração do cliente.
-      corpo = `<h2>PRINT DAS CENAS</h2>
-        <p>Mande um print, uma foto ou um vídeo das suas cenas — do app que você já usa, ou até a foto de um papel escrito. Eu leio o nome e as execuções e monto as cenas pra você.</p>
-        <input type="file" id="vonbCenas" accept="image/*,video/*" multiple hidden>
-        <button type="button" class="pri" id="vonbCenasEscolher">Enviar prints ou vídeo</button>
-        <p class="st" id="vonbCenasStatus" role="status" aria-live="polite">${cenasResumo()}</p>
-        <p><small>Pode mandar agora ou depois, em Ajustes. Eu monto no meu tempo.</small></p>`;
-      podeSeguir = true;
     } else if(id === 'ambientes'){
       const amb = (rascunho.importado && rascunho.importado.ok && rascunho.importado.comodos.length) ? rascunho.importado.comodos.map(c=>c.nome) : ambientesDisponiveis();
       corpo = `<h2>Em quais ambientes eu vou atuar?</h2>
@@ -315,7 +296,6 @@
         <p>O seu serviço é ativado em até 24 horas. A confirmação chega no e-mail ${esc(rascunho.email.trim())}.</p>`;
       rotulo = 'Começar a conversar';
     }
-    if(id === 'cenas' && soCenas){ rotulo = 'Concluir'; voltar = false; }
     el.innerHTML = `<div class="cx"><div class="ia">${esc(nome)} · Vinci</div>${id !== 'fim' ? `<div class="pt" aria-label="Passo ${passo + 1} de ${PASSOS.length - 1}">${pontos}</div>` : ''}
       <div class="tela">${corpo}</div><div class="er" id="vonbErro" aria-live="polite"></div>
       <div class="bt"><button type="button" class="pri" id="vonbSeguir" ${podeSeguir ? '' : 'disabled'}>${rotulo}</button>
@@ -378,20 +358,6 @@
       i.onkeydown = (e)=>{ if(e.key === 'Enter' && (opt.ia === 'leda' || i.value.trim())) seguir.click(); };
       setTimeout(()=>{ try{ i.focus(); }catch(e){} }, 300);
     }
-    if(id === 'cenas'){
-      const inp = document.getElementById('vonbCenas'), bc = document.getElementById('vonbCenasEscolher'), stc = document.getElementById('vonbCenasStatus');
-      if(bc && inp){
-        bc.onclick = ()=> inp.click();
-        inp.onchange = async ()=>{
-          const files = Array.from(inp.files || []); if(!files.length) return;
-          stc.textContent = 'Recebendo…';
-          await cenasGuardar(files);
-          if(!vigente()) return;
-          stc.textContent = cenasResumo();
-          try{ inp.value = ''; }catch(e){}
-        };
-      }
-    }
     if(id === 'casa'){
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       // navegador: sem botão do Google (não usar return aqui: o Continuar é ligado no fim desta função)
@@ -449,7 +415,6 @@
     seguir.onclick = async ()=>{
       if(!vigente()) return;
       if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
-      if(id === 'cenas' && soCenas){ fechar(true); return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
       passo++; desenhar();
@@ -474,7 +439,6 @@
   }
 
   function fechar(terminou){
-    soCenas = false;
     sincronizarSessao();
     geracao++;
     el?.remove(); el = null; rascunho = null;
@@ -507,18 +471,6 @@
     }
     abrir(null, 'casa');
     document.getElementById('vonbVoltar').onclick = () => fechar(false);
-  }
-
-  // 05/12/2026 (Leandro): botão "Importar cenas" (Ambientes e Dashboard) abre direto a tela PRINT DAS CENAS (prints ou vídeo).
-  function abrirCenas() {
-    if(!sincronizarSessao()) return;
-    soCenas = true;
-    if(el){
-      if(PASSOS[passo] !== 'cenas'){ passo = PASSOS.indexOf('cenas'); desenhar(); }
-      return;
-    }
-    abrir(null, 'cenas');
-    const v = document.getElementById('vonbVoltar'); if(v) v.onclick = () => fechar(false);
   }
 
   async function talvezAbrir(cb){
@@ -554,7 +506,7 @@
 
   window.VinciOnboarding = {
     abrirCasa,
-    abrirCenas,
+    abrirCenas(){ return abrir(null, 'cenas'); },
     CONFIG,
     iniciar(o){ opt = Object.assign(opt, o || {}); sincronizarSessao(); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
     aplicarInteresses,
