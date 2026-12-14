@@ -16,7 +16,24 @@
   top.append(navigation);
   if (floors) navigation.append(floors);
   navigation.append(roomBar);
-  if(connection) top.append(connection);
+  const header=matrix.querySelector(':scope > .ph');
+  if(connection && header) {
+    const heading=header.querySelector('.k');
+    header.classList.add('linha-casa');
+    heading.after(connection);
+    // Os mesmos controles, com os mesmos eventos, ficam disponíveis durante a edição.
+    const tools=document.createElement('div');
+    tools.id='houseTools';
+    header.after(tools);
+    function organize(){
+      for(const id of ['cdQtd','atualizarBtn','googleExtraInfo','googleExtraBtn']){
+        const el=document.getElementById(id);
+        if(el && el.parentNode!==tools)tools.append(el);
+      }
+    }
+    new MutationObserver(organize).observe(header,{subtree:true,childList:true});
+    organize();
+  }
   const categories = document.getElementById('catBar'); if(categories) top.after(categories);
   // Sem ambiente permanece no próprio seletor junto com os demais cômodos.
 })();

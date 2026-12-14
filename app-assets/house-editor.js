@@ -49,7 +49,7 @@ function bind(b){
   try{b.save();b.closeEditors();b.setEdit(false);}catch(e){status.textContent='Não foi possível salvar. Tente novamente.';return;}
   const button=doc.getElementById('editBtn');if(button)button.focus();
  };
- function refresh(){actions.hidden=!b.getEdit();const button=doc.getElementById('editBtn');if(button){const label=b.getEdit()?'Concluir':'Editar';if(button.textContent!==label)button.textContent=label;button.setAttribute('aria-label',label+' organização da casa');button.setAttribute('aria-pressed',String(b.getEdit()));}}
+ function refresh(){actions.hidden=!b.getEdit();const button=doc.getElementById('editBtn');if(button){const label=b.getEdit()?'Concluir':'edit';if(button.textContent!==label)button.textContent=label;button.setAttribute('aria-label',(b.getEdit()?'Concluir':'Editar')+' organização da casa');button.setAttribute('aria-pressed',String(b.getEdit()));}}
  // Header Concluir uses the same save semantics as the persistent action.
  doc.addEventListener('click',e=>{if(e.target.closest('#editBtn')&&b.getEdit()){e.preventDefault();e.stopImmediatePropagation();done.click();}},true);
  new root.MutationObserver(refresh).observe(matrix,{attributes:true,attributeFilter:['data-edit']});

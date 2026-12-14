@@ -134,14 +134,17 @@
   }
   @media (orientation:portrait) {
     html[data-duo-bordas][data-duo-fechado] #hud[data-tab="dashboard"] #market {
-      padding-inline:10px var(--duo-reserva)!important;
+      /* O limite lateral da ilha fica a 16% da borda. A cotação termina 3 pt antes. */
+      padding-inline:10px max(46px,calc(16vw - var(--duo-folga) + 3px))!important;
     }
     html[data-duo-bordas][data-duo-fechado] #marketRows .row {
       display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;
-      column-gap:6px!important;align-items:baseline!important;
+      column-gap:12px!important;align-items:baseline!important;
     }
     html[data-duo-bordas][data-duo-fechado] #marketRows .vals {
       min-width:0!important;white-space:nowrap!important;justify-content:flex-end!important;
+      justify-self:end!important;align-items:flex-end!important;text-align:right!important;
+      flex-direction:row!important;
       font-variant-numeric:tabular-nums;
     }
     html[data-duo-bordas][data-duo-fechado] #marketRows .val {font-size:clamp(13px,3.15vw,15px)!important}
@@ -162,24 +165,6 @@
     html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #matrix>.ph {
       margin-top:var(--duo-abaixo)!important;
       padding-right:6px!important;
-    }
-    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #matrix .duo-house-top:has(#ghomeBtn[data-connected="true"]) {
-      margin-block:-2px!important;
-    }
-    html[data-duo-bordas][data-duo-fechado]:not([data-casa-max]) #hud[data-tab="rooms"] #ghome:has(#ghomeBtn[data-connected="true"]) {
-      display:flex!important;align-items:center!important;justify-content:flex-end!important;
-      padding:0!important;margin:0!important;gap:0 5px!important;min-width:0!important;
-      flex-wrap:wrap!important;
-    }
-    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghome #ghomeConta:not([hidden]) {
-      flex:0 1 auto!important;min-width:0!important;width:auto!important;max-width:100%!important;
-      margin:0!important;line-height:1.2!important;text-align:right!important;overflow-wrap:anywhere!important;
-    }
-    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghomeBtn[data-connected="true"] {
-      min-height:28px!important;height:auto!important;margin:0!important;padding:4px 2px!important;gap:6px!important;
-    }
-    html[data-duo-bordas][data-duo-fechado] #hud[data-tab="rooms"] #ghomeBtn[data-connected="true"]::before {
-      content:"–";color:var(--mist,#ddd);
     }
     html[data-duo-bordas][data-duo-fechado] #hud[data-tab="receitas"] #receitas .rcTopo {
       display:block!important;
@@ -210,4 +195,91 @@ html[data-duo-bordas] #hud #aba4d iframe{background:transparent!important;color-
       column-gap:6px!important;
     }
   }
+}
+/* Cabeçalho unificado. A faixa acompanha o espaço disponível no painel, inclusive no Mac. */
+@layer duoBordas {
+  html:not([data-casa-max]) #hud:is([data-tab="dashboard"],[data-tab="rooms"]) #matrix > .ph.linha-casa {
+    container:casa / inline-size;
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex-flow:row nowrap!important;gap:clamp(3px,1vw,12px)!important;
+    max-width:100%!important;width:100%!important;box-sizing:border-box!important;
+    min-width:0!important;margin-bottom:0!important;padding-block:0!important;white-space:nowrap!important;
+  }
+  html:not([data-casa-max]) #hud[data-tab="dashboard"] #matrix > .ph.linha-casa {padding-inline:3px!important}
+  html:not([data-casa-max]) #hud[data-tab="dashboard"] #matrix>.duo-house-top {display:none!important}
+  html[data-google-house="verified"]:not([data-casa-max]) #hud[data-tab="rooms"] .ph.linha-casa ~ .duo-house-top {
+    display:flex!important;min-height:0!important;gap:0!important;
+    margin-block:1px!important;padding-block:0!important;width:100%!important;
+  }
+  #hud[data-tab="rooms"] .duo-house-navigation {flex:1 1 auto!important;min-width:0!important;max-width:100%!important}
+  #hud #matrix > .ph.linha-casa .k {
+    display:inline-flex!important;align-items:center!important;gap:4px!important;
+    margin:0!important;flex:none!important;min-width:0!important;width:auto!important;letter-spacing:.02em!important;
+  }
+  #hud #matrix > .ph.linha-casa .k b {font-size:clamp(11px,2.25cqw,15px)!important;letter-spacing:.02em!important}
+  #hud #matrix > .ph.linha-casa #ghome:not([hidden]){
+    display:flex!important;flex:0 1 auto!important;flex-flow:row nowrap!important;
+    align-items:center!important;justify-content:flex-start!important;grid-area:auto!important;
+    min-width:0!important;width:auto!important;max-width:100%!important;
+    height:36px!important;min-height:0!important;margin:0!important;padding:0!important;gap:5px!important;
+  }
+  #hud #matrix > .ph.linha-casa [hidden],#hud #matrix #houseTools [hidden]{display:none!important}
+  #hud #matrix > .ph.linha-casa :is(#ghome > *,#editBtn):not([hidden]){
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    flex:none!important;box-sizing:border-box!important;min-width:0!important;width:auto!important;max-width:none!important;
+    height:36px!important;min-height:0!important;white-space:nowrap!important;
+    font:500 clamp(11px,2.25cqw,15px)/1.2 -apple-system,system-ui,sans-serif!important;
+    text-transform:none!important;text-decoration:none!important;letter-spacing:normal!important;
+    padding:0 4px!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
+  }
+  #hud #matrix > .ph.linha-casa #ghome #ghomeConta:not([hidden]) {
+    display:block!important;flex:0 1 auto!important;line-height:36px!important;
+    text-align:start!important;color:var(--ink,#f4f3ee)!important;overflow:auto hidden!important;scrollbar-width:none;
+  }
+  #hud #matrix > .ph.linha-casa #ghome #ghomeConta::-webkit-scrollbar{display:none}
+  #hud #matrix > .ph.linha-casa #ghome :is(#ghomeBtn,#googleOnboardingLink):not([hidden]){
+    color:#ff8f88!important;font-weight:600!important;
+  }
+  #hud #matrix > .ph.linha-casa #editBtn:not([hidden]){color:var(--ink,#fff)!important;font-weight:600!important}
+  #hud #matrix > .ph.linha-casa #casaMaxBtn {margin-left:auto!important;flex:none!important}
+  #hud #matrix #houseTools {display:none!important}
+  html[data-google-house=verified]:not([data-casa-max]) #hud #matrix[data-edit="1"] #houseTools {
+    display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important;padding:3px!important;
+  }
+  #hud #matrix #houseTools button:not([hidden]) {
+    display:inline-flex!important;align-items:center!important;margin:0!important;min-height:36px!important;
+    padding-inline:7px!important;white-space:nowrap!important;font:500 13px/1.2 system-ui!important;
+    letter-spacing:normal!important;text-transform:none!important;
+  }
+  @container casa (max-width:375px){
+    #hud #matrix > .ph.linha-casa .k b {font-size:10px!important}
+    #hud #matrix > .ph.linha-casa #ghome:not([hidden]) {gap:1px!important}
+    #hud #matrix > .ph.linha-casa :is(#ghome > *,#editBtn):not([hidden]) {padding-inline:2px!important;font-size:10.5px!important}
+  }
+  @media (orientation:portrait) {
+    html[data-duo-bordas]:not([data-duo-fechado]):not([data-casa-max]) #hud[data-tab="rooms"] #matrix>.ph.linha-casa {padding-right:190px!important}
+  }
+  @media(orientation:portrait) {
+    html[data-duo-bordas]:not([data-duo-fechado]) #hud[data-tab="dashboard"] #market {
+      --ajuste-cotacoes:52px;
+      margin-top:var(--ajuste-cotacoes)!important;box-sizing:border-box!important;
+      height:calc(143px - var(--ajuste-cotacoes))!important;min-height:0!important;
+      padding-block:5px!important;
+    }
+    html[data-duo-bordas]:not([data-duo-fechado]) #hud[data-tab="dashboard"] #market>.ph {
+      height:15px!important;min-height:0!important;padding:0!important;margin:0!important;
+    }
+    html[data-duo-bordas]:not([data-duo-fechado]) #hud[data-tab="dashboard"] #marketRows {
+      flex:1!important;min-height:0!important;gap:0!important;justify-content:space-evenly!important;
+    }
+    html[data-duo-bordas]:not([data-duo-fechado]) #hud[data-tab="dashboard"] #marketRows .row {
+      padding-block:0!important;min-height:0!important;height:22px!important;align-items:center!important;
+    }
+    html[data-duo-bordas]:not([data-duo-fechado]) #hud[data-tab="dashboard"] #marketRows .val {
+      font-size:17px!important;line-height:1.05!important;
+    }
+  }
+}
+@layer duoBordas {
+  html:not([data-google-house="verified"]) #hud #matrix :is(#grid, #catBar, .duo-house-top, #casaMaxBtn, #houseTools, #houseEditActions, #editBtn, #dicaOrdem) {display:none!important}
 }

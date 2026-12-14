@@ -1,4 +1,4 @@
-import {vinculo,preparar} from './planta.mjs?v=20261213-duo14';
+import {vinculo,preparar} from './planta.mjs?v=20261213-duo15';
 const origem=vinculo();
 if(origem) {
   document.querySelector('#app').hidden=false;

@@ -78,14 +78,14 @@ function install(options){
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
  const onboardingLink=doc.getElementById('googleOnboardingLink');
- if(onboardingLink){onboardingLink.textContent='Vincular casa';}
+ if(onboardingLink){onboardingLink.textContent='unlink';onboardingLink.setAttribute('aria-label','Conectar casa pelo passo a passo');}
  if(onboardingLink)onboardingLink.onclick=event=>{event.preventDefault();if(owner()!=='signed-out')root.VinciOnboarding.abrirCasa();};
  const button=doc.getElementById('ghomeBtn'),box=doc.getElementById('ghome'),edit=doc.getElementById('editBtn');
  const note=doc.getElementById('googleHouseNotice');
  doc.getElementById('ghomeTxt')?.remove();doc.getElementById('ghomeEmail')?.remove();
  let refresh=doc.getElementById('atualizarBtn');
  if(!refresh){refresh=doc.createElement('button');refresh.id='atualizarBtn';refresh.type='button';refresh.className='pb';edit.before(refresh);}
- refresh.textContent='Atualizar';edit.textContent='Editar';
+ refresh.textContent='Atualizar';edit.textContent='edit';
  const allowed=()=>current.connected===true&&current.verified===true&&verifiedOwner===owner()&&owner()!=='signed-out';
  root.VinciGoogleHouseAllowed=allowed;root.VinciGoogleHouseMode=()=>true;root.VinciGoogleHouseDisconnected=()=>!allowed();root.VinciGoogleHouseOwner=owner;
  function draw(state){
@@ -98,13 +98,18 @@ function install(options){
   if(previousHouseState!==doc.documentElement.dataset.googleHouse)
    doc.dispatchEvent?.(new root.Event('vinci-google-house-change'));
   box.hidden=false;
-  if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out'||(!!copy&&!canLink);
-  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular casa':'Vincular casa';
-  // 03/12/2026 (Leandro): vinculado mostra a conta (e-mail) e a casa, e o botão Desvincular casa fica visível.
+  if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
+  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent='unlink';button.setAttribute('aria-label',verified?'Desvincular casa':'Conectar casa');
+  // Apenas a identidade do vínculo confirmado pode aparecer no cabeçalho.
   if(verified)button.dataset.connected='true';else delete button.dataset.connected;
   let account=doc.getElementById('ghomeConta');
   if(!account&&typeof box.prepend==='function'){account=doc.createElement('span');account.id='ghomeConta';account.className='ghome-conta';box.prepend(account);}
-  if(account){account.hidden=!verified;account.textContent=verified?['Casa vinculada',state.email,state.house].filter(Boolean).join(' · '):'';}
+  if(account){
+   const email=verified?String(state.email||'').trim():'';
+   account.hidden=owner()==='signed-out';
+   account.textContent='Casa:'+(email?' '+email:'');
+   account.title=email;
+  }
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   // 09/12/2026 (Leandro): "Não tem que subir print de nada." Saiu o botão Importar cenas (prints/vídeo).
   {const imp=doc.getElementById('ghomeCenas');if(imp&&imp.remove)imp.remove();}
@@ -113,6 +118,7 @@ function install(options){
   if(!busy){
    if(copy){const message=owner()==='signed-out'?copy.signedOut:!state.available?copy.unavailable:!state.checked?copy.checking:!state.capable?copy.outdated:(copy.unlinked||'');note.hidden=verified||!message;note.textContent=verified?'':message;}
    else{note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua casa.':!state.available?'Use um aplicativo compatível para vincular sua casa.':!state.checked?'Verificando disponibilidade da vinculação da casa…':!state.capable?'Atualize o aplicativo para vincular sua casa com segurança.':'Vincule sua casa para começar.';}
+   if(!verified&&canLink&&onboardingLink){note.hidden=true;note.textContent='';}
   }
  }
  function clear(){options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}

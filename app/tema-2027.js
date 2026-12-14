@@ -53,7 +53,12 @@
     sec.style.cssText = 'position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:2';
     hud.insertBefore(sec, hud.querySelector('.appTabs'));
     const tab = hud.querySelector('[data-tab-target="casa4d"]');
-    let atual4d;
+    let atual4d, prazo, quadro;
+    function limpar(){
+      clearTimeout(prazo);
+      quadro=null;
+      sec.replaceChildren();
+    }
     function abrir() {
       const ativa = hud.dataset.tab === 'casa4d';
       const vinculada = doc.dataset.googleHouse === 'verified' && window.VinciGoogleHouseAllowed?.() === true;
@@ -63,18 +68,44 @@
       const dono = vinculada && window.VinciGoogleHouseOwner?.();
       const vinculo4d = dono && dono!=='signed-out' && casa?.structureId && (casa.accountId || casa.email)
         ? JSON.stringify([doc.dataset.produto2027, dono, casa.accountId || casa.email, casa.structureId]) : null;
-      if (atual4d !== vinculo4d) { sec.replaceChildren(); atual4d = vinculo4d; }
+      if (atual4d !== vinculo4d) { limpar(); atual4d = vinculo4d; }
       if (!vinculo4d) return;
-      if (!ativa || sec.firstChild) return;
+      if (!ativa || quadro) return;
       const f = document.createElement('iframe');
       const p = new URLSearchParams(location.search).get('p');
-      f.src = 'casa4d/?v=20261213-duo14' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
+      f.src = 'casa4d/?v=20261213-duo15' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
       f.title = 'Casa 4D';
       f.allowFullscreen = true;
       f.addEventListener('load', function () {
         try { const v = f.contentDocument.getElementById('voltar'); if (v) v.style.display = 'none'; } catch (e) {}
       });
-      sec.appendChild(f);
+      quadro=f;
+      const estado=document.createElement('div');
+      estado.setAttribute('role','status');
+      estado.style.cssText='position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;z-index:1;color:inherit;';
+      estado.textContent='Carregando Casa 4D…';
+      const pronto=()=>{
+        if(quadro!==f)return;
+        clearTimeout(prazo);
+        estado.remove();
+        f.style.visibility='visible';
+      };
+      const falha=()=>{
+        if(quadro!==f || !estado.isConnected)return;
+        clearTimeout(prazo);
+        estado.textContent='Não foi possível carregar a Casa 4D.';
+        const b=document.createElement('button');
+        b.type='button';
+        b.textContent='Tentar novamente';
+        b.style.cssText='font:inherit;min-height:44px;border:0;border-radius:12px;padding:8px 16px;color:#101010;background:'+(leda?'#ff822b':'#e1fe06');
+        b.onclick=()=>{if(quadro!==f)return;limpar();abrir()};
+        estado.append(b);
+      };
+      f.style.visibility='hidden';
+      f.addEventListener('vinci-planta-visivel',pronto,{once:true});
+      f.addEventListener('error',falha,{once:true});
+      sec.append(f,estado);
+      prazo=setTimeout(falha,8500);
     }
     new MutationObserver(abrir).observe(hud, {attributes:true, attributeFilter:['data-tab']});
     document.addEventListener('vinci-google-house-change', abrir);

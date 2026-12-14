@@ -144,16 +144,15 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
   for(const botao of plano.querySelectorAll('#chipsFoto .chip')){
     fixarPonto(botao,parseFloat(botao.style.left)/100,parseFloat(botao.style.top)/100);
   }
-  let escala=1, dx=0, dy=0, centroY=0, margemTopo=0, largura=0, altura=0, gestoInicial, arrastou=false;
+  let escala=1, dx=0, dy=0, largura=0, altura=0, gestoInicial, arrastou=false;
   const limitar=(valor,limite)=>Math.min(limite,Math.max(-limite,valor));
   function exibir(){
     dx=limitar(dx,Math.max(0,(largura*escala-palco.clientWidth)/2));
-    const livre=palco.clientHeight-margemTopo;
+    const livre=palco.clientHeight;
     const faixa=Math.abs(altura*escala-livre)/2;
-    const meio=margemTopo/2-centroY;
-    dy=escala===1?0:meio+limitar(dy-meio,faixa);
+    dy=escala===1?0:limitar(dy,faixa);
     plano.style.setProperty('--x',dx+'px');
-    plano.style.setProperty('--y',(centroY+dy)+'px');
+    plano.style.setProperty('--y',dy+'px');
     plano.style.setProperty('--zoom',escala);
   }
   function posicionar(){
@@ -162,24 +161,27 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
     const host=parent.document.documentElement;
     const duo=host.hasAttribute('data-duo-bordas');
     raiz.toggleAttribute('data-painel-duo',duo);
-    const fechado=duo && host.hasAttribute('data-duo-fechado');
-    const alto=fechado && parent.innerHeight>parent.innerWidth;
-    const limite=fechado?(alto?232:62):0;
-    const topo=palco.getBoundingClientRect().top+(window.frameElement?.getBoundingClientRect().top||0);
-    const folga=Math.min(h*.45,Math.max(0,limite-topo));
+    // Usar todo o espaço entre cabeçalho e cenas. Não deslocar a planta
+    // inteira pela altura do relógio que ocupa só o canto direito.
+    const faixa=duo?document.querySelector('#app .topo'):palco;
+    if(editar.parentElement!==faixa)faixa.append(editar);
+
     const razao=(foto.naturalWidth||1536)/(foto.naturalHeight||1024);
     // Preserva a correção fixa de plantas importadas anteriormente, sem controles de giro.
     const legado=atual.imagem && atual.direcao==='girar';
-    const r=atual.imagem ? (legado?1/razao:razao) : Math.max(1.36,Math.min(1.78,w/(h-folga)));
-    altura=Math.min(w*(alto ? .966 : 1)/r,h-folga);
+    const r=atual.imagem ? (legado?1/razao:razao) : Math.max(1.36,Math.min(1.78,w/(h)));
+    altura=Math.min(w/r,h);
     largura=altura*r;
     plano.toggleAttribute('data-original',!atual.imagem);
     camada.style.clipPath=atual.imagem?'none':silhueta;
     foto.style.display=atual.imagem?'block':'none';
     tela.hidden=!!atual.imagem;
     exibirFoto();
-    margemTopo=folga;
-    centroY=Math.max(0,folga-(h-altura)/2);
+    if((atual.imagem ? foto.complete && foto.naturalWidth : pronta) && mesmo()){
+      raiz.dataset.plantaVisivel='1';
+      window.frameElement?.dispatchEvent(new Event('vinci-planta-visivel'));
+    }
+
     plano.style.setProperty('--largura',(legado?altura:largura)+'px');
     plano.style.setProperty('--altura',(legado?largura:altura)+'px');
     plano.style.setProperty('--giro',legado?'90deg':'0deg');
@@ -187,7 +189,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
   }
   function pontoLocal(e){
     const b=palco.getBoundingClientRect();
-    return {x:e.clientX-b.left-b.width/2,y:e.clientY-b.top-b.height/2-centroY};
+    return {x:e.clientX-b.left-b.width/2,y:e.clientY-b.top-b.height/2};
   }
   function gesto(){
     const [a,b]=pontos.values();
