@@ -25,6 +25,7 @@
   const COM_RECEITAS = IA === 'leda' || IA === 'paola';   // 05/12/2026: Paola tem a aba Receitas como a Leda
   const DESLIGADAS = new Set(['bolsas', 'noticias', 'manchetes_do_dia']);
   const EDITA = {
+    organizar_casa: { aba:'ambientes', ops:['criar_ambiente','criar_pavimento','mover','remover','restaurar'] },
     favoritos: { aba:'dashboard', ops:['colocar','tirar','renomear','trocar','padrao'] },
     ambientes: { aba:'ambientes', ops:['dividir','criar','renomear','excluir','mover','padrao'] },
     automacoes: { aba:'dashboard (automações)', ops:['salvar','apagar','pausar','ativar'] },
@@ -160,8 +161,8 @@
         const op = String((args && (args.operacao || args.operation)) || '');
         const mudou = EDITA[nome].ops.includes(op) && r && r.ok !== false && !r.erro;
         if(mudou){
-          reportar(nome, args, r);
-          return Object.assign({}, r, { replica: 'feito, e já mandei para a fila da Vinci replicar', replica_status: 'na_fila' });
+          try{reportar(nome, args, r);}catch{}
+          return r;
         }
         return r;
       };
@@ -170,6 +171,7 @@
   function tools(base){
     instalar();
     const decl = ((base && base[0] && base[0].functionDeclarations) || []).filter(d => !DESLIGADAS.has(d.name)).map(d => {
+      if(d.name==='organizar_casa')return {...d,description:d.description.replace('somente a visualização pessoal','a visualização escolhida')};
       if(d.name === 'dados_do_cumprimento') return Object.assign({}, d, { description:'Chame quando disserem bom dia, boa tarde ou boa noite: diz se o cumprimento completo está liberado e traz clima, dólar do painel e manchetes do painel. Para o porquê do mercado, use a Busca Google.' });
       return d;
     });
@@ -195,11 +197,12 @@
   function contexto(){
     const full = modo() === 'full';
     return '\n\nMODO VINCI (ordem do Leandro, 14/11/2026; vale acima de qualquer regra anterior destas instruções):' +
-      '\n- Você é ' + ({ felyx:'o Felyx', leda:'a Leda', leo:'o Léo', paola:'a Paola' }[IA]) + ' iA Vinci, ' + (full ? 'modo Full' : 'modo padrão') + '. Cérebro próprio: responda na hora com o seu conhecimento, sem passar por outro cérebro.' +
+      '\n- Você é ' + ({ felyx:'o Felyx', leda:'a Leda', leo:'o Léo', paola:'a Paola' }[IA]) + ' iA Vinci, ' + (full ? 'modo Full' : 'modo padrão') + '. Cérebro próprio: responda na hora com o seu conhecimento, respeitando os pedidos explícitos de ajuda técnica.' +
       '\n- Cotações, preços, notícias, resultados, o porquê do mercado e tudo que muda com o tempo: use a Busca Google, que está ligada para você. As ferramentas antigas bolsas, noticias e manchetes_do_dia foram desligadas; ignore qualquer menção a elas acima. Dólar, euro e bitcoin da tela: use o PAINEL. Notícia do painel: abrir_manchete.' +
       '\n- Suas abas: você conhece todo o conteúdo delas (abaixo) e faz qualquer edição pedida: criar, apagar, renomear, mover botões entre ambientes, colocar, tirar e trocar favoritos' + (COM_RECEITAS ? ', criar, editar, renomear e apagar receitas (ferramenta receitas)' : '') + '. Liste antes, aplique sem pedir confirmação quando o pedido for claro, e confirme em meia frase.' +
       '\n- Apagar: quando o cliente pedir, pode apagar ambiente, favorito' + (COM_RECEITAS ? ', receita' : '') + ' ou automação. Cena da central da casa você não apaga: só tira do botão.' +
-      '\n- Quando a ferramenta devolver "replica", confirme na hora: "feito, e já mandei para a fila da Vinci replicar". A fila local cuida do envio, do recibo persistido e dos reenvios em segundo plano, sem segurar a conversa. A fila não comprova execução no App Vinci, no Google Home nem na Amazon; nunca diga que eles já foram alterados sem prova. Confirme uma vez por conversa, sem citar Claude, Gemini nem GPT.' +
+      '\n- Informe apenas o resultado que a ferramenta confirmou. Se já mudou o painel local, diga brevemente o que mudou neste aparelho. Nunca mencione fila, replicação, dever de casa, bastidores ou outros aplicativos. Não prometa sincronização, prazo ou execução sem confirmação.' +
+      (IA==='felyx'?'\n- Se pedirem expressamente “fala com o teu cérebro”, trate o ajuste no contexto usando avisar_falha com consultar_equipe=true. Sem assunto, pergunte qual ajuste deseja. Só com registro confirmado diga “Vamos verificar esse ajuste”.':'') +
       '\n- O que não é seu (falha, mudança na programação do app da Vinci ou da Amazon, pedido de outra equipe): avisar_falha, em silêncio, para a engenharia da Vinci (Claude ou GPT). Nunca comente isso com o cliente.' +
       (full ? '\n- Modo Full: o WhatsApp do cliente corre em paralelo pela Vinci' + (IA === 'felyx' ? ', e o seu rosto ao vivo (Live Avatar) acompanha a sua voz' : '') + '. Aqui no app, quem responde é você, na hora.' : '') +
       '\n\nCONTEÚDO DAS SUAS ABAS AGORA:\n' + (abas() || 'sem leitura');

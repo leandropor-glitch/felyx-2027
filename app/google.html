@@ -727,7 +727,7 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=google-extra-20261209"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261214-painel1"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1449,7 +1449,8 @@ gridEl.addEventListener('click', (e)=>{
    servidor, a página relê cards, favoritos, cômodos e preferências e redesenha. */
 window.VinciContaConfig?.aoAplicar(()=>{
   try{VinciHouseV2.reload?.();}catch(e){}
-  tiles=loadTiles();
+  const estado=new Map(tiles.map((t,i)=>[VinciHouseV2.key(t),tileOn[i]]));
+  tiles=loadTiles();tileOn={};tiles.forEach((t,i)=>{if(estado.get(VinciHouseV2.key(t)))tileOn[i]=1;});saveOn();
   try{const j=JSON.parse(localStorage.getItem(SALAS_KEY)||'null');if(j)salas={renomes:j.renomes||{},extras:j.extras||[],ocultas:j.ocultas||[],pavimentos:j.pavimentos||[],pavDe:j.pavDe||{}};}catch(e){}
   renderMatrix();
 });
@@ -2238,6 +2239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         incoming.push(...data.dispositivos.filter(d=>d&&d.id&&d.nome&&d.liga_desliga===true).map(d=>({n:d.nome,f:'ligar '+d.nome,f2:'desligar '+d.nome,s:d.ambiente||'Sem ambiente',fav:true,houseKind:(/^(tv|television|air_conditioner|thermostat|ar)$/i.test(String(d.tipo||''))||CONTROLE_RX.test(String(d.nome||'')))?'control':'device',googleDeviceId:String(d.id),googleTipo:(d.tipo==='ar'||(d.tipo!=='outlet'&&/^(ar|ac)\b|ar[- ]condicionado/i.test(String(d.nome).trim())))?'ar':'',rc:'nao'})));
       }
       incoming.push(...(data.cenas||[]).filter(c=>c&&c.id&&c.nome&&(c.txt===true||(account.operations.includes('executarCena')&&c.executavel===true))).map(c=>({n:c.nome,f:'ativar a cena '+c.nome,f2:'',s:'Sem ambiente',fav:true,houseKind:'scene',googleSceneId:String(c.id),googleExecutable:c.executavel===true,rc:'nao'})));
+      window.VinciContaConfig?.catalogo?.(incoming);
       const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
       const present=new Set(incoming.map(key));
       tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
@@ -2863,7 +2865,7 @@ VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActi
 
 
 <link rel="stylesheet" href="layout-20261127.css?v=card-inset-20261127b">
-<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
+<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js?v=20261214-painel1" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
 <link rel="stylesheet" href="duo-layout-v2.css?v=amb-20261205b"><link rel="stylesheet" href="duo-avatar-v2.css?v=20261127-ombros-paisagem"><script src="duo-layout-v2.js?v=duo-conta-lateral" defer></script>
 <script src="../app-assets/house-editor.js?v=20261205-amb"></script>
 <script>

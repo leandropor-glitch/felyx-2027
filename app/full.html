@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
 <link rel="stylesheet" href="../app-assets/duo-bordas.css?v=20261213-duo16"><script defer src="../app-assets/duo-bordas.js?v=20261213-duo14"></script>
-<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="teste1803-20261209f">
+<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261214-painel1">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -772,7 +772,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=20261214-link1"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-link1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261214-painel1"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=20261214-link1"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1614,7 +1614,8 @@ gridEl.addEventListener('click', (e)=>{
    servidor, a página relê cards, favoritos, cômodos e preferências e redesenha. */
 window.VinciContaConfig?.aoAplicar(()=>{
   try{VinciHouseV2.reload?.();}catch(e){}
-  tiles=loadTiles();
+  const estado=new Map(tiles.map((t,i)=>[VinciHouseV2.key(t),tileOn[i]]));
+  tiles=loadTiles();tileOn={};tiles.forEach((t,i)=>{if(estado.get(VinciHouseV2.key(t)))tileOn[i]=1;});saveOn();
   try{const j=JSON.parse(localStorage.getItem(SALAS_KEY)||'null');if(j)salas={renomes:j.renomes||{},extras:j.extras||[],ocultas:j.ocultas||[],pavimentos:j.pavimentos||[],pavDe:j.pavDe||{}};}catch(e){}
   renderMatrix();
 });
@@ -2308,7 +2309,14 @@ const GEN_FERRAMENTAS = {
     return { ok:false, erro:'operacao inválida: use listar, dividir, criar, renomear, excluir, mover ou padrao' };
   },
   async automacoes(a){ const { acao, ...resto } = a || {}; return apoioGen('automacao', Object.assign({}, resto, { acao_casa: acao || '' })); }, // "acao" já é o nome do pedido ao apoio
-  async avisar_falha({ pedido, erro }){ return apoioGen('falha', { pedido: pedido || '', erro: erro || '' }); },
+  async avisar_falha({ pedido, erro, consultar_equipe }){
+    if(consultar_equipe!==true)return apoioGen('falha',{pedido:pedido||'',erro:String(erro||'').replace(/^Pedido ao cérebro/i,'Falha')});
+    const resumo=String(pedido||'').trim().slice(0,450);
+    if(resumo.length<8||/^(?:fala|fale) com (?:o )?(?:teu|seu) c[eé]rebro[.!?]*$/i.test(resumo))return {ok:false,orientacao:'Pergunte apenas o que precisa ser ajustado.'};
+    if(/@|\b(?:senha|token|código de acesso|credencial|segredo)\b|\d{6,}/i.test(resumo))return {ok:false,orientacao:'Resuma o ajuste sem dados pessoais nem credenciais.'};
+    const r=await apoioGen('falha',{pedido:resumo,erro:'Pedido ao cérebro | Felyx | análise de produto'});
+    return r?.ok&&r.registrado===true&&r.numero?{ok:true,registrado:true,orientacao:'Diga apenas que vamos verificar o ajuste. Não afirme que já foi feito.'}:{ok:false,orientacao:'Não foi possível confirmar o pedido agora.'};
+  },
   async estado_casa({ dispositivo }){
     const r = await felyxHouseRequest({ acao:'estados', token: SESSAO });
     const j = await r.json().catch(()=>({}));
@@ -2367,8 +2375,8 @@ const GEN_TOOLS = [{ functionDeclarations: [
   { name:'automacoes', description:'Programa a casa do cliente: automações por horário. operacao: listar (mostra todas), salvar (cria, ou edita se o nome já existir), apagar, pausar, ativar. Para salvar: nome curto, hora HH:MM, dias (todos, dias úteis, fim de semana ou seg,ter...), dispositivo (nome exato do aparelho ou cena), acao (ligar, desligar, ativar, temperatura, brilho...) e valor quando houver.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ operacao:{ type:'STRING', enum:['listar','salvar','apagar','pausar','ativar'] }, nome:{ type:'STRING' }, hora:{ type:'STRING' }, dias:{ type:'STRING' },
       dispositivo:{ type:'STRING' }, acao:{ type:'STRING' }, valor:{ type:'STRING' } }, required:['operacao'] } },
-  { name:'avisar_falha', description:'Canal interno e silencioso com o Claude (o engenheiro do Felyx): nunca comente com o cliente. Registra um erro que você não consegue resolver sozinho: algo que falhou, um pedido que você não soube atender, uma correção que precisa ser feita no app da Vinci ou na Amazon. pedido: o que a pessoa pediu; erro: o que deu errado e o que precisa ser corrigido, explicado com clareza.', behavior:'BLOCKING',
-    parameters:{ type:'OBJECT', properties:{ pedido:{ type:'STRING' }, erro:{ type:'STRING' } }, required:['pedido','erro'] } },
+  { name:'avisar_falha', description:'Registra uma falha em silêncio. Se a pessoa pedir explicitamente para falar com seu cérebro, Codex ou Claude, use consultar_equipe=true com um resumo objetivo do ajuste, sem transcrição nem dados pessoais. Caso falte assunto, pergunte qual ajuste deseja.', behavior:'BLOCKING',
+    parameters:{ type:'OBJECT', properties:{ pedido:{ type:'STRING' }, erro:{type:'STRING'}, consultar_equipe:{type:'BOOLEAN'} }, required:['pedido'] } },
   { name:'dados_do_cumprimento', description:'Chame quando disserem bom dia, boa tarde ou boa noite: devolve o texto da saudação, com clima verificado quando disponível.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{} } }
 ] }, { googleSearch:{} }];
@@ -2397,6 +2405,7 @@ document.addEventListener('DOMContentLoaded', () => {
         incoming.push(...data.dispositivos.filter(d=>d&&d.id&&d.nome&&d.liga_desliga===true).map(d=>({n:d.nome,f:'ligar '+d.nome,f2:'desligar '+d.nome,s:d.ambiente||'Sem ambiente',fav:true,houseKind:(/^(tv|television|air_conditioner|thermostat|ar)$/i.test(String(d.tipo||''))||CONTROLE_RX.test(String(d.nome||'')))?'control':'device',googleDeviceId:String(d.id),rcDispositivo:controleDispositivo(d),googleTipo:(d.tipo==='ar'||(d.tipo!=='outlet'&&/^(ar|ac)\b|ar[- ]condicionado/i.test(String(d.nome).trim())))?'ar':'',rc:'nao'})));
       }
       incoming.push(...(data.cenas||[]).filter(c=>c&&c.id&&c.nome&&(c.txt===true||(account.operations.includes('executarCena')&&c.executavel===true))).map(c=>({n:c.nome,f:'ativar a cena '+c.nome,f2:'',s:'Sem ambiente',fav:true,houseKind:'scene',googleSceneId:String(c.id),googleExecutable:c.executavel===true,rc:''})));
+      window.VinciContaConfig?.catalogo?.(incoming);
       const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
       const present=new Set(incoming.map(key));
       tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
@@ -3022,7 +3031,7 @@ VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActi
 
 
 <link rel="stylesheet" href="layout-20261127.css?v=card-inset-20261127b">
-<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
+<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js?v=20261214-painel1" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
 <link rel="stylesheet" href="duo-layout-v2.css?v=amb-20261205b"><link rel="stylesheet" href="duo-avatar-v2.css?v=20261127-ombros-paisagem"><script src="duo-layout-v2.js?v=20261213-duo16" defer></script>
 <script src="../app-assets/house-editor.js?v=20261213-duo16"></script>
 <script>

@@ -108,7 +108,12 @@ function install(options){
    const email=verified?String(state.email||'').trim():'';
    account.hidden=owner()==='signed-out';
    account.textContent='Casa:'+(email?' '+email:'');
-   account.title=email;
+   const painel=verified&&state.structureId?.startsWith('ponte:');
+   account.title=painel?'Configuração pessoal ou padrão da casa':email;
+   account.tabIndex=painel?0:-1;account.style.cursor=painel?'pointer':'';
+   if(painel)account.setAttribute('role','button');else account.removeAttribute('role');
+   account.onclick=painel?()=>root.VinciContaConfig?.aoEditar?.():null;
+   account.onkeydown=painel?e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();account.click();}}:null;
   }
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   // 09/12/2026 (Leandro): "Não tem que subir print de nada." Saiu o botão Importar cenas (prints/vídeo).
@@ -121,7 +126,7 @@ function install(options){
    if(!verified&&canLink&&onboardingLink){note.hidden=true;note.textContent='';}
   }
  }
- function clear(){options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}
+ function clear(){root.VinciContaConfig?.encerrar?.();options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}
  const bridge=root.VinciGoogleHouse.createBridge(root,{
   getOwner:owner,getBinding:read,onState:draw,
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
@@ -132,8 +137,9 @@ function install(options){
   onImport:(data,{reset})=>{
    const account=bridge.getState(),old=read();
    const changed=old.provider!=='google'||!root.VinciGoogleHouse.sameIdentity(old,account);
-   if(reset||changed)options.clear();
-   options.import(data,account,{reset:reset||changed});
+   const importar=()=>{if(reset||changed)options.clear();options.import(data,account,{reset:reset||changed});};
+   if(reset||changed)root.VinciContaConfig?.encerrar?.();
+   if(root.VinciContaConfig?.importar)root.VinciContaConfig.importar(importar);else importar();
    const binding={contractVersion:account.contractVersion,provider:'google',structureId:account.structureId,house:account.house,disconnected:false};
    if(account.contractVersion===4)binding.accountId=account.accountId;
    else binding.email=account.email;
@@ -157,7 +163,7 @@ function install(options){
  }
  if(copy)root.VinciGoogleHouseText=text;
  root.VinciGoogleHouseRedraw=()=>draw(bridge.getState());
- root.VinciGoogleHouseAccountChanged=(recheck=true)=>{generation++;busy=false;verifiedOwner='';picker.cancel();bridge.cancel();draw(bridge.getState());if(recheck)Promise.resolve().then(start);};
+ root.VinciGoogleHouseAccountChanged=(recheck=true)=>{root.VinciContaConfig?.encerrar?.();generation++;busy=false;verifiedOwner='';picker.cancel();bridge.cancel();draw(bridge.getState());if(recheck)Promise.resolve().then(start);};
  root.VinciGoogleHouseConnect=async()=>{
   const check=bridge.snapshot();
   if(backgroundCheck)await backgroundCheck;
@@ -184,8 +190,7 @@ function install(options){
  button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=async()=>{
   // 05/12/2026 (Leandro): "Atualizar" também traz a versão nova da página publicada; o app aberto não recarrega sozinho.
   try{if(root.fetch&&root.location&&/^https:/.test(root.location.href)){const r=await root.fetch(root.location.href.split('#')[0],{cache:'no-store'});const t=r.ok?await r.text():'';const m=/<meta name="vinci-build" content="([^"]+)"/.exec(t),cur=doc.querySelector?.('meta[name="vinci-build"]')?.content;if(m&&cur&&m[1]!==cur){root.location.reload();return;}}}catch(e){}
-  try{if(allowed()&&current.house)root.VinciContaConfig?.sincronizar(current.house,true);}catch(e){}
-  return run(()=>bridge.refresh());
+  return run(async()=>{await bridge.refresh();if(allowed()&&current.house)await root.VinciContaConfig?.sincronizar(current.house,true);});
  };
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
   if(busy)return;
