@@ -25,6 +25,9 @@
   const COM_RECEITAS = IA === 'leda' || IA === 'paola';   // 05/12/2026: Paola tem a aba Receitas como a Leda
   const DESLIGADAS = new Set(['bolsas', 'noticias', 'manchetes_do_dia']);
   const EDITA = {
+    editar_cards:{aba:'ambientes',ops:['editar']},
+    configurar_controle:{aba:'controle',ops:['montar','editar','limpar']},
+    editar_casa_4d:{aba:'planta',ops:['mover','renomear_comodo','posicionar_comodo','criar_comodo']},
     organizar_casa: { aba:'ambientes', ops:['criar_ambiente','criar_pavimento','mover','remover','restaurar'] },
     favoritos: { aba:'dashboard', ops:['colocar','tirar','renomear','trocar','padrao'] },
     ambientes: { aba:'ambientes', ops:['dividir','criar','renomear','excluir','mover','padrao'] },
@@ -159,7 +162,7 @@
       GEN_FERRAMENTAS[nome] = async function(args){
         const r = await original.call(GEN_FERRAMENTAS, args);
         const op = String((args && (args.operacao || args.operation)) || '');
-        const mudou = EDITA[nome].ops.includes(op) && r && r.ok !== false && !r.erro;
+        const mudou = (nome==='editar_cards'||EDITA[nome].ops.includes(op)) && r && r.ok !== false && !r.erro && !r.aguardando_toque && !r.aguardando_escolha;
         if(mudou){
           try{reportar(nome, args, r);}catch{}
           return r;
@@ -171,6 +174,7 @@
   function tools(base){
     instalar();
     const decl = ((base && base[0] && base[0].functionDeclarations) || []).filter(d => !DESLIGADAS.has(d.name)).map(d => {
+      if(d.name==='favoritos')return {...d,description:'Consulte os cards vinculados. Use editar_cards para favoritos, nome, ícone e ambiente. Para trocar duas posições use trocar.'};
       if(d.name==='organizar_casa')return {...d,description:d.description.replace('somente a visualização pessoal','a visualização escolhida')};
       if(d.name === 'dados_do_cumprimento') return Object.assign({}, d, { description:'Chame quando disserem bom dia, boa tarde ou boa noite: diz se o cumprimento completo está liberado e traz clima, dólar do painel e manchetes do painel. Para o porquê do mercado, use a Busca Google.' });
       return d;

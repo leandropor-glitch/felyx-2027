@@ -1,4 +1,4 @@
-import {vinculo,preparar} from './planta.mjs?v=20261213-duo15';
+import {vinculo,preparar} from './planta.mjs?v=20261214-voz1';
 const origem=vinculo();
 if(origem) {
   document.querySelector('#app').hidden=false;
@@ -129,7 +129,7 @@ $('#titulo').textContent='Casa 4D';$('#selo').textContent='Simulação de cenár
 setNoite(false);cenaDe('cheguei');clearTimeout(tt);toast.hidden=true;for(const d of devs)if(d.kind==='tv')d.state.on=true;atualizar();
 window.__c4={cenaDe,devs,setNoite:v=>{setNoite(v);atualizar();}};
 
-preparar({origem,plano:wrap,foto:img,palco,nomes:ROOMS,abrir:abrirComodo,avisar,
+preparar({origem,equipamentos:devs,area:ROOM_AREAS,selecionado:()=>sel,plano:wrap,foto:img,palco,nomes:ROOMS,abrir:abrirComodo,avisar,
   zerar:()=>{sel=null;$('#ficha').hidden=true;}});
 } else {
   const p=document.createElement('p');

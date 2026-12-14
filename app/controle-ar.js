@@ -46,7 +46,7 @@ function montar(){
  const s=d.createElement('style');s.textContent=css;d.head.appendChild(s);
  el=d.createElement('div');el.id='arCtl';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
  el.innerHTML=`<div class="arBox">
-  <div class="arTopo"><div><p class="arNome" id="arNome"></p><div class="arSala" id="arSala"></div></div><button class="arX" type="button" aria-label="Fechar">×</button></div>
+  <div class="arTopo"><div><p class="arNome" id="arNome"></p><div class="arSala" id="arSala"></div></div><button class="arX" type="button" aria-label="Sair do controle de ar">Sair</button></div>
   <div class="arDial"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="104" fill="none" stroke="#262a30" stroke-width="12" stroke-linecap="round" stroke-dasharray="490 654" transform="rotate(135 120 120)"/>
    <circle id="arArco" cx="120" cy="120" r="104" fill="none" stroke="var(--accent,#f0c83c)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 654" transform="rotate(135 120 120)"/></svg>
    <div class="arCentro"><div class="arModo" id="arModo"></div><div class="arTemp" id="arTemp"></div><div class="arDica" id="arDica"></div></div></div>

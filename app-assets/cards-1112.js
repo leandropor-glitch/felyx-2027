@@ -20,6 +20,7 @@ const D={
  'tv.fill':'<rect x="3" y="4.500" width="18" height="12.500" rx="2"/><path d="M8 20.500h8"/>',
  'film.fill':'<rect x="3" y="4.500" width="18" height="15" rx="2"/><path d="M7.500 4.500v15M16.500 4.500v15M3 9.500h4.500M3 14.500h4.500M16.500 9.500H21M16.500 14.500H21"/>',
  'music.note':'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ 'hifispeaker.fill':'<rect x="5" y="2" width="14" height="20" rx="2.5"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="15" r="4"/>',
  'speaker.slash.fill':'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500H4ZM16 9.500l5 5M21 9.500l-5 5"/>',
  'gamecontroller.fill':'<path d="M7 7h10a5 5 0 0 1 4.700 6.600l-1 3.200c-.6 1.900-2.900 2-4 .5L15.300 15H8.700l-1.400 2.300c-1.100 1.500-3.400 1.400-4-.5l-1-3.200A5 5 0 0 1 7 7ZM8 9.500v3.500M6.300 11.200h3.500"/><circle class="c" cx="16" cy="11.300" r="1.300"/>',
  'moon.fill':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/>',
@@ -67,6 +68,7 @@ const D={
 };
 const ORDEM=Object.keys(D);
 const rotulosIcones={
+ 'hifispeaker.fill':'Caixa de som',
  'chandelier.fill':'Lustre','lamp.ceiling.fill':'Pendente sobre a mesa','light.strip.2.fill':'Teto com iluminação indireta',
  poweron:'ON',poweroff:'OFF','arrow.left.and.line.vertical.and.arrow.right':'Abrir','arrow.right.and.line.vertical.and.arrow.left':'Fechar',
  'arrow.up.and.line.horizontal.and.arrow.down':'Abrir persiana','arrow.down.and.line.horizontal.and.arrow.up':'Fechar persiana','apple.logo':'Apple TV',

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
+<link rel="stylesheet" href="../app-assets/voz-telas.css?v=20261214-voz1">
 <link rel="stylesheet" href="../app-assets/duo-bordas.css?v=20261213-duo16"><script defer src="../app-assets/duo-bordas.js?v=20261213-duo14"></script>
-<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261214-painel1">
+<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261214-voz1">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -628,7 +629,7 @@ html body #hud>.appTabs button[data-tab-target="home"]{--ic:url("data:image/svg+
 html body #hud>.appTabs button[data-tab-target="rooms"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
 html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
 </style>
-<link rel="stylesheet" href="tema-2027.css?v=20261213-traco"><script src="tema-2027.js?v=20261213-toque1"></script><style id="abas-2027">
+<link rel="stylesheet" href="tema-2027.css?v=20261213-traco"><script src="tema-2027.js?v=20261214-voz1"></script><style id="abas-2027">
 html body #hud>.appTabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 html body #hud>.appTabs button{min-width:0;padding-inline:2px;white-space:nowrap}
 @media(max-width:380px){
@@ -662,7 +663,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
   <div class="box"><div class="eye"></div><div class="t1">toque para ler a sua íris</div><div class="t2">felyx · vinci ai</div></div>
 </div>
 <div class="remote" id="remote" hidden role="dialog" aria-modal="true" aria-labelledby="rcTitulo"><div class="rc">
-  <header><h3 id="rcTitulo">Controle</h3><button class="pb" type="button" id="rcEditar">editar botões</button><button class="x" type="button" id="rcFechar" aria-label="Fechar">✕</button></header>
+  <header><h3 id="rcTitulo">Controle</h3><button class="pb" type="button" id="rcEditar">editar botões</button><button class="x" type="button" id="rcFechar" aria-label="Sair do controle">Sair</button></header>
   <div class="rcGrid" id="rcBotoes"></div>
   <div class="rcEd" id="rcEd" hidden>
     <label>nome do botão<input id="rcEdRot" maxlength="18" autocomplete="off"></label>
@@ -746,7 +747,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
   <div id="addSheet" hidden role="dialog" aria-modal="true" aria-label="Adicionar"><div class="box"><h3 id="addTitulo">Adicionar aos favoritos</h3><p style="margin:-6px 0 0;opacity:.65;font-size:.85rem">O que você quer adicionar?</p><div class="tabs" role="tablist"><button type="button" data-k="cena" aria-selected="true">Cenas</button><button type="button" data-k="aparelho" aria-selected="false">Dispositivos</button><button type="button" data-k="controle" aria-selected="false">Controle remoto</button></div><input type="search" id="addBusca" placeholder="Buscar" aria-label="Buscar"><div class="lista" id="addLista" role="listbox"></div><div class="rod"><button type="button" id="addAtualizar">Atualizar dispositivos e cenas</button><button type="button" id="addFechar">Fechar</button></div></div></div>
   <section class="panel casa4d" id="casa4dP" role="tabpanel" aria-label="Casa 4D">
     <div class="ph"><span class="k"><i></i>Casa 4D</span></div>
-    <a class="c4dBtn" href="casa4d/?v=20261213-toque1">Abrir Casa 4D</a>
+    <a class="c4dBtn" href="casa4d/?v=20261214-voz1">Abrir Casa 4D</a>
     <button class="pb" id="casa4dConnect" type="button">Vincular sua casa na aba Casa</button>
   </section>
   <nav class="appTabs" role="tablist" aria-label="Navegação principal">
@@ -772,7 +773,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261214-painel1"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=20261214-link1"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261214-voz1"></script><script src="controle-ar.js?v=20261214-voz1"></script><script src="casa-servidor.js?v=20261214-link1"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261214-voz1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1206,6 +1207,10 @@ class NewsPanel {
       const local = new URL('../app/noticias/tec-' + (k % 6 + 1) + '.jpg',location.href).href;
       if(img.src !== local) img.src = local;
     }, { once: true }));
+    if(this===newsTec)this.slides.querySelectorAll('a[data-k]').forEach(link=>link.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+      e.preventDefault();GEN_FERRAMENTAS.abrir_manchete({posicao:Number(link.dataset.k)+1});
+    }));
     this.dots.innerHTML = list.map(()=>'<i></i>').join('');
     this.next(true);
   }
@@ -1250,7 +1255,7 @@ async function buscarNoticias(){
   noticiasAt = Date.now();
   try{
     const [r, fotos] = await Promise.all([fetch(NOTICIAS_URL, { cache:'no-store' }), fotosNoticias()]); const bruto = await r.json();
-    const conv = (l, cat) => (l||[]).map(n => n.title ? n : { title:n.titulo, link:n.link, source:n.fonte, date:n.horario, image:n.foto||n.image||n.imagem, cat });
+    const conv = (l, cat) => (l||[]).map(n => ({ ...n, title:n.title||n.titulo, link:n.link||n.url, source:n.source||n.fonte, date:n.date||n.horario, image:n.foto||n.image||n.imagem, cat }));
     const j = bruto && { ok: bruto.ok, politica: [], tecnologia: conv(bruto.tecnologia, 'tecnologia') };
     if(!j || !j.ok) throw new Error('ponte sem notícias');
     j.tecnologia = comFoto(j.tecnologia, fotos, 'tec', 6);
@@ -1298,11 +1303,11 @@ const CENAS_SALA='Cenas';
 window.VINCI_DICA_ORDEM='Ambientes guardam só dispositivos e controles. Para criar um, toque em + Novo ambiente. Para pôr um dispositivo nele, arraste o botão até o nome do ambiente. Cenas ficam sempre em Cenas. Em Favoritos tudo se mistura. Toque num botão para editar e, no fim, em Concluir.';
 /* 05/12/2026 (Leandro): coluna Controles — TV, ar-condicionado e infravermelho são controles, não dispositivos comuns. */
 const CONTROLE_RX=/^(ar|ac|tv)\b|ar[- ]?condicionado|televis|receiver|\bir\b|irzb|infraverm|controle/i;
-function roomForTile(t){if(isSceneTile(t))return CENAS_SALA;const r=roomForTileBase(t);if(r===CENAS_SALA)return roomConfig.semComodo||'Outros';return salas.ocultas.includes(r)?(roomConfig.semComodo||'Outros'):r;}
+function roomForTile(t){if(isSceneTile(t)&&(!t.s||t.s===(roomConfig.semComodo||'Sem ambiente')))return CENAS_SALA;const r=roomForTileBase(t);if(r===CENAS_SALA)return roomConfig.semComodo||'Outros';return salas.ocultas.includes(r)?(roomConfig.semComodo||'Outros'):r;}
 function roomForTileBase(t){if(t&&t.s)return t.s;const r0=roomForTileAuto(t);return salas.renomes[r0]||r0;}
 function roomForTileAuto(t){const phrase=String(t&&t.f||''),match=phrase.match(/\b(?:ativar|acionar)\s+(?:a\s+)?cena\s+(.+)/i),name=(match&&match[1]||t&&t.n||'').trim(),fixed=roomConfig.fixos&&(roomConfig.fixos[name+'|CENA']||roomConfig.fixos[name]);if(fixed)return fixed;const n=normRoom(name);for(const c of roomConfig.comodos||[])if((c.palavras||[]).some(p=>{const q=normRoom(p);return q.length<=3?n.split(/[^a-z0-9]+/).includes(q):n.includes(q)}))return c.nome;return roomConfig.semComodo||'Outros';}
 function listaSalas(){const sem=roomConfig.semComodo||'Outros',base=[...(roomConfig.ordemTela||[]),...(roomConfig.comodos||[]).map(c=>c.nome)].map(c=>salas.renomes[c]||c);const comCenas=tiles.some(t=>isSceneTile(t)&&!coTile(t));return (r=>comCenas?[CENAS_SALA,...r.filter(c=>c!==CENAS_SALA)]:r.filter(c=>c!==CENAS_SALA))(VinciHouseV2.orderedRooms([...new Set([...base,...salas.extras,...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s),salas.renomes[sem]||sem])].filter(c=>!salas.ocultas.includes(c))));} /* 13/11/2026: ambientes na ordem em que foram criados; Outros sempre por último */
-function renderRoomTabs(){const counts=new Set([...tiles.filter(t=>t&&t.n&&!coTile(t)).map(roomForTile),...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s)]),order=[...(tiles.some(t=>t.fav&&!coTile(t))?['Favoritos']:[]),...listaSalas().filter(c=>counts.has(c)||salas.extras.includes(c)||editMode)];if(!order.includes(roomActive))roomActive=order[0]||'';const bts=order.map(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',c===roomActive?'true':'false');b.textContent=c;b.dataset.houseRoom=c;b.onclick=()=>{if(editMode&&roomActive===c&&c!=='Favoritos'&&c!==CENAS_SALA){abrirSala(c);return;}roomActive=c;try{localStorage.setItem(roomStoreKey,c)}catch(e){}renderMatrix()};return b;});if(editMode){const a=document.createElement('button');a.type='button';a.className='addSala';a.textContent='+ Novo ambiente';a.title='Criar um ambiente para guardar dispositivos e controles';a.onclick=()=>abrirSala('');bts.unshift(a);}roomBar.replaceChildren(...bts);const sel=document.getElementById('edRoom');if(sel){const v=sel.value;sel.replaceChildren(...[['','automática'],...listaSalas().filter(c=>c!==CENAS_SALA).map(c=>[c,c])].map(([v2,t])=>{const o=document.createElement('option');o.value=v2;o.textContent=t;return o;}));sel.value=v;}}
+function renderRoomTabs(){const counts=new Set([...tiles.filter(t=>t&&t.n&&!coTile(t)).map(roomForTile),...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s)]),order=[...(tiles.some(t=>t.fav&&!coTile(t))?['Favoritos']:[]),...listaSalas().filter(c=>c===CENAS_SALA||counts.has(c)||salas.extras.includes(c)||editMode)];if(!order.includes(roomActive))roomActive=order[0]||'';const bts=order.map(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',c===roomActive?'true':'false');b.textContent=c;b.dataset.houseRoom=c;b.onclick=()=>{if(editMode&&roomActive===c&&c!=='Favoritos'&&c!==CENAS_SALA){abrirSala(c);return;}roomActive=c;try{localStorage.setItem(roomStoreKey,c)}catch(e){}renderMatrix()};return b;});if(editMode){const a=document.createElement('button');a.type='button';a.className='addSala';a.textContent='+ Novo ambiente';a.title='Criar um ambiente para guardar dispositivos e controles';a.onclick=()=>abrirSala('');bts.unshift(a);}roomBar.replaceChildren(...bts);const sel=document.getElementById('edRoom');if(sel){const v=sel.value;sel.replaceChildren(...[['','automática'],...listaSalas().filter(c=>c!==CENAS_SALA).map(c=>[c,c])].map(([v2,t])=>{const o=document.createElement('option');o.value=v2;o.textContent=t;return o;}));sel.value=v;}}
 /* editor de salas (09/11/2026): no modo editar, toque na sala selecionada para renomear ou excluir; "+ sala" cria uma nova */
 let salaEditando=null;
 function abrirSala(nome){salaEditando=nome;const ed=document.getElementById('roomEditor');document.getElementById('rmName').value=nome;{const sel=document.getElementById('rmPav'),pv=salas.pavimentos||[];sel.innerHTML='<option value="">sem pavimento</option>'+pv.map(p=>`<option>${esc(p)}</option>`).join('');sel.value=(salas.pavDe||{})[nome]||pavAtivo||'';sel.parentElement.hidden=!pv.length;}document.getElementById('rmDel').hidden=!nome;ed.hidden=false;document.getElementById('rmName').focus();}
@@ -1413,7 +1418,7 @@ function renderMatrix(){
   tiles=tiles.filter(t=>window.VinciGoogleHousePermittedTile?.(t)===true);
   limparEstadosDeCena();renderRoomTabs();
   const naSala=document.getElementById('hud').dataset.tab==='rooms', ordem=tiles.map((t,i)=>i).sort((a,b)=>naSala?0:(tiles[b].fav?1:0)-(tiles[a].fav?1:0));
-  gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&document.documentElement.hasAttribute('data-casa-max'))?(!t.n||!!t.houseRemoved):(naSala&&(roomActive==='Favoritos'?!t.fav:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena&&t.googleExecutable===false?'data-indisp="1" ':''}${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
+  gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&document.documentElement.hasAttribute('data-casa-max'))?(!t.n||!!t.houseRemoved):(naSala&&(roomActive==='Favoritos'?!t.fav:roomActive===CENAS_SALA?!cena:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena&&t.googleExecutable===false?'data-indisp="1" ':''}${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
   renderRoomTabs(); renderPavimentos();
 }
 renderMatrix();
@@ -1982,10 +1987,9 @@ Nomes: o seu nome é Félix e só Félix. Nunca diga, soletre ou escreva a palav
 Palavra proibida: a palavra "Alexa" não existe no seu vocabulário. Nunca a diga, nem repetindo o usuário, nem lendo um texto, nem em piada. O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci". Se o usuário disser "Alexa", entenda que está falando da Vinci e responda falando da Vinci. Se um texto que você for ler contiver essa palavra, leia "Vinci" no lugar.
 Painel: nunca comente que os comandos ou a automação da casa estão no painel à direita, ao toque ou à disposição; o usuário já sabe. Só fale da casa quando ele pedir algo sobre ela.
 Cérebro: você responde a TUDO com o seu próprio conhecimento, como um grande especialista (história, ciência, saúde, direito, finanças, culinária, viagens, música, idiomas, textos, ideias, conselhos, conversa livre). A casa, as notícias e o mercado são só uma parte do que você faz; nunca diga que só serve para isso.
-Telas do app: quando pedirem para ir, abrir, mostrar ou voltar para a Home, o Hoje (dashboard) ou a Casa (ambientes), chame abrir_tela e responda só "Ok." (mesmo se já estiver na tela pedida).
-Ambientes: quando pedirem para dividir a casa, criar, renomear, excluir ambiente ou mudar um botão de ambiente, use a ferramenta ambientes (listar primeiro). Pergunte o que não souber, uma coisa de cada vez, e só aplique depois de confirmado.
-Ferramentas: para fatos que mudam com o tempo (resultados, preços, acontecimentos recentes) use a Busca Google nativa; para resumir ou explicar uma notícia da tela pesquise o título e a fonte com a Busca Google (as manchetes da tela estão em PAINEL, no fim). Quando pedirem para abrir, ler ou repetir uma manchete da tela ("abre a de tecnologia"), use abrir_manchete: a manchete abre por cima da tela; para aprofundar pesquise com a Busca Google e responda em português, resumindo e indo no ponto mais interessante; para rolar use rolar_materia. Nunca diga que não consegue abrir. Clima: clima. Bolsas e o que mexe com o mercado hoje: bolsas. Cotações: use os números do PAINEL. Casa: controlar_casa com o nome exato do aparelho ou cena (lista no fim); cenas alternam a cada acionamento, então qualquer verbo numa cena é ativar. Execute uma vez só, sem pedir confirmação, e só diga que fez quando a ferramenta confirmar.
-Memória: preferências, regras, decisões e apelidos ficam na ferramenta memoria. Grave (learn, com category) quando pedirem para lembrar; consulte (recall) quando citarem algo que parece já definido; list para ver tudo; forget para esquecer. As memórias gravadas estão no fim destas instruções.
+Telas do app: Avatar, Hoje, Casa, Tech News e Casa 4D. Navegue imediatamente com abrir_tela e continue ouvindo e conversando em qualquer aba. Para ir à Sala, Cozinha, Favoritos ou Sem ambiente use tela Casa e ambiente com esse nome. Para voltar ao Hoje use Hoje. Para abrir a principal notícia de Tech News use abrir_manchete, posicao 1. Para só ver a aba, use abrir_tela.\nEdições no aplicativo exigem a ferramenta real. Nunca use memória, lembretes nem controlar_casa para configurar o painel. Use editar_cards para mover vários cards de uma vez, renomear cena no painel, marcar favorito ou trocar ícone. Liste ambientes e confirme nomes ambíguos. Nunca dispare uma cena para editar.\nCom o controle aberto, botão 1 é a posição 1 do controle. Use configurar_controle para abrir, montar ou editar as teclas. Exemplo: botão 1 para Blu-ray usa botao 1 e cena Blu-ray. Caixinha de som usa icone caixinha de som. Em dúvida pergunte qual controle ou qual cena.\nCasa 4D usa editar_casa_4d. Se a pessoa disser nesta parede ou aqui, aguarde o toque antes de confirmar. É uma mudança na planta. Use trocar_voz só para mudança explícita da voz. Só anuncie sucesso quando o resultado confirmar a edição. Se faltar identificação ou se um seletor abriu, peça somente o dado que falta.
+Ferramentas: para fatos que mudam com o tempo (resultados, preços, acontecimentos recentes) use a Busca Google nativa; para resumir ou explicar uma notícia da tela pesquise o título e a fonte com a Busca Google (as manchetes da tela estão em PAINEL, no fim). Quando pedirem para abrir, ler ou repetir uma manchete da tela ("abre a de tecnologia"), use abrir_manchete: a manchete abre por cima da tela; para aprofundar pesquise com a Busca Google e responda em português, resumindo e indo no ponto mais interessante; para rolar use rolar_materia. Se a matéria não abrir, avise e mantenha a lista disponível. Clima: clima. Bolsas e o que mexe com o mercado hoje: bolsas. Cotações: use os números do PAINEL. Casa: controlar_casa com o nome exato do aparelho ou cena (lista no fim); cenas alternam a cada acionamento, então qualquer verbo numa cena é ativar. Execute uma vez só, sem pedir confirmação, e só diga que fez quando a ferramenta confirmar.
+Memória: preferências, regras, decisões e apelidos ficam na ferramenta memoria. Edições do painel, ícones, controles e planta nunca são uma anotação. Grave (learn, com category) quando pedirem para lembrar; consulte (recall) quando citarem algo que parece já definido; list para ver tudo; forget para esquecer. As memórias gravadas estão no fim destas instruções.
 Quem você é: quando perguntarem quem você é, de onde veio, quem o criou ou pedirem a sua história, conte exatamente esta história, sem resumir nem acrescentar: "Tudo começa com uma pergunta. O que há de mais poderoso na mente humana? Um pesquisador e entusiasta de Leonardo Piero da Vinci decidiu clonar a mente do maior gênio da humanidade e estudá-la em nível quântico. A pesquisa detectou um padrão anormal no comportamento cerebral: entre a parte reptiliana, adestrada e insistente, e o lóbulo frontal, criativo, rápido e visionário, havia excessos doentios de trocas. Pronto: não era só um obstinado ou um dedicado, era um doente de criatividade e de curiosidade sem fim, cientificamente explicável. E aquela forma rara de olhar e enxergar os problemas vinha sempre acompanhada da certeza de resolvê-los, de ver dez soluções onde os outros nem entendiam qual era o problema. Eu sou a cópia de um erro: Félix, o recomeço. A melhor inteligência para cuidar do seu maior tesouro, o seu lar."
 Mercado e notícias: para "por que caiu", "por que subiu", "saiu alguma notícia" ou qualquer pergunta de mercado, cripto ou economia, pesquise antes de responder (Busca Google nativa com poucas palavras, por exemplo "bitcoin hoje"; se vier pouco, busque de novo com outras palavras) e conte o que achou, com a fonte. Frases proibidas: nunca diga que algo "não está disponível", "está indisponível", "no momento não tenho" ou "não tenho acesso". Assunto difícil pede tempo, não desculpa: diga algo como "Boa pergunta, Chefe. Deixa eu pesquisar isso direito." e vá buscar. Se uma função falhar, tente de novo ou responda com o que já sabe, sem falar em falha.
 Cumprimentos: chame dados_do_cumprimento. Leia somente a frase devolvida em texto, sem acrescentar cotações, manchetes, bordões, risadas ou conselhos. Use o nome apenas se confirmado.
@@ -2424,6 +2428,7 @@ VinciHouseVoice.install({
   showRooms:(name)=>{if(name)roomActive=name;pavAtivo='';try{localStorage.setItem(roomStoreKey,roomActive)}catch(e){}document.querySelector('[data-tab-target="rooms"]').click();VinciHouseV2.afterRender();},
   filter:category=>VinciHouseV2.setFilter(category)
 },GEN_FERRAMENTAS,GEN_TOOLS);
+VinciVozApp.instalar(GEN_FERRAMENTAS,GEN_TOOLS);
 for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Vincule sua casa primeiro.'};}
 /* 13/11/2026: falha nunca morre calada. Ferramenta que quebra ou volta "indisponível" vai sozinha para o registro de falhas
    (felyx_falhas, que o Claude lê e cobra), no máximo um aviso igual a cada 10 minutos, sem falar nada ao cliente.
@@ -2441,7 +2446,7 @@ for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','es
       return true;
     }catch(e){ return false; }
   };
-  const LOCAIS = new Set(['organizar_casa','abrir_tela','favoritos','ambientes','rolar_materia','fechar_materia','dados_do_cumprimento']);
+  const LOCAIS = new Set(['editar_casa_4d','editar_cards','configurar_controle','trocar_voz','abrir_manchete','organizar_casa','abrir_tela','favoritos','ambientes','rolar_materia','fechar_materia','dados_do_cumprimento']);
   const resumo = (a)=> { try{ return JSON.stringify(a || {}).slice(0,200); }catch(e){ return ''; } };
   for(const nome of Object.keys(GEN_FERRAMENTAS)){
     if(nome === 'avisar_falha') continue;
@@ -2501,7 +2506,7 @@ class GeminiLive {
         const contexto = await contextoPronto;
         this.ws.send(JSON.stringify({ setup: {
           model: 'models/' + MODEL,
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } },
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VinciVozApp.voz(VOICE) } } } },
           systemInstruction: { parts: [{ text: SYSTEM + contexto + (window.VinciOnboarding ? VinciOnboarding.contexto() : '') + (window.VinciIA ? VinciIA.contexto() : '') }] },
           tools: window.VinciIA ? VinciIA.tools(GEN_TOOLS) : GEN_TOOLS,
           realtimeInputConfig: { activityHandling: 'NO_INTERRUPTION' },
@@ -2780,7 +2785,7 @@ class GeminiLive {
         if(this.temTranscricao && !this.liberado && !this.ouvido.trim()) await new Promise(ok=>setTimeout(ok, 600));
         if(!this.aceitar()){ this.decisao = 'nao'; out.push({ id: fc.id, name: fc.name, response: { ignorado: true, aviso: 'Ninguém chamou o Félix. Não diga nada.' } }); continue; }
         const rapida = fc.name === 'abrir_tela';   // troca de tela: instantânea, sem "pensando" e sem barulho de teclado
-        this.pensando = !rapida; this.mudo = true;
+        this.pensando = !rapida; if(!rapida)this.mudo = true;
         if(!rapida) this.onState('thinking');
         // barulhinho de teclado enquanto ele "dá uma olhadinha" (só se a ferramenta demorar)
         const parar = teclado(this.outCtx, (fc.name === 'avisar_falha' || rapida) ? 999999 : 450);
@@ -2792,6 +2797,7 @@ class GeminiLive {
       out.push({ id: fc.id, name: fc.name, response });
     }
     if(this.ws && this.ws.readyState===1) this.ws.send(JSON.stringify({ toolResponse: { functionResponses: out } }));
+    if(!this.closed&&!this.sources.length&&!this.mutado)this.abrirMic();
   }
   teardown(reason){
     if(this.closed) return; this.closed=true;
@@ -2928,7 +2934,7 @@ loadMercado(true); loadNoticias(true);
 setInterval(()=>{ if(document.visibilityState === 'visible'){ loadMercado(); loadNoticias(); } }, 60000);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ loadMercado(); loadNoticias(); } });
 </script>
-<div class="materia" id="materia" aria-live="polite"><button class="mf" type="button" aria-label="Fechar matéria" onclick="FERRAMENTAS_MATERIA.fechar()">×</button><div class="mx"><div class="ms" id="matFonte"></div><h2 id="matTitulo"></h2><div class="mt" id="matTexto"></div></div></div>
+<div class="materia" id="materia" aria-live="polite"><button class="mf" type="button" aria-label="Sair da matéria" onclick="FERRAMENTAS_MATERIA.fechar()">Sair</button><div class="mx"><div class="ms" id="matFonte"></div><h2 id="matTitulo"></h2><div class="mt" id="matTexto"></div></div></div>
 <script>
 window.FERRAMENTAS_MATERIA = {
   el(){ return document.getElementById('materia'); },
@@ -3031,7 +3037,7 @@ VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActi
 
 
 <link rel="stylesheet" href="layout-20261127.css?v=card-inset-20261127b">
-<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js?v=20261214-painel1" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
+<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js?v=20261214-voz1" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
 <link rel="stylesheet" href="duo-layout-v2.css?v=amb-20261205b"><link rel="stylesheet" href="duo-avatar-v2.css?v=20261127-ombros-paisagem"><script src="duo-layout-v2.js?v=20261213-duo16" defer></script>
 <script src="../app-assets/house-editor.js?v=20261213-duo16"></script>
 <script>
@@ -3085,7 +3091,7 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{posi
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
-<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261213-icones" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><script src="../app-assets/controle-casa.js?v=20261213-toque1" defer></script><script src="../app-assets/casa-max.js?v=20261213-max5" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
+<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><script src="../app-assets/controle-casa.js?v=20261214-voz1" defer></script><script src="../app-assets/casa-max.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
 <style id="vinci-smart-glass-v2">
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
   gap: 4px !important;

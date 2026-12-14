@@ -45,10 +45,13 @@
     const map=Object.create(null), native=Object.create(null);
     for(const [key,command] of [['on','▸ Ligar o aparelho'],['off','▸ Desligar o aparelho']])
       if(api.commands.includes(command))native[key]=command;
+    let persisted=null,readable=false;
     function load(){
       let old=api.mapped;
       try{
-        const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+        persisted=localStorage.getItem(storageKey);
+        const saved=JSON.parse(persisted||'null');
+        readable=!persisted||!!(saved?.version===1&&saved.bindings&&typeof saved.bindings==='object'&&!Array.isArray(saved.bindings));
         if(saved?.version===1&&saved.bindings&&typeof saved.bindings==='object'){
           Object.assign(map,saved.bindings);return;
         }
@@ -72,7 +75,8 @@
     const main=node('div','vc-main'), header=node('div','vc-title'), title=node('strong','',api.nome);
     title.id='tituloControleCasa';
     const logo=node('span','vc-brand');logo.innerHTML=icon(api.tipo==='ar'?'ar':api.tipo==='som'?'som':'tv');
-    const edit=btn('vc-edit','Editar controle','edit'), exit=btn('vc-close','Fechar controle','close');
+    const edit=btn('vc-edit','Editar controle','edit'), exit=btn('vc-close vc-exit','Sair do controle');
+    exit.textContent='Sair';
     edit.append(node('span','','Editar'));header.append(logo,title);
     if(api.thermostat){
       const temp=btn('vc-temp','Abrir mostrador de temperatura','temp');
@@ -110,13 +114,14 @@
       const scenes=new Map(api.scenes().map(t=>[String(t.googleSceneId),t]));
       for(const [k,b] of buttons){
         const ref=map[k],scene=ref?.id?scenes.get(String(ref.id)):null;
-        const name=scene?.n || (ref?.cmd&&api.commands.includes(ref.cmd)?ref.rot:'');
+        const name=(scene&&(ref.rot||scene.n)) || (ref?.cmd&&api.commands.includes(ref.cmd)?ref.rot:'');
         b.classList.toggle('bound',!!name);
         b.classList.toggle('cena-vinculada',!!scene);
         if(!keys[k]){
+          if(scene&&ref.ic)b.dataset.icone=ref.ic;else delete b.dataset.icone;
           b.replaceChildren();
           if(name){
-            const ico=node('i','vc-mini');ico.innerHTML=api.icon(scene);
+            const ico=node('i','vc-mini');ico.innerHTML=api.icon(scene&&ref.ic?{...scene,ic:ref.ic}:scene);
             b.append(ico,node('span','vc-slot-name',name));
           }else{
             b.append(node('span','vc-number',index(k)));
@@ -127,14 +132,43 @@
         b.setAttribute('aria-label',label(k)+suffix);b.title=label(k)+suffix;
       }
     }
-    function save(k,ref){
-      if(!valid())return close();
-      const prior=map[k];
-      if(ref)map[k]=ref;else delete map[k];
-      try{localStorage.setItem(storageKey,JSON.stringify({version:1,bindings:map}));}
-      catch(_){if(prior)map[k]=prior;else delete map[k];tip('Não foi possível salvar. Tente de novo.');return;}
-      back();render();
+    // O toque e a voz alteram só os atalhos deste controle. Um lote inválido não grava nada.
+    function commit(changes){
+      if(!valid()){close();return {ok:false,erro:'O vínculo da casa mudou.'};}
+      const next=Object.assign(Object.create(null),map);
+      for(const [k,ref] of changes){
+        if(!buttons.has(k)||buttons.get(k).dataset.wait==='1')return {ok:false,erro:'Botão indisponível.'};
+        if(ref){
+          if(!ref.id||!api.find('',ref.id))return {ok:false,erro:'A cena já não está disponível.'};
+          // Não aceitar comandos livres, apenas o identificador de cena e sua apresentação.
+          const item={id:ref.id};
+          if(typeof ref.rot==='string'&&ref.rot)item.rot=ref.rot.slice(0,32);
+          if(typeof ref.ic==='string'&&window.VinciCards?.icones?.includes(ref.ic))item.ic=ref.ic;
+          next[k]=item;
+        }else delete next[k];
+      }
+      try{
+        if(!readable||localStorage.getItem(storageKey)!==persisted)
+          return {ok:false,erro:'Reabra o controle antes de editar. A configuração mudou.'};
+        const payload=JSON.stringify({version:1,bindings:next});
+        localStorage.setItem(storageKey,payload);
+        if(localStorage.getItem(storageKey)!==payload)throw Error('leitura');
+        persisted=payload;
+      }catch(_){return {ok:false,erro:'Não foi possível confirmar a gravação dos botões.'};}
+      for(const k in map)delete map[k];
+      Object.assign(map,next);back();render();
+      return {ok:true};
     }
+    function save(k,ref){
+      const result=commit([[k,ref]]);
+      if(!result.ok)tip(result.erro);
+    }
+    a.editor=()=>valid()?{
+      chave:api.chave,nome:api.nome,bindings:JSON.parse(JSON.stringify(map)),
+      associar:commit,
+      escolher(k){if(!valid()||!buttons.has(k))return false;pick(k,buttons.get(k));return !chooser.hidden;},
+      voltar(){if(valid())back();}
+    }:null;
     let lastFocus;
     function back(){
       chooser.replaceChildren();chooser.hidden=true;main.hidden=false;dialog.setAttribute('aria-labelledby','tituloControleCasa');
@@ -150,6 +184,8 @@
         const remove=btn('vc-clear',native[k]?'Restaurar comando do aparelho':'Desvincular cena');
         remove.textContent=native[k]?'Restaurar':'Limpar';remove.onclick=()=>save(k,null);bar.append(remove);
       }
+      const leave=btn('vc-close vc-exit','Sair do controle');
+      leave.textContent='Sair';leave.onclick=close;bar.append(leave);
       const list=node('div','vc-list'),input=node('input','vc-query');
       input.type='search';input.placeholder='Buscar cena';input.setAttribute('aria-label',input.placeholder);
       const draw=()=>{
@@ -188,5 +224,5 @@
     dialog.addEventListener('close',()=>{if(active===a)close();});
     document.body.append(dialog);render();dialog.showModal();exit.focus({preventScroll:true});
   }
-  window.VinciControleCasa={abrir:open,fechar:close,aberto:()=>!!active};
+  window.VinciControleCasa={abrir:open,fechar:close,aberto:()=>!!active,editor:()=>active?.editor?.()||null};
 })();

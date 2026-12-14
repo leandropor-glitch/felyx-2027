@@ -72,7 +72,7 @@
    parent.appendChild(b);return b;
   }
   const b=botao(ph,'casaMaxBtn','Tela cheia','M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',entrar);
-  botao(m,'casaMaxSair','Sair da tela cheia','M6 6l12 12M18 6L6 18',sair);
+  botao(m,'casaMaxSair','Sair da tela cheia','M6 6l12 12M18 6L6 18',sair).textContent='Sair';
   function conferir(){
     b.hidden=hud.dataset.tab!=='rooms'||window.VinciGoogleHouseAllowed?.()!==true;
     if(ativo()&&b.hidden)sair();

@@ -33,7 +33,7 @@ function encerrar(){
 function importar(fn){return semEditar(fn);}
 function controles(k,a){
  if(k.startsWith('felyx.rc.botoes.v2.')){
-   try{const [,owner,conta,id]=JSON.parse(k.slice('felyx.rc.botoes.v2.'.length));return owner===a.login&&conta===a.conta&&id===a.id;}catch{return false;}
+   try{const [,owner,conta,id]=JSON.parse(k.slice('felyx.rc.botoes.v2.'.length).replace(/\.atalhos$/,''));return owner===a.login&&conta===a.conta&&id===a.id;}catch{return false;}
  }
  if(k.startsWith('felyx.ar.'))return catalogo.some(x=>x.googleDeviceId&&[x.googleDeviceId,String(x.googleDeviceId).replace(/[^A-Za-z0-9._ \-]/g,'_').slice(0,100)].some(id=>k==='felyx.ar.'+id));
  return false;

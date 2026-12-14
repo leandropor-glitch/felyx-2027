@@ -1,3 +1,4 @@
+import {criarPosicionador,instalarVoz} from './edicao-voz.mjs?v=20261214-voz1';
 // A identidade vem da conta verificada no app, nunca de parâmetros na URL.
 export function vinculo() {
   try {
@@ -10,7 +11,7 @@ export function vinculo() {
   } catch {return null}
 }
 
-function banco(chave, valor) {
+function banco(chave, valor, vigente) {
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open('vinci-planta-v1',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('plantas');
@@ -18,7 +19,13 @@ function banco(chave, valor) {
     req.onsuccess=()=>{
       const db=req.result, tx=db.transaction('plantas',valor?'readwrite':'readonly');
       const tab=tx.objectStore('plantas');
-      const op=valor?tab.put(valor,chave):tab.get(chave);
+      const op=tab.get(chave);
+      if(valor)op.onsuccess=()=>{
+        // Comparar dentro da transação para não sobrescrever outra aba ou um rascunho antigo.
+        if(!vigente()||(op.result?.revisao??0)!==(valor.revisao??0)){tx.abort();return;}
+        valor.revisao=(valor.revisao??0)+1;
+        tab.put(valor,chave);
+      };
       tx.oncomplete=()=>{db.close();resolve(op.result)};
       tx.onabort=()=>{db.close();reject(tx.error)};
     };
@@ -113,7 +120,7 @@ function fixarPonto(el,x,y){
   el.style.top=(v-topoFoto)*100/ly+'%';
 }
 
-export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar}) {
+export async function preparar({origem,equipamentos,area,selecionado,plano,foto,palco,nomes,abrir,avisar,zerar}) {
   const $=s=>document.querySelector(s), campo=$('#nome4d'), lista=$('#lista4d'), janela=$('#editor4d'),
     mapa=$('#mapa4d'), pre=mapa.querySelector('img'), cursor=mapa.querySelector('i'), msg=$('#msg4d'),
     escolher=$('#arquivo4d'), salvar=$('#ok4d'), editar=$('#editarPlanta');
@@ -144,6 +151,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
   for(const botao of plano.querySelectorAll('#chipsFoto .chip')){
     fixarPonto(botao,parseFloat(botao.style.left)/100,parseFloat(botao.style.top)/100);
   }
+  const atualizarDesenhos=criarPosicionador(equipamentos,plano);
   let escala=1, dx=0, dy=0, largura=0, altura=0, gestoInicial, arrastou=false;
   const limitar=(valor,limite)=>Math.min(limite,Math.max(-limite,valor));
   function exibir(){
@@ -205,7 +213,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
     dy=para.y-(de.y-de.dy)*escala/de.escala;
     exibir();
   }
-  const controle=e=>e.target.closest('#ficha,#editarPlanta,#editor4d,#aviso');
+  const controle=e=>e.target.closest('#ficha,#editarPlanta,#editor4d,#aviso,#cancelarPosicao4d');
   palco.addEventListener('pointerdown',e=>{
     if(controle(e)||pontos.size>=2||e.button!==0)return;
     if(!pontos.size)arrastou=false;
@@ -266,6 +274,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
       b.onclick=()=>{if(mesmo())abrir(c.id)};
       plano.append(b);
     }
+    atualizarDesenhos(atual);
     zerar();
     posicionar();
   }
@@ -276,9 +285,25 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
     const salvo=await banco(chave);
     if(!mesmo())return;
     if(salvo)atual=salvo;
-  } catch {msg.textContent=erro}
+  } catch {chave=null;msg.textContent=erro}
   aplicar();
   editar.disabled=false;
+  const limite=perimetro.map(([x,y])=>normalizar(x,y));
+  function inverter(u,v){
+    const x=esq+u*lx,y=topoFoto+v*ly;
+    const d=1-inclinar*nivelar+(inclinar*lateral-fundo)*y+(fundo*nivelar-lateral)*x;
+    return [(x-inclinar*y)/d,(y-nivelar*x)/d];
+  }
+  instalarVoz({origem,mesmo,plano,palco,janela,editar,ler:()=>atual,area,equipamentos,
+    selecionado,projetar:normalizar,limite,inverter,avisar,
+    gravar:async(proximo,vigente)=>{
+      if(!chave||!vigente())return false;
+      await banco(chave,proximo,vigente);
+      if(!mesmo())return false;
+      atual=proximo;aplicar();
+      return true;
+    }
+  });
   function ponto(){
     cursor.hidden=!sala?.pos;
     if(!cursor.hidden){cursor.style.left=sala.pos.x+'%';cursor.style.top=sala.pos.y+'%'}
@@ -337,7 +362,8 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
   mapa.onpointermove=e=>{if(mapa.hasPointerCapture(e.pointerId))marcar(e)};
   $('#trocar4d').onclick=()=>escolher.click();
   $('#original4d').onclick=()=>{
-    leitura++;salvar.disabled=false;delete rascunho.imagem;rascunho.direcao='auto';
+    leitura++;salvar.disabled=false;if(rascunho.imagem)delete rascunho.posicoes;
+    delete rascunho.imagem;rascunho.direcao='auto';
     msg.textContent='';desenhar();
   };
   escolher.onchange=async()=>{
@@ -352,6 +378,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
       if(versao!==leitura||!mesmo())return;
       const dados=await f.arrayBuffer();
       if(versao!==leitura||!mesmo())return;
+      delete rascunho.posicoes;
       rascunho.imagem=dados;rascunho.tipo=f.type;rascunho.direcao='auto';
       for(const c of rascunho.comodos)delete c.pos;
       msg.textContent='Toque na planta para posicionar o cômodo.';
@@ -368,7 +395,7 @@ export async function preparar({origem,plano,foto,palco,nomes,abrir,avisar,zerar
     const salvarAgora=structuredClone(rascunho);
     salvar.disabled=true;
     try {
-      await banco(chave,salvarAgora);
+      await banco(chave,salvarAgora,mesmo);
       if(!mesmo())return;
       atual=salvarAgora;aplicar();janela.close();avisar('Planta salva neste aparelho');
     } catch {msg.textContent=erro}
