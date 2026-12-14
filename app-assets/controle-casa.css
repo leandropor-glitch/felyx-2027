@@ -116,3 +116,9 @@ html[data-produto2027="leda"] #controleCasa,html[data-cards="leda"] #controleCas
 }
 #controleCasa .vc-main .vc-title .vc-close:focus-visible svg {color:var(--acento)}
 #controleCasa .vc-main .vc-title .vc-close:active svg {opacity:.68}
+
+/* Atalhos de cena durante a pressão e a confirmação. */
+#controleCasa .vc-main:not(.editing) .vc-key.cena-vinculada:is(:active,[data-wait="1"]){
+  background:#000!important;color:var(--acento)!important;transition-property:transform
+}
+#controleCasa .vc-main:not(.editing) .vc-key.cena-vinculada:is(:active,[data-wait="1"]) :is(span,i,svg){color:inherit!important}

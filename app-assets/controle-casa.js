@@ -112,6 +112,7 @@
         const ref=map[k],scene=ref?.id?scenes.get(String(ref.id)):null;
         const name=scene?.n || (ref?.cmd&&api.commands.includes(ref.cmd)?ref.rot:'');
         b.classList.toggle('bound',!!name);
+        b.classList.toggle('cena-vinculada',!!scene);
         if(!keys[k]){
           b.replaceChildren();
           if(name){

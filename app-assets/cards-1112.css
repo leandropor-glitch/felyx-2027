@@ -234,3 +234,12 @@ html body #cdMenu>.cd-caixa{box-shadow:none!important}
 }
 /* 13/12: nas outras telas a bandeja de marcar varios tambem fica sobre a barra de abas, e nao sobre os cards */
 #cdBandeja.cd-fila:not(.cd-topo2){bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 8px))}
+
+/* Toque de cena em Hoje, Casa e Casa maximizada. A estrela e o menu são ações independentes. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active))){background:#000!important;color:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>:is(.cd-ico,.cd-nome){color:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>:is(.cd-star,.cd-mais){background:transparent!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>.cd-star svg{stroke:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>.cd-star[aria-pressed="true"] svg,html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>.cd-mais svg{fill:var(--cd-cor)!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud #matrix:not([data-edit="1"]) #grid>.tile[data-scene="1"]:is(.cd-pisca,.scene-pulse,:active:not(:has(>.cd-star:active,>.cd-mais:active)))>svg.rcIco{stroke:#bbb!important}
+#remote[data-co="1"] .rcGrid button[data-vazio="0"]:is(:active,.co-touch){background:#000!important;color:var(--cd-cor)!important}

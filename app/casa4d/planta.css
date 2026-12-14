@@ -138,3 +138,8 @@ html[data-painel-duo] #editor4d #cancelar4d {order:-1;min-width:44px;min-height:
   html[data-painel-duo] #editor4d form {gap:10px;padding:12px 16px}
   html[data-painel-duo] #editor4d #mapa4d img {max-height:25dvh}
 }
+
+#app #cenas button:active,#app #ficha .f-cenas button:active{
+  background:#000!important;color:var(--acc)!important;transition-property:transform
+}
+#app #cenas button:active :is(span,svg),#app #ficha .f-cenas button:active svg{color:inherit!important}
