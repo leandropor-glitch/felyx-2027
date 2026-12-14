@@ -78,7 +78,7 @@ function install(options){
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
  const onboardingLink=doc.getElementById('googleOnboardingLink');
- if(onboardingLink){onboardingLink.textContent='unlink';onboardingLink.setAttribute('aria-label','Conectar casa pelo passo a passo');}
+ if(onboardingLink){onboardingLink.textContent='LINK';onboardingLink.setAttribute('aria-label','Conectar casa pelo passo a passo');}
  if(onboardingLink)onboardingLink.onclick=event=>{event.preventDefault();if(owner()!=='signed-out')root.VinciOnboarding.abrirCasa();};
  const button=doc.getElementById('ghomeBtn'),box=doc.getElementById('ghome'),edit=doc.getElementById('editBtn');
  const note=doc.getElementById('googleHouseNotice');
@@ -99,7 +99,7 @@ function install(options){
    doc.dispatchEvent?.(new root.Event('vinci-google-house-change'));
   box.hidden=false;
   if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
-  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent='unlink';button.setAttribute('aria-label',verified?'Desvincular casa':'Conectar casa');
+  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'UNLINK':'LINK';button.setAttribute('aria-label',verified?'Desvincular casa':'Conectar casa');
   // Apenas a identidade do vínculo confirmado pode aparecer no cabeçalho.
   if(verified)button.dataset.connected='true';else delete button.dataset.connected;
   let account=doc.getElementById('ghomeConta');
@@ -125,7 +125,8 @@ function install(options){
  const bridge=root.VinciGoogleHouse.createBridge(root,{
   getOwner:owner,getBinding:read,onState:draw,
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
-  onDisconnectIntent:clear,
+  onDisconnectIntent:()=>{if(!root.VinciCasaServidor?.ativo())clear();},
+  onDisconnected:clear,
   // 04/12/2026: Felyx também confirma dentro da página (o app nativo não mostra o confirm() do navegador e cancelava sozinho).
   confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy&&copy.confirmDisconnect||'Desvincular casa e apagar a configuração da casa neste aplicativo?',()=>g===generation&&o===owner());},
   onImport:(data,{reset})=>{

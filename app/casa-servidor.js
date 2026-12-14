@@ -11,22 +11,21 @@ const OPS=['status','conectar','desconectar','listar','ligar','desligar','execut
 let ativo=false,dados=null,tokenAtivo='';
 function sessao(){try{return JSON.parse(root.localStorage.getItem('felyx.sessao')||'null')||{};}catch(e){return {};}}
 function token(){try{if(typeof SESSAO!=='undefined'&&SESSAO)return String(SESSAO);}catch(e){}return String(sessao().token||'');}
-function telefone(){return String(sessao().telefone||'').replace(/\D/g,'');}
-// 09/12/2026 22h55 (Leandro): fim do teste. A conta final 1803 volta ao Felyx oficial (casa pela Amazon do e-mail Vinci + Google extra);
-// google.html continua só para a revisão do Google (entrada escondida).
-// Ao abrir, a última resposta do servidor para ESTA sessão vale até a próxima leitura (evita piscar "Vincular casa").
-(function(){try{const c=JSON.parse(root.localStorage.getItem(CACHE)||'null');const t=token();if(c&&c.ativo===true&&t&&c.tel===telefone()&&c.dados){ativo=true;dados=c.dados;tokenAtivo=t;}}catch(e){}})();
-function guardar(){try{if(ativo)root.localStorage.setItem(CACHE,JSON.stringify({ativo:true,tel:telefone(),dados}));else root.localStorage.removeItem(CACHE);}catch(e){}}
+// O catálogo só é aceito depois da confirmação da sessão e da seleção atuais.
+let geracaoCasa=0;
+function guardar(){try{root.localStorage.removeItem(CACHE);}catch(e){}}
+function esquecerLocal(){geracaoCasa++;ativo=false;dados=null;tokenAtivo='';root.__vinciCasaLida=0;guardar();}
+guardar();
 async function post(corpo){
  const ctl=root.AbortController?new AbortController():null;const tm=root.setTimeout(()=>{try{ctl&&ctl.abort();}catch(e){}},45000);
  try{const r=await root.fetch(URL_APP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:token()},corpo)),signal:ctl?ctl.signal:undefined});let j=null;try{j=await r.json();}catch(e){}return {status:r.status,j};}
  finally{root.clearTimeout(tm);}
 }
 async function checar(){
- const t=token();
+ const t=token(),g=geracaoCasa;if(t!==tokenAtivo&&tokenAtivo){esquecerLocal();return checar();}
  if(!t){ativo=false;dados=null;tokenAtivo='';guardar();return false;}
  let resp;try{resp=await post({acao:'casa'});}catch(e){return t===tokenAtivo&&ativo;}  // rede caiu: não muda nada
- if(token()!==t)return false;
+ if(token()!==t||g!==geracaoCasa)return false;
  const j=resp.j;
  if(resp.status===401){ativo=false;dados=null;tokenAtivo='';guardar();return false;}
  if(!j||j.ok!==true)return t===tokenAtivo&&ativo;
@@ -48,12 +47,18 @@ async function request(op,args){
  if(op==='status'||op==='conectar'){
   // 09/12/2026 (Leandro, atraso Amazon): no toque não relê a casa no servidor se leu há menos de 1 min.
   const ok=(op==='status'&&ativo&&dados&&Date.now()-(root.__vinciCasaLida||0)<60000)?true:await checar();
-  if(!ok&&!dados)return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};
+  if(!ok||!dados||token()!==tokenAtivo)return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};
   return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:true,...conta()};
  }
- if(op==='desconectar'){try{await root.VinciGoogleExtra?.esquecer();}catch(e){}return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};}
- if(!ativo||!dados)return {ok:false,erro:'Vincule sua casa primeiro.'};
- if(op==='listar'){await checar();if(!ativo||!dados)return {ok:false,erro:'Vincule sua casa primeiro.'};
+ if(op==='desconectar'){
+  const t=token(),id=dados?.vinculo_id;
+  if(!id||!t||t!==tokenAtivo||args.structureId!==id)throw Error('A casa mudou. Atualize o painel.');
+  const r=await post({acao:'desvincular_email',vinculo_id:id});
+  if(t!==token()||dados?.vinculo_id!==id||r.j?.desvinculada!==true||r.j?.vinculada!==false)throw Error('Não foi possível confirmar a desvinculação.');
+  esquecerLocal();
+  try{await root.VinciGoogleExtra?.esquecer();}catch(e){}return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};}
+ if(!ativo||!dados||!tokenAtivo||token()!==tokenAtivo)return {ok:false,erro:'Vincule sua casa primeiro.'};
+ if(op==='listar'){await checar();if(!ativo||!dados||!tokenAtivo||token()!==tokenAtivo)return {ok:false,erro:'Vincule sua casa primeiro.'};
   const base={ok:true,...conta(),dispositivos:dispositivos(),cenas:cenas()};
   // 09/12/2026 (Leandro): com o Google conectado, os aparelhos dele entram; nome repetido fica o do Google.
   const ex=root.VinciGoogleExtra;if(ex&&ex.ligado()){try{const g=await ex.listar();if(g)return ex.juntar(base,g);}catch(e){}}
@@ -97,10 +102,11 @@ async function vincularEmail(email){
  if(!/^[^@\s]+@uservinci\.com$/.test(e0))throw Error('Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.');
  const CALMA={email_invalido:'Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.',email_desconhecido:'Não achei esse e-mail. Confira se está igual ao que a Vinci te passou.',confirmacao_necessaria:'Esta casa ainda precisa ser liberada para a sua conta. A Vinci faz isso para você; depois é só tocar em Entrar na casa.',casa_nao_pronta:'A Vinci ainda está preparando esta casa. Quando ficar pronta, ela aparece aqui.',central_indisponivel:'A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.'};
  const DEPOIS='A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.';
- let resp;try{resp=await post({acao:'vincular_email',email:e0});}catch(e){throw Error('Sem internet neste momento. Confira a conexão e toque em Entrar na casa de novo.');}
+ const solicitante=token();let resp;try{resp=await post({acao:'vincular_email',email:e0});}catch(e){throw Error('Sem internet neste momento. Confira a conexão e toque em Entrar na casa de novo.');}
+ if(solicitante!==token())throw Error('A sessão mudou.');
  const j=resp.j||{};if(j.ok!==true||j.vinculada!==true)throw Error(CALMA[j.erro]||DEPOIS);
  try{root.localStorage.removeItem('felyx.google.house.v2:'+(root.localStorage.getItem('felyx.house.owner.v2')||'signed-out'));}catch(e){}
- await checar();if(!ativo)throw Error(DEPOIS);
+ esquecerLocal();await checar();if(!ativo||j.vinculo_id!==dados?.vinculo_id)throw Error(DEPOIS);
  await root.VinciGoogleHouseConnect();return true;
 }
 function perguntarEmail(){
