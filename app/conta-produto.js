@@ -97,15 +97,16 @@ function payload(a,acao,extra={}){
  return {tipo:'painel-v1',acao,estrutura:a.id,base:a.rev,...extra};
 }
 function guardar(a,r){
- a.rev=r.versao||null;a.modo=r.modo;a.padrao=r.temPadrao;a.pessoal=r.temPessoal;a.dados=r.dados;
+ a.rev=r.versao||null;a.modo=r.modo;a.padrao=r.temPadrao;a.pessoal=r.temPessoal;a.dados=r.dados;a.unico=r.unico===true;
 }
 function editar(k){
  const a=ativa;
  if(ignorar||!valido(a)||a.desfazendo||![MATRIX,ROOMS,prefs()].includes(k)&&!controles(k,a))return;
  clearTimeout(a.timer);
- if(a.escolhendo)return;
+ if(a.escolhendo||a.central&&PRODUTO==='felyx'&&!a.unico)return;
  const d=coletar(a);if(!d.cards.length)return;
- persistir(a,{base:a.rev,dados:d});
+ const edicao=a.unico?{protocolo:2,id:w.crypto.randomUUID(),base:a.pendente?.base??a.rev}:{base:a.rev};
+ persistir(a,{...edicao,dados:d});
  a.timer=setTimeout(()=>enviar(a),650);
 }
 const gravar=Storage.prototype.setItem,remover=Storage.prototype.removeItem;
@@ -114,14 +115,31 @@ Storage.prototype.removeItem=function(k){remover.call(this,k);try{if(this===w.lo
 function legado(a,extra={}){
  return {tipo:'config',casa:a.nome,estrutura:a.id,acao:'ler',...extra};
 }
+function atualizarPendente(a,confirmado){
+ const proximo=a.pendente.dados,base=confirmado.dados,atual=a.dados;
+ const igual=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+ const antes=new Map(base.cards.map(c=>[c.id,c])),agora=new Map(atual.cards.map(c=>[c.id,c]));
+ for(const card of proximo.cards){
+  const original=antes.get(card.id),recente=agora.get(card.id);
+  if(!original){if(!recente)agora.set(card.id,card);continue;}
+  if(recente)agora.set(card.id,{...recente,...Object.fromEntries(Object.entries(card).filter(([k,v])=>!igual(v,original[k])))});
+ }
+ const ids=proximo.cards.map(c=>c.id),selecionados=new Set(ids);
+ const cards=igual(ids,base.cards.map(c=>c.id))?[...agora.values()]:
+  [...ids.map(id=>agora.get(id)).filter(Boolean),...[...agora.values()].filter(c=>!selecionados.has(c.id))];
+ const salas={...atual.salas};
+ for(const [k,v] of Object.entries(proximo.salas))if(!igual(v,base.salas[k]))salas[k]=v;
+ const ordem=igual(proximo.ordem,base.ordem)?atual.ordem:proximo.ordem;
+ persistir(a,{...a.pendente,base:a.rev,dados:{cards,salas,ordem,extras:proximo.extras}});
+}
 async function enviar(a){
  if(!valido(a)||!a.pendente||a.escrevendo||a.lendo||a.conflito||a.escolhendo)return;
  if(a.rev===undefined)return consultar(a);
- if(a.pendente.base!==a.rev||(a.modo==='novo'&&a.padrao)){a.conflito=true;return perguntar(a,true);}
+ if(!a.unico&&(a.pendente.base!==a.rev||(a.modo==='novo'&&a.padrao))){a.conflito=true;return perguntar(a,true);}
  const pend=a.pendente,anterior=a.dados,modo=a.modo,base=a.rev;
  const dados=a.central?pend.dados:{em:Date.now(),chaves:{[MATRIX]:localStorage.getItem(MATRIX),[ROOMS]:localStorage.getItem(ROOMS),[prefs()]:localStorage.getItem(prefs()),...pend.dados.extras}};
  a.escrevendo=true;
- const r=await chamar(a.central?payload(a,'salvar',{escolha:'editar',dados}):legado(a,{acao:'salvar',base:a.rev,dados}));
+ const r=await chamar(a.central?payload(a,'salvar',{escolha:'editar',dados,...(a.unico?{base:pend.base,edicao:pend.id}:{})}):legado(a,{acao:'salvar',base:a.rev,dados}));
  a.escrevendo=false;
  if(!valido(a))return;
  if(r?.ok){
@@ -130,9 +148,18 @@ async function enviar(a){
     if(anterior?.cards?.length&&a.rev!==base&&a.modo===modo)
      registrarDesfazer(a,{base:a.rev,modo,dados:anterior});
    }else a.rev=r.versao;
-   if(a.pendente===pend)persistir(a,null);
-   else if(a.pendente){persistir(a,{...a.pendente,base:a.rev});return enviar(a);}
- }else if(r?.erro==='painel_alterado'||r?.erro==='escolha_necessaria')return consultar(a);
+   if(a.pendente===pend){
+     persistir(a,null);
+     if(a.unico)aplicar(a,a.dados);
+   }else if(a.pendente){
+     if(a.unico&&a.dados)atualizarPendente(a,pend);
+     else persistir(a,{...a.pendente,base:a.rev});
+     return enviar(a);
+   }
+ }else if(r?.erro==='painel_alterado'||r?.erro==='escolha_necessaria'){
+   if(a.unico&&a.pendente===pend)persistir(a,null);
+   return consultar(a);
+ }
 }
 function opcoes(a,titulo,explicacao,botoes){
  const doc=w.document,el=doc.createElement('dialog'),ant=doc.activeElement;
@@ -153,7 +180,7 @@ function opcoes(a,titulo,explicacao,botoes){
  });
 }
 async function perguntar(a,manual=false){
- if(!valido(a)||dialogo||a.escolhendo||a.rev===undefined||a.escrevendo||a.lendo)return;
+ if(!valido(a)||a.unico||dialogo||a.escolhendo||a.rev===undefined||a.escrevendo||a.lendo)return;
  if(!manual&&w.document.getElementById('abertura')){
    setTimeout(()=>{if(valido(a))perguntar(a);},300);return;
  }
@@ -207,6 +234,8 @@ async function consultar(a){
  if(!r.igual){
   if(a.central)guardar(a,r);else{a.rev=r.versao||null;a.dados=carregarLegado(r.dados);}
  }
+ if(a.unico&&a.pendente?.protocolo!==2)persistir(a,null);
+ if(a.unico&&a.pendente)return enviar(a);
  if(a.pendente){
   if(a.pendente.base===undefined&&!a.dados&&!a.padrao)persistir(a,{...a.pendente,base:a.rev});
   if(a.pendente.base!==a.rev||a.modo==='novo'&&a.padrao){
@@ -270,12 +299,16 @@ async function desfazer(){
 function aoEditar(){
  const a=ativa;
  if(!valido(a)||!a.central)return;
+ if(a.unico){sincronizarConfig(a.nome,true);return;}
  if(a.rev===undefined){consultar(a).then(()=>perguntar(a,true));return;}
  if(a.pendente&&!a.conflito){enviar(a).then(()=>{if(!a.pendente)perguntar(a,true);});return;}
  perguntar(a,true);
 }
 w.addEventListener('pagehide',()=>{if(ativa?.pendente)enviar(ativa);encerrar();});
-w.document.addEventListener('visibilitychange',()=>{if(w.document.hidden&&ativa?.pendente)enviar(ativa);});
+w.document.addEventListener('visibilitychange',()=>{
+ if(w.document.hidden&&ativa?.pendente)enviar(ativa);
+ else if(!w.document.hidden&&ativa?.unico)sincronizarConfig(ativa.nome,true);
+});
 /* ---------- cenas ---------- */
 const feito=new Set();
 async function sincronizar({estrutura,casa,local,aplicar}){
