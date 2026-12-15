@@ -69,6 +69,7 @@
       }
     }
     load();
+    if(api.powerExtra&&api.commands.includes(api.powerExtra)&&!map.s0)native.s0=api.powerExtra;
     const status=node('div','vc-status');status.setAttribute('role','status');
     let tipTimer;
     function tip(msg){clearTimeout(tipTimer);status.textContent=msg;tipTimer=setTimeout(()=>{status.textContent=''},2900);}
@@ -114,7 +115,7 @@
       const scenes=new Map(api.scenes().map(t=>[String(t.googleSceneId),t]));
       for(const [k,b] of buttons){
         const ref=map[k],scene=ref?.id?scenes.get(String(ref.id)):null;
-        const name=(scene&&(ref.rot||scene.n)) || (ref?.cmd&&api.commands.includes(ref.cmd)?ref.rot:'');
+        const name=(scene&&(ref.rot||scene.n)) || (ref?.cmd&&api.commands.includes(ref.cmd)?ref.rot:'') || (!keys[k]&&!ref?native[k]:'');
         b.classList.toggle('bound',!!name);
         b.classList.toggle('cena-vinculada',!!scene);
         if(!keys[k]){

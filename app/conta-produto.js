@@ -47,7 +47,7 @@ function coletar(a){
  });
  return {cards,salas:read(ROOMS,{}),ordem:p.roomOrder||[],extras};
 }
-function aplicar(a,d){
+function aplicar(a,d,removerExtras=[]){
  if(!valido(a)||!d?.cards?.length)return;
  // Apenas a apresentação segue o padrão. Ações, tipo, disponibilidade e estado vêm do inventário confirmado.
  const locais=new Map(read(MATRIX,[]).map(t=>[identity(t),t])),porId=new Map(d.cards.map(t=>[t.id,t]));
@@ -65,6 +65,7 @@ function aplicar(a,d){
  }).sort((x,y)=>(ordem.get(identity(x))??Infinity)-(ordem.get(identity(y))??Infinity));
  pref.order=lista.map(t=>w.VinciHouseV2.key(t));
  semEditar(()=>{
+   for(const k of removerExtras)if(controles(k,a))localStorage.removeItem(k);
    for(const [k,v] of Object.entries(d.extras||{}))if(typeof v==='string'&&controles(k,a))localStorage.setItem(k,v);
    localStorage.setItem(prefs(),JSON.stringify(pref));
    localStorage.setItem(ROOMS,JSON.stringify(d.salas||{}));
@@ -85,6 +86,13 @@ function persistir(a,d){
  a.pendente=d;
  try{if(d)localStorage.setItem(a.chave,JSON.stringify(d));else localStorage.removeItem(a.chave);}catch{}
 }
+function registrarDesfazer(a,registro){
+ a.desfazer=registro;
+ try{
+  if(registro)localStorage.setItem(a.chaveDesfazer,JSON.stringify(registro));
+  else localStorage.removeItem(a.chaveDesfazer);
+ }catch{}
+}
 function payload(a,acao,extra={}){
  return {tipo:'painel-v1',acao,estrutura:a.id,base:a.rev,...extra};
 }
@@ -93,7 +101,7 @@ function guardar(a,r){
 }
 function editar(k){
  const a=ativa;
- if(ignorar||!valido(a)||![MATRIX,ROOMS,prefs()].includes(k)&&!controles(k,a))return;
+ if(ignorar||!valido(a)||a.desfazendo||![MATRIX,ROOMS,prefs()].includes(k)&&!controles(k,a))return;
  clearTimeout(a.timer);
  if(a.escolhendo)return;
  const d=coletar(a);if(!d.cards.length)return;
@@ -110,14 +118,18 @@ async function enviar(a){
  if(!valido(a)||!a.pendente||a.escrevendo||a.lendo||a.conflito||a.escolhendo)return;
  if(a.rev===undefined)return consultar(a);
  if(a.pendente.base!==a.rev||(a.modo==='novo'&&a.padrao)){a.conflito=true;return perguntar(a,true);}
- const pend=a.pendente;
+ const pend=a.pendente,anterior=a.dados,modo=a.modo,base=a.rev;
  const dados=a.central?pend.dados:{em:Date.now(),chaves:{[MATRIX]:localStorage.getItem(MATRIX),[ROOMS]:localStorage.getItem(ROOMS),[prefs()]:localStorage.getItem(prefs()),...pend.dados.extras}};
  a.escrevendo=true;
  const r=await chamar(a.central?payload(a,'salvar',{escolha:'editar',dados}):legado(a,{acao:'salvar',base:a.rev,dados}));
  a.escrevendo=false;
  if(!valido(a))return;
  if(r?.ok){
-   if(a.central)guardar(a,r);else a.rev=r.versao;
+   if(a.central){
+    guardar(a,r);
+    if(anterior?.cards?.length&&a.rev!==base&&a.modo===modo)
+     registrarDesfazer(a,{base:a.rev,modo,dados:anterior});
+   }else a.rev=r.versao;
    if(a.pendente===pend)persistir(a,null);
    else if(a.pendente){persistir(a,{...a.pendente,base:a.rev});return enviar(a);}
  }else if(r?.erro==='painel_alterado'||r?.erro==='escolha_necessaria')return consultar(a);
@@ -163,19 +175,31 @@ async function perguntar(a,manual=false){
   }
   const escolha=await opcoes(a,titulo,hint,buttons);
   if(!escolha||!valido(a))return;
-  if(escolha==='carregar'){persistir(a,null);a.conflito=false;aplicar(a,a.dados);return;}
-  const dados=escolha==='meu-local'?a.pendente?.dados:coletar(a);
-  const r=await chamar(payload(a,'salvar',{escolha,dados}));
+  let r;
+  if(escolha==='carregar'){
+   r=await chamar(payload(a,'ler',{base:null}));
+  }else{
+   const dados=escolha==='meu-local'?(a.pendente?.dados||coletar(a)):coletar(a);
+   r=await chamar(payload(a,'salvar',{escolha,dados}));
+   // Salvar como pessoal é uma escolha explícita. Releia a revisão para que a mudança de outro aparelho não impeça a cópia.
+   if(escolha==='meu-local'&&r?.erro==='painel_alterado'&&valido(a)){
+    const atual=await chamar(payload(a,'ler',{base:null}));
+    if(atual?.ok&&valido(a)){
+     guardar(a,atual);
+     r=await chamar(payload(a,'salvar',{escolha,dados}));
+    }
+   }
+  }
   if(!valido(a))return;
   if(!r?.ok){
     await opcoes(a,'Não foi possível salvar','Sua escolha não foi confirmada. Confira a conexão e tente novamente em edit.',[]);
     return;
   }
-  guardar(a,r);persistir(a,null);a.conflito=false;aplicar(a,r.dados);
+  guardar(a,r);persistir(a,null);registrarDesfazer(a,null);a.conflito=false;aplicar(a,r.dados);
  }finally{a.escolhendo=false;}
 }
 async function consultar(a){
- if(!valido(a)||a.lendo||a.escrevendo||a.escolhendo||a.conflito)return;
+ if(!valido(a)||a.lendo||a.escrevendo||a.escolhendo||a.conflito||a.desfazendo)return;
  a.lendo=true;
  const r=await chamar(a.central?payload(a,'ler',{base:a.pendente?null:a.rev}):legado(a));
  a.lendo=false;
@@ -201,7 +225,8 @@ async function sincronizarConfig(nome,forcar){
   encerrar();
   const login=localStorage.getItem(OWNER),id=s.structureId,conta=s.accountId||s.email;
   const chave='vinci.painel.pendente:'+JSON.stringify([PRODUTO,login,id]);
-  ativa={nome,login,t:token(),id,conta,chave,central:id.startsWith('ponte:'),pendente:read(chave,null)};
+  const chaveDesfazer='vinci.painel.desfazer:'+JSON.stringify([PRODUTO,login,conta,id]);
+  ativa={nome,login,t:token(),id,conta,chave,chaveDesfazer,central:id.startsWith('ponte:'),pendente:read(chave,null),desfazer:read(chaveDesfazer,null)};
  }
  const a=ativa;
  if(!forcar&&Date.now()-(a.ultima||0)<3500)return;
@@ -212,6 +237,35 @@ async function sincronizarConfig(nome,forcar){
   sincronizarConfig(a.nome,true);
  },30000);
  await consultar(a);
+}
+async function desfazer(){
+ const a=ativa;
+ const falha=erro=>({ok:false,erro});
+ if(!valido(a)||!a.central)return falha('Abra a casa vinculada para desfazer.');
+ if(a.escolhendo||a.escrevendo||a.lendo||a.desfazendo||a.conflito)
+  return falha('Aguarde a sincronização ou resolva o aviso da casa antes de desfazer.');
+ if(a.pendente){
+  clearTimeout(a.timer);
+  await enviar(a);
+ }
+ if(!valido(a)||a.pendente||a.escrevendo||a.escolhendo||a.conflito||a.desfazendo)
+  return falha('A última alteração ainda não foi confirmada.');
+ const anterior=a.desfazer;
+ if(!anterior?.dados?.cards?.length)return falha('Não há uma edição deste aparelho para desfazer.');
+ if(anterior.base!==a.rev||anterior.modo!==a.modo)
+  return falha('O painel mudou depois da sua edição. Mantive a versão atual.');
+ a.desfazendo=true;
+ try{
+  const removerExtras=Object.keys(a.dados?.extras||{}).filter(k=>!Object.hasOwn(anterior.dados.extras||{},k));
+  const r=await chamar(payload(a,'salvar',{escolha:'editar',dados:anterior.dados}));
+  if(!valido(a))return falha('A casa mudou durante a solicitação.');
+  if(r?.erro==='painel_alterado')return falha('O painel mudou em outro aparelho. Mantive a versão atual.');
+  if(!r?.ok)return falha('A central não confirmou que a edição foi desfeita.');
+  guardar(a,r);
+  registrarDesfazer(a,null);
+  aplicar(a,r.dados,removerExtras);
+  return {ok:true,mensagem:'Desfiz a última edição do painel.'};
+ }finally{a.desfazendo=false;}
 }
 function aoEditar(){
  const a=ativa;
@@ -235,5 +289,5 @@ async function sincronizar({estrutura,casa,local,aplicar}){
  if(local&&Array.isArray(local.cenas))await chamar({acao:'salvar',estrutura,casa,dados:local});
 }
 w.VinciCenasConta={sincronizar};
-w.VinciContaConfig={produto:PRODUTO,sincronizar:sincronizarConfig,encerrar,importar,aoEditar,catalogo:lista=>{catalogo=lista.map(t=>({...t}));},aoAplicar:fn=>{aplicarPagina=fn;}};
+w.VinciContaConfig={produto:PRODUTO,sincronizar:sincronizarConfig,encerrar,importar,aoEditar,desfazer,catalogo:lista=>{catalogo=lista.map(t=>({...t}));},aoAplicar:fn=>{aplicarPagina=fn;}};
 })(window);
