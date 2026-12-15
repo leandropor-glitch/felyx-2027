@@ -3,7 +3,7 @@
 <head>
 <link rel="stylesheet" href="../app-assets/voz-telas.css?v=20261214-voz1">
 <link rel="stylesheet" href="../app-assets/duo-bordas.css?v=20261213-duo16"><script defer src="../app-assets/duo-bordas.js?v=20261213-duo14"></script>
-<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261215-cinema1">
+<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261215-cinema2">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -773,7 +773,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-desfazer1"></script><script src="controle-ar.js?v=20261214-voz1"></script><script src="casa-servidor.js?v=20261214-link1"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-desfazer1"></script><script src="controle-ar.js?v=20261214-voz1"></script><script src="casa-servidor.js?v=20261215-cinema2"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1537,7 +1537,7 @@ async function rcEnviarGoogle(alvo, btn, cenaId, estado){
       const quem = window.VinciGoogleHouse?.identity?.(window.VinciGoogleHouseBridge.getState()); if(!quem) throw Error('Casa Google não vinculada. Toque em Atualizar.');
       const dispositivo=controleCinemaStudio(t)?alvoCinemaStudio(t,denon?'Denon':'TV Cinema')?.googleDeviceId:t.googleDeviceId;
       if(!dispositivo)throw Error('Aparelho indisponível nesta casa.');
-      const r = await window.VinciGoogleHouseBridge.request(cmd[0], Object.assign({}, quem, cmd[0] === 'ar' ? { dispositivo, acao: 'passo', graus: cmd[1] } : { dispositivo }));
+      const r = await window.VinciGoogleHouseBridge.request(cmd[0], Object.assign({}, quem, cmd[0] === 'ar' ? { dispositivo, acao: 'passo', graus: cmd[1] } : { dispositivo, ...(controleCinemaStudio(t)&&!denon&&cmd[0]==='ligar'?{cinemaStudio:true}:{}) }));
       if(controle!==rcAtual || controle.chave!==rcChave(t))return;
       ok=!!(r && r.ok===true); msg=ok && r.confirmado===false ? 'enviado' : (r?.resultado||r?.erro||'');
       if(ok && (cmd[0]==='ligar'||cmd[0]==='desligar')){

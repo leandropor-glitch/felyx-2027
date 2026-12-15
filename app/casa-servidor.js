@@ -66,7 +66,7 @@ async function request(op,args){
  if((op==='ligar'||op==='desligar'||op==='executarCena')&&root.VinciGoogleExtra?.ehGoogle(op==='executarCena'?args.id:args.dispositivo))return root.VinciGoogleExtra.comando(op,op==='executarCena'?args.id:args.dispositivo,conta());
  if(op==='ligar'||op==='desligar'||op==='executarCena'){
   const id=String(op==='executarCena'?args.id:args.dispositivo||'');
-  const corpo=op==='executarCena'?{acao:'comando',alvo_id:id}:{acao:'comando',alvo_id:id,acao_alvo:op};
+  const corpo=op==='executarCena'?{acao:'comando',alvo_id:id}:{acao:'comando',alvo_id:id,acao_alvo:op,...(op==='ligar'&&id==='disp:studiovinci:TV Cinema'&&dados.vinculo_id==='ponte:studiovinci'&&args.cinemaStudio===true?{cinemaStudio:true}:{})};
   let resp;try{resp=await post(corpo);}catch(e){return {ok:false,erro:'A casa não respondeu agora. Tente de novo.'};}
   const j=resp.j||{};const ok=j.ok===true&&j.confirmado===true;
   const r={ok,confirmado:ok,...conta(),executor:'amazon'};
