@@ -3,7 +3,7 @@
 <head>
 <link rel="stylesheet" href="../app-assets/voz-telas.css?v=20261214-voz1">
 <link rel="stylesheet" href="../app-assets/duo-bordas.css?v=20261213-duo16"><script defer src="../app-assets/duo-bordas.js?v=20261213-duo14"></script>
-<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261215-cinema3">
+<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261215-diagnostico1">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -773,7 +773,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-desfazer1"></script><script src="controle-ar.js?v=20261214-voz1"></script><script src="casa-servidor.js?v=20261215-cinema3"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261214-casa2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-desfazer1"></script><script src="diagnostico.js?v=20261215-diagnostico1"></script><script src="controle-ar.js?v=20261214-voz1"></script><script src="casa-servidor.js?v=20261215-cinema3"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -2008,6 +2008,7 @@ function encerrarAcompanhamento(){ if(!welcome.active) return; welcome.active = 
 /* ===================== Félix x Gemini Live ===================== */
 const MODEL = 'gemini-3.8-live';
 const VOICE = 'Algieba';
+document.addEventListener('vinci:diagnostico-atualizado',()=>addCard({id:'diagnostico',kicker:'Felyx',title:'Ajuste aplicado',body:'Atualizei o painel.',ttl:10000}));
 const SYSTEM = `Você é o Félix (na tela escreve-se Felyx; fala-se "Félix"), a inteligência da casa. Fale SEMPRE em português do Brasil.
 Personalidade: fale com confiança e bom humor. Uma gargalhada espontânea cabe quando a conversa for leve e engraçada. Adote um tom profissional e objetivo quando a pessoa fizer o mesmo. Sem deboche ou risada automática.
 Como chamar a pessoa: use o nome escolhido no cadastro quando confirmado. Sem nome confirmado, trate por “você”.
@@ -2232,7 +2233,13 @@ const GEN_FERRAMENTAS = {
   },
   async controlar_casa({ dispositivo, acao }){
     if(window.VinciGoogleHouseDisconnected?.())return {ok:false,erro:"Casa desconectada. Conecte sua casa."};
-    const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: comandoCasa(dispositivo, acao) });
+    const cinema = String(dispositivo||'').trim().toLowerCase()==='tv cinema' ? tiles.find(controleCinemaStudio) : null;
+    const tv = cinema&&acao==='desligar' ? alvoCinemaStudio(cinema,'TV Cinema') : null;
+    if(cinema&&acao==='desligar'&&!tv)return {ok:false,erro:'TV Cinema indisponível nesta casa.'};
+    const ordem = tv ? {texto:'desligar TV Cinema',googleDeviceId:tv.googleDeviceId,googleToggle:false}
+      : cinema ? {texto:'ativar a cena TV Cinema',googleSceneId:cinema.googleSceneId}
+      : {texto:comandoCasa(dispositivo,acao)};
+    const r = await felyxHouseRequest({acao:'comando',token:SESSAO,...ordem});
     const j = await r.json();
     // comando da casa que falhou vai sozinho para o registro de falhas (o Claude é acionado e corrige)
     if(!j.ok) apoioGen('falha', { pedido: acao + ' ' + dispositivo, erro: String(j.text || j.mensagem || j.motivo || 'a central não confirmou') }).catch(()=>{});
@@ -2341,6 +2348,10 @@ const GEN_FERRAMENTAS = {
     return { ok:false, erro:'operacao inválida: use listar, dividir, criar, renomear, excluir, mover ou padrao' };
   },
   async automacoes(a){ const { acao, ...resto } = a || {}; return apoioGen('automacao', Object.assign({}, resto, { acao_casa: acao || '' })); }, // "acao" já é o nome do pedido ao apoio
+  async consultar_diagnostico({operacao,area,falha}={}){
+    if(operacao==='status')return VinciDiagnostico.status();
+    return VinciDiagnostico.registrar(area||'resposta',falha||'informacao_insuficiente');
+  },
   async avisar_falha({ pedido, erro, consultar_equipe }){
     if(consultar_equipe!==true)return apoioGen('falha',{pedido:pedido||'',erro:String(erro||'').replace(/^Pedido ao cérebro/i,'Falha')});
     const resumo=String(pedido||'').trim().slice(0,450);
@@ -2387,7 +2398,7 @@ const GEN_FERRAMENTAS = {
 const GEN_TOOLS = [{ functionDeclarations: [
   { name:'abrir_tela', description:'Muda a tela do app. Use quando pedirem para ir, abrir, mostrar ou voltar para a Home (o rosto do Felyx), o Hoje (dashboard: cenas, cotações e notícias) ou a Casa (ambientes). Depois responda só "Ok.", nada mais.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ tela:{ type:'STRING', enum:['home','dashboard','ambientes'] } }, required:['tela'] } },
-  { name:'controlar_casa', description:'Liga, desliga ou aciona um aparelho ou cena da casa. Se o nome existir como cena (mesmo que também exista como aparelho), qualquer verbo aciona sempre a cena.', behavior:'BLOCKING',
+  { name:'controlar_casa', description:'Liga, desliga ou aciona um aparelho ou cena da casa. Se o nome existir como cena (mesmo que também exista como aparelho), use o nome exato. No Studio, ligar TV Cinema aciona a cena e desligar TV Cinema desliga apenas a TV.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ dispositivo:{ type:'STRING', description:'Nome exato do aparelho ou cena.' }, acao:{ type:'STRING', enum:['ligar','desligar','ativar'] } }, required:['dispositivo','acao'] } },
   { name:'estado_casa', description:'Diz se aparelhos da casa estão ligados ou desligados agora. dispositivo: nome do aparelho (vazio = todos).', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ dispositivo:{ type:'STRING' } } } },
@@ -2407,6 +2418,8 @@ const GEN_TOOLS = [{ functionDeclarations: [
   { name:'automacoes', description:'Programa a casa do cliente: automações por horário. operacao: listar (mostra todas), salvar (cria, ou edita se o nome já existir), apagar, pausar, ativar. Para salvar: nome curto, hora HH:MM, dias (todos, dias úteis, fim de semana ou seg,ter...), dispositivo (nome exato do aparelho ou cena), acao (ligar, desligar, ativar, temperatura, brilho...) e valor quando houver.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ operacao:{ type:'STRING', enum:['listar','salvar','apagar','pausar','ativar'] }, nome:{ type:'STRING' }, hora:{ type:'STRING' }, dias:{ type:'STRING' },
       dispositivo:{ type:'STRING' }, acao:{ type:'STRING' }, valor:{ type:'STRING' } }, required:['operacao'] } },
+  { name:'consultar_diagnostico', description:'Se uma função do Felyx realmente falhar ou você não conseguir responder a uma dúvida sobre o funcionamento deste aplicativo após consultar as ferramentas, peça diagnóstico ao Codex e ao Claude. Escolha uma área e uma categoria. Para ver o retorno, use status. Só confirme correção após status corrigido. Diga que vai verificar agora sem prometer que resolveu em um minuto. Nunca use para fatos gerais nem para repetir comandos físicos.',
+    parameters:{type:'OBJECT',properties:{operacao:{type:'STRING',enum:['registrar','status']},area:{type:'STRING',enum:['casa','painel','controle','voz','interface','resposta']},falha:{type:'STRING',enum:['funcao_indisponivel','resultado_incompleto','informacao_insuficiente']}},required:['operacao']} },
   { name:'avisar_falha', description:'Registra uma falha em silêncio. Se a pessoa pedir explicitamente para falar com seu cérebro, Codex ou Claude, use consultar_equipe=true com um resumo objetivo do ajuste, sem transcrição nem dados pessoais. Caso falte assunto, pergunte qual ajuste deseja.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ pedido:{ type:'STRING' }, erro:{type:'STRING'}, consultar_equipe:{type:'BOOLEAN'} }, required:['pedido'] } },
   { name:'dados_do_cumprimento', description:'Chame quando disserem bom dia, boa tarde ou boa noite: devolve o texto da saudação, com clima verificado quando disponível.', behavior:'BLOCKING',
@@ -2820,6 +2833,11 @@ class GeminiLive {
         try{ response = await GEN_FERRAMENTAS[fc.name](fc.args || {}); }catch(e){ response = { erro: 'indisponível agora' }; }
         parar();
         this.pensando = false;
+        const diagnostico=VinciDiagnostico.areaComFalha(fc.name,response);
+        if(diagnostico){
+          const ajuda=await VinciDiagnostico.registrar(diagnostico,'funcao_indisponivel');
+          if(ajuda.ok)response={...response,diagnostico:ajuda.status};
+        }
         try{ this.onBrain(this.ouvido || fc.name, fc.name === 'controlar_casa' ? (response && response.ok ? 'Pronto, feito.' : 'Não consegui.') : 'ok'); }catch(e){}
       } else { response = { erro: 'função desconhecida' }; }
       out.push({ id: fc.id, name: fc.name, response });
