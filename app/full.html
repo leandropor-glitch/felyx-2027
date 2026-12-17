@@ -3,7 +3,7 @@
 <head>
 <link rel="stylesheet" href="../app-assets/voz-telas.css?v=20261214-voz1">
 <link rel="stylesheet" href="../app-assets/duo-bordas.css?v=20261213-duo16"><script defer src="../app-assets/duo-bordas.js?v=20261213-duo14"></script>
-<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261217-google-home2">
+<style id="abPre">html:root,html:root body{background:#E7FD53!important}body{visibility:hidden}</style><meta name="vinci-build" content="20261217-vidro3">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -773,7 +773,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec,
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=20261217-google-home2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-casaunica1"></script><script src="diagnostico.js?v=20261215-diagnostico1"></script><script src="../app-assets/ar-dimmer/ajuste.js?v=1712-A1"></script><script src="../app-assets/ar-dimmer/cenas.js?v=1712-A1"></script><script src="../app-assets/ar-dimmer/painel.js?v=1712-A1"></script><script src="casa-servidor.js?v=20261217-google-home3"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=20261217-google-home2"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261213-max5"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=20261215-casaunica1"></script><script src="diagnostico.js?v=20261215-diagnostico1"></script><script src="../app-assets/ar-dimmer/ajuste.js?v=1712-A1"></script><script src="../app-assets/ar-dimmer/cenas.js?v=1712-A1"></script><script src="../app-assets/ar-dimmer/painel.js?v=1712-vidro3"></script><script src="casa-servidor.js?v=1712-vidro3"></script><script src="duo-google-house.js?v=amazon-rapido-20261209"></script><script src="google-house-ui.js?v=20261214-painel1"></script><script src="google-extra.js?v=20261210a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=sem-print-20261209"></script><script src="voz-controle.js?v=20261214-voz1"></script><script src="voz-planta.js?v=20261214-voz1"></script><script src="../app-assets/voz-telas.js?v=20261215-desfazer1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1490,9 +1490,10 @@ function abrirRemotoGoogle(t,editarFormato=false,escolhaWidget=null){
     window.VinciControleCasa.abrir({
       ajustavel,editarFormato,escolhaWidget,id:t.googleDeviceId,produto:'felyx',sala:roomForTile(t),
       tv:/Smart-TV|SmartTV|Tizen|Web0S|Android.+TV|GoogleTV|HbbTV/i.test(navigator.userAgent),
-      aoMudar(on){
+      aoMudar(on,leitura){
         const k=tiles.findIndex(x=>x.googleDeviceId===t.googleDeviceId);
         if(k<0||!validar()||typeof on!=='boolean')return;
+        window.VinciEstadoCartoes?.atualizar(t.googleDeviceId,on,leitura);
         if(on)tileOn[k]=1;else delete tileOn[k];saveOn();renderMatrix();
       },
       chave,nome:t.n,tipo:atual.tipo,valid:validar,mapped:atual.botoes,commands:comandos,
@@ -1537,7 +1538,9 @@ async function rcEnviarGoogle(alvo, btn, cenaId, estado){
       ok=!!(r && r.ok===true); msg=ok && r.confirmado===false ? 'enviado' : (r?.resultado||r?.erro||'');
       if(ok && (cmd[0]==='ligar'||cmd[0]==='desligar')){
         const idx=tiles.findIndex(item=>item.googleDeviceId===dispositivo);
-        if(idx>=0){if(cmd[0]==='ligar')tileOn[idx]=1;else delete tileOn[idx];saveOn();renderMatrix();}
+        if(idx>=0&&r.confirmado===true&&typeof r.ligado==='boolean'){
+          window.VinciEstadoCartoes?.atualizar(dispositivo,r.ligado,r);
+          if(r.ligado)tileOn[idx]=1;else delete tileOn[idx];saveOn();renderMatrix();}
       }
       if(ok && cmd[0] === 'ar'){ try{ const k = 'felyx.ar.' + t.googleDeviceId, v = JSON.parse(localStorage.getItem(k) || 'null'); if(v && typeof v.t === 'number') localStorage.setItem(k, JSON.stringify({ t: Math.min(30, Math.max(16, v.t + cmd[1])), em: Date.now() })); }catch(e){} }
     } else {
@@ -1629,10 +1632,11 @@ gridEl.addEventListener('click', (e)=>{
   const t=tiles[i];
   if(t.googleDeviceId&&!window.VinciAjuste?.aparelho(t.googleDeviceId))return;
   if(t.googleDeviceId && tipoControle(t)){
+    window.VinciEstadoCartoes?.toque(b,t,e);
     abrirRemotoGoogle(t);
     return;
   }
-  runTile(i, b);
+  runTile(i,b,e);
 });
 /* 05/12 (Leandro): mesma conta = mesma configuração em qualquer aparelho. Quando a configuração da conta chega do
    servidor, a página relê cards, favoritos, cômodos e preferências e redesenha. */
@@ -1719,7 +1723,7 @@ function moverBotao(de, para){
 
 const FAIL_RX = /não concluída|não consegui|não foi poss|falhou|\berro\b|indispon|não encontrei|não achei/i;
 const pendingHouseTiles = new Set();
-async function runTile(i, btn){
+async function runTile(i, btn, event){
   if(window.VinciGoogleHouseAllowed?.()!==true)return;
   if(window.VinciGoogleHouseDisconnected?.()){setState("idle","Casa desconectada");return;}
   const t = tiles[i]; if(!t || !t.f) return;
@@ -1731,6 +1735,7 @@ async function runTile(i, btn){
   const key=JSON.stringify([session,binding.structureId,binding.accountId||binding.email,cena,id]);
   if(!id||pendingHouseTiles.has(key))return;
   pendingHouseTiles.add(key);
+  window.VinciEstadoCartoes?.toque(btn,t,event);
   const notice=document.getElementById('houseTileNotice'); notice.hidden=true; notice.textContent='';
   if(cena) btn.dataset.scenePending = '1';
   if(cena) feedbackCena(btn);
@@ -1741,14 +1746,14 @@ async function runTile(i, btn){
   if(!cena && t.googleDeviceId){ if(turningOff) delete tileOn[i]; else tileOn[i]=1; btn.dataset.on=tileOn[i]?'1':'0'; }
   if(!cena){ btn.dataset.busy = '1'; btn.dataset.res = ''; }
   if(!cena && !conv) setState('thinking', t.n.toLowerCase());
-  let texto='',ok=false,observed;
+  let texto='',ok=false,observed,leitura;
   try{
     const r=await felyxHouseRequest({acao:'comando',token:session,texto:frase,googleToggle:false,googleDeviceId:t.googleDeviceId,googleSceneId:t.googleSceneId});
     const j=await r.json();
     if(SESSAO!==session||sessaoCaiu(r,j))return;
     ok=j.ok===true;
     texto=String(j.text||j.mensagem||j.erro||(ok?'Comando confirmado pela casa.':'A casa não confirmou o comando.'));
-    observed=j.ligado;
+    observed=j.ligado;leitura=j;
   }catch(e){texto=String(e?.message||'A casa não respondeu ao comando.');}
   finally{pendingHouseTiles.delete(key);}
   if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
@@ -1759,6 +1764,8 @@ async function runTile(i, btn){
   }
   if(!cena&&!ok&&t.googleDeviceId){ if(antesOn) tileOn[currentIndex]=1; else delete tileOn[currentIndex]; }
   if(!cena&&ok&&typeof observed==='boolean'){
+    // A intenção comanda o próximo toque. O rótulo exige confirmação.
+    window.VinciEstadoCartoes?.atualizar(id,leitura.confirmado===true?observed:null,leitura);
     if(observed)tileOn[currentIndex]=1;else delete tileOn[currentIndex];
     turningOff=!observed;frase=turningOff?t.f2:t.f;
     saveOn();
@@ -1770,6 +1777,7 @@ async function runTile(i, btn){
     if(!cena){
       currentButton.dataset.on=tileOn[currentIndex]?'1':'0';
       currentButton.title=tileOn[currentIndex]?t.f2:t.f;
+      window.VinciEstadoCartoes?.pintar(currentButton,tiles[currentIndex]);
       setTimeout(()=>{currentButton.dataset.res='';},1800);
     }else if(!ok){
       const result=currentButton.querySelector('.scene-result');if(result)result.textContent='Não concluída';
@@ -1783,7 +1791,7 @@ async function runTile(i, btn){
 }
 
 function feedbackCena(btn){
-  if(btn){ btn.classList.remove('scene-pulse'); void btn.offsetWidth; btn.classList.add('scene-pulse'); setTimeout(()=>btn.classList.remove('scene-pulse'), window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 600); }
+  if(btn&&!window.VinciEstadoCartoes){ btn.classList.remove('scene-pulse'); void btn.offsetWidth; btn.classList.add('scene-pulse'); setTimeout(()=>btn.classList.remove('scene-pulse'), window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 600); }
   let live=document.getElementById('sceneAnnounce'); if(!live){ live=document.createElement('div'); live.id='sceneAnnounce'; live.setAttribute('role','status'); live.setAttribute('aria-live','polite'); live.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0'; document.body.appendChild(live); } live.textContent=''; requestAnimationFrame(()=>{ live.textContent='Comando enviado.'; });
   try{
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
@@ -2428,6 +2436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lock:()=>{if(!document.hidden)window.VinciAjuste?.limparWidget?.('felyx');window.VinciControleCasa?.fechar();window.VinciControleAr?.fechar?.();editMode=false;editing=-1;document.getElementById('editor').hidden=true;document.getElementById('roomEditor').hidden=true;document.getElementById('remote').hidden=true;},
     render:()=>renderMatrix(),
     clear:()=>{
+      window.VinciEstadoCartoes?.limpar();
       window.VinciAjuste?.limparWidget?.('felyx');window.VinciControleCasa?.fechar();window.VinciControleAr?.fechar?.();
       VinciHouseV2.resetCurrent();
       const keys=[MATRIX_KEY,MATRIX_ON_KEY,SALAS_KEY,roomStoreKey,'felyx.casa','felyx.casaGen'];
@@ -2445,6 +2454,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
       const present=new Set(incoming.map(key));
       tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
+      window.VinciEstadoCartoes?.importar(data.dispositivos);
       const states=new Map(data.dispositivos.map(device=>[String(device.id),device.ligado]));
       tileOn={};
       tiles.forEach((tile,index)=>{if(tile.googleDeviceId&&states.get(String(tile.googleDeviceId))===true)tileOn[index]=1;});
@@ -3129,7 +3139,9 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide{posi
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-of-type(n+5){display:none!important}
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
-<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><script src="../app-assets/cards-1112.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/ar-dimmer/painel.css?v=1712-A1"><script src="../app-assets/ar-dimmer/controle.js?v=1712-A1" defer></script><script src="../app-assets/casa-max.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
+<link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><link rel="stylesheet" href="../app-assets/estado-cartoes.css?v=1712-vidro3">
+<script src="../app-assets/estado-cartoes.js?v=1712-vidro3" defer></script>
+<script src="../app-assets/cards-1112.js?v=1712-vidro3" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/ar-dimmer/painel.css?v=1712-A1"><script src="../app-assets/ar-dimmer/controle.js?v=1712-A1" defer></script><script src="../app-assets/casa-max.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
 <style id="vinci-smart-glass-v2">
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
   gap: 4px !important;

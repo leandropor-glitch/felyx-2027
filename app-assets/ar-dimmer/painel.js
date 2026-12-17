@@ -108,7 +108,7 @@ function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
    controle=A.criar({cap:c,canal:ch,vigente:atual,memoria,mudar:e=>{
     if(e.lido&&ultimaLeitura!==e.lido.em){
      if(ch.executor==='amazon')proximaLeituraWidget=performance.now()+1050;
-     ultimaLeitura=e.lido.em;api.aoMudar?.(e.lido.ligado);
+     ultimaLeitura=e.lido.em;api.aoMudar?.(e.lido.ligado,e.lido);
      if(comodo&&ch.executor!=='google'&&typeof e.lido.ligado==='boolean'&&(ar||Number.isFinite(e.valor))){
       const cena_on=ch.disponivel('energia',true),cena_off=ch.disponivel('energia',false);
       const dados=ar?{temperatura_alvo:e.valor??null,modo:e.lido.modo?A.rotulo(e.lido.modo):'',min:c.min,max:c.max}:{brilho:e.valor};

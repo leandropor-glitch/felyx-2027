@@ -42,7 +42,9 @@ function dispositivos(){
  return (dados.aparelhos||[]).filter(a=>a&&a.id&&a.nome).map(a=>{
   const acoes=Array.isArray(a.acoes)?a.acoes:[];
   const d={id:String(a.id),nome:String(a.nome),tipo:AR.test(String(a.nome).trim())?'outlet':String(a.tipo||'').toLowerCase(),ambiente:'',liga_desliga:acoes.includes('PowerController')&&!/CAMERA|LOCK/i.test(String(a.tipo||''))};
-  if(typeof a.ligado==='boolean')d.ligado=a.ligado;return d;
+  if(typeof a.ligado==='boolean')d.ligado=a.ligado;
+  if(Number.isFinite(a.brilho))d.brilho=a.brilho;
+  d.acoes=acoes;return d;
  });
 }
 function cenas(){return (dados.cenas||[]).filter(c=>c&&c.id&&c.nome).map(c=>({id:String(c.id),nome:String(c.nome),executavel:true}));}
@@ -94,7 +96,7 @@ function abrirGoogle(escolher=true){
  const formato=new URL(root.location.href).searchParams.get('p');
  if(['ios','ipad','android'].includes(formato))url.searchParams.set('p',formato);
  if(escolher)url.searchParams.set('onboarding','casa');
- url.searchParams.set('v','20261217g3');
+ url.searchParams.set('v','20261217-vidro3');
  root.location.assign(url.href);
  return true;
 }

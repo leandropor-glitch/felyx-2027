@@ -1,5 +1,5 @@
 /* 11/12/2026 (Leandro, "memorize e não retroceda"): cards quadrados em cor sólida, ícone pelo nome (trocável), estrela grande,
-   pisca branco ao acionar, arrastar para o ambiente e marcar vários. Só apresentação e organização: nunca envia comando à casa.
+   retorno visual ao acionar, arrastar para o ambiente e marcar vários. Só apresentação e organização: nunca envia comando à casa.
    Mesmo arquivo em felyx-2027/app-assets e leda-2027/app-assets. Os nomes dos ícones são os mesmos dos widgets (SF Symbols). */
 (function(root){
 'use strict';
@@ -160,7 +160,7 @@ const icDe=t=>t.ic&&D[t.ic]?t.ic:icone(t.n,isSceneTile(t)?'scene':t.googleTipo||
 const el=(tag,cls,html)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;};
 const SALA_CENAS=typeof CENAS_SALA!=='undefined'?CENAS_SALA:null;   // Felyx: cenas ficam em Cenas; Leda: cena pode ir a qualquer ambiente
 const presa=t=>!!SALA_CENAS&&isSceneTile(t);
-let marcar=false;const marcados=new Set();let piscando=new Map();
+let marcar=false;const marcados=new Set();
 function enfeitar(){
  const naEdicao=editMode;
  grid.querySelectorAll('.tile[data-i]').forEach(b=>{
@@ -171,10 +171,10 @@ function enfeitar(){
    const s=el('span','cd-star',ESTRELA);s.setAttribute('role','button');s.tabIndex=0;b.append(s);
    const m=el('span','cd-mais','<svg viewBox="0 8 24 8" aria-hidden="true"><circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/></svg>');m.setAttribute('role','button');m.tabIndex=0;m.setAttribute('aria-label','Mais opções de '+t.n);b.append(m,el('span','cd-marca',CERTO));
   }
+  root.VinciEstadoCartoes?.pintar(b,t);
   const s=b.querySelector('.cd-star');const f=t.fav?'true':'false';
   if(s.getAttribute('aria-pressed')!==f){s.setAttribute('aria-pressed',f);s.setAttribute('aria-label',(t.fav?'Tirar ':'Pôr ')+t.n+(t.fav?' dos favoritos':' nos favoritos'));}
   b.classList.toggle('cd-marcado',marcar&&marcados.has(chave(t)));
-  const p=piscando.get(chave(t));if(p&&p>Date.now())b.classList.add('cd-pisca');
  });
  barra();
 }
@@ -261,8 +261,6 @@ function gravar(){saveTiles();renderMatrix();mandarIcones();}
 const noMais=e=>e.target&&e.target.closest?e.target.closest('#grid .cd-mais'):null;
 const naEstrela=e=>e.target&&e.target.closest?e.target.closest('#grid .cd-star'):null;
 function estrela(s){const b=s.closest('.tile'),t=tiles[Number(b.dataset.i)];if(!t)return;const f=foto();t.fav=!t.fav;const on=t.fav,n=t.n;gravar();avisar(on?n+' está nos Favoritos':n+' saiu dos Favoritos',desfazerAcao(f));}
-/* ---------- pisca branco ---------- */
-function piscar(b){const t=tiles[Number(b.dataset.i)];if(!t||!t.f)return;piscando.set(chave(t),Date.now()+900);b.classList.remove('cd-pisca');void b.offsetWidth;b.classList.add('cd-pisca');setTimeout(()=>{const x=grid.querySelector('.tile[data-i="'+tiles.findIndex(y=>chave(y)===chave(t))+'"]');if(x&&(piscando.get(chave(t))||0)<=Date.now()+30)x.classList.remove('cd-pisca');},930);}
 let engolir=0;
 doc.addEventListener('click',e=>{
  if(Date.now()<engolir&&e.target.closest('#matrix,#cdBandeja')){e.preventDefault();e.stopImmediatePropagation();return;}
@@ -270,7 +268,6 @@ doc.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('#grid .tile[data-i]');if(!b)return;
  if(noMais(e)&&!marcar){e.preventDefault();e.stopImmediatePropagation();abrirMenu(Number(b.dataset.i));return;}
  if(marcar){e.preventDefault();e.stopImmediatePropagation();alternar(b);return;}
- if(!editMode&&!tiles[Number(b.dataset.i)]?.houseRemoved)piscar(b);
 },true);
 doc.addEventListener('keydown',e=>{const s=naEstrela(e);if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();estrela(s);return;}const m=noMais(e);if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();abrirMenu(Number(m.closest('.tile').dataset.i));}},true);
 /* ---------- marcar vários ---------- */

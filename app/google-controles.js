@@ -216,11 +216,45 @@ function install(options){
   draw(bridge.getState());
   if(read().contractVersion!==4||read().disconnected)return;
   if(busy)return;
-  backgroundCheck=run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});
+  backgroundCheck=run(()=>bridge.refresh());
   return backgroundCheck;};
  root.addEventListener('storage',event=>{if(event.key===null||event.key==='felyx_sessao'||event.key===product+'.house.owner.v2'||event.key===product+'.sessao'||event.key===marker()){root.VinciGoogleHouseAccountChanged(false);start();}});
- root.addEventListener('pagehide',()=>root.VinciGoogleHouseAccountChanged(false));
- doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='hidden'){if(!busy)root.VinciGoogleHouseAccountChanged(false);}else if(!busy)start();});
+ // A primeira leitura após voltar do app Google pode vir do cache nativo.
+ // Revalidar a casa e, se houver só um aparelho, reler apenas ele, sem tocar no relé.
+ let retorno=0,aguardando=false;
+ function ocultar(){
+  retorno++;aguardando=true;
+  if(!busy)root.VinciGoogleHouseAccountChanged(false);
+ }
+ async function retomar(){
+  if(!aguardando||doc.hidden)return;
+  aguardando=false;
+  const volta=++retorno,comando=options.revisaoComando?.();
+  if(busy){if(backgroundCheck)await backgroundCheck;else return;}
+  if(volta!==retorno||doc.hidden||busy)return;
+  await start();
+  if(!allowed()||volta!==retorno||doc.hidden)return;
+  const inv=bridge.getInventory(),alvos=inv?.dispositivos?.filter(d=>d.liga_desliga===true);
+  if(alvos?.length!==1||!current.operations.includes('estado')||!options.reler)return;
+  const alvo=alvos[0],sessaoAtual=generation,check=bridge.snapshot();
+  const valido=()=>!doc.hidden&&!busy&&comando===options.revisaoComando?.()&&volta===retorno&&generation===sessaoAtual&&allowed()&&inv===bridge.getInventory();
+  for(const atraso of [1200,3200]){
+   await new Promise(resolve=>root.setTimeout(resolve,atraso));
+   if(!valido())return;
+   try{
+    check();
+    const r=await bridge.request('estado',{...root.VinciGoogleHouse.identity(current),dispositivo:alvo.id});
+    check();
+    if(!valido()||!r.ok||r.id!==alvo.id||!root.VinciGoogleHouse.sameIdentity(current,r))return;
+    if(typeof r.ligado!=='boolean')continue;
+    options.reler(r);
+    if(r.ligado!==alvo.ligado||(Number.isFinite(r.brilho)&&r.brilho!==alvo.brilho))return;
+   }catch{return;}
+  }
+ }
+ root.addEventListener('pagehide',()=>{retorno++;aguardando=true;root.VinciGoogleHouseAccountChanged(false);});
+ root.addEventListener('pageshow',retomar);
+ doc.addEventListener('visibilitychange',()=>{if(doc.hidden)ocultar();else retomar();});
  draw(bridge.getState());start();
  return {bridge,allowed,start};
 }
