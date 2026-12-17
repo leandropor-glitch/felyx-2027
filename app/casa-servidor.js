@@ -94,7 +94,7 @@ function abrirGoogle(escolher=true){
  const formato=new URL(root.location.href).searchParams.get('p');
  if(['ios','ipad','android'].includes(formato))url.searchParams.set('p',formato);
  if(escolher)url.searchParams.set('onboarding','casa');
- url.searchParams.set('v','20261217g2');
+ url.searchParams.set('v','20261217g3');
  root.location.assign(url.href);
  return true;
 }

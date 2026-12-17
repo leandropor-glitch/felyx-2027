@@ -189,6 +189,8 @@
 #vonb ul{margin:0;padding:0 0 0 18px;display:grid;gap:8px;color:var(--ink,#e9eae6);font-size:14px;line-height:1.45}
 #vonb .bt{display:grid;gap:8px;margin-top:4px}
 #vonb .pri{width:100%;background:var(--accent,#d6ff1a);color:var(--accent-ink,#000);border:0;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#vonb #vonbVoltarVinci{background:transparent;border:1px solid var(--accent,#d6ff1a);color:var(--accent,#d6ff1a)}
+#vonb #vonbVoltarVinci[hidden]{display:none}
 #vonb .pri:disabled{opacity:.4;cursor:default}
 #vonb .cc{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin:12px 0;text-align:left}#vonb .cc>b{display:block;margin-bottom:8px}#vonb .cc .pri{margin-top:4px}#vonb .cc ol{text-align:left;padding-left:20px;line-height:1.45}
 #vonb .sec{background:none;border:0;color:var(--muted,#8a8d86);font:inherit;font-size:14px;padding:8px;cursor:pointer}
@@ -258,7 +260,7 @@
       corpo = `<h2>Conectar CASA</h2>
         <p>Autorize o Google Home e escolha a casa. Só os aparelhos disponíveis nessa casa serão exibidos.</p>
         <button type="button" class="pri" id="vonbImportar">Escolher conta e casa no Google</button>
-        <button type="button" id="vonbVoltarVinci">Voltar para a VINCI</button>
+        <button type="button" class="pri" id="vonbVoltarVinci">Voltar para a VINCI</button>
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
       podeSeguir = !!casaConfirmada();
@@ -390,7 +392,11 @@
         }catch(error){
           if(form !== rascunho || !bi.isConnected) return;
           st.textContent = '';
-          er.textContent = error?.message || 'O Google não confirmou a casa. Tente novamente.';
+          // A ponte nativa também devolve esta mensagem quando a janela de login é fechada.
+          const motivo = error?.message;
+          er.textContent = motivo === 'A casa não liberou o acesso desta conta. Tente de novo.'
+            ? 'A autorização do Google Home não foi concluída. Tente novamente.'
+            : motivo || 'O Google não confirmou a casa. Tente novamente.';
         }finally{
           if(form === rascunho && bi.isConnected){
             bi.disabled = false;
