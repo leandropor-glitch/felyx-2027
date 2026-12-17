@@ -27,7 +27,11 @@ async function checar(){
  let resp;try{resp=await post({acao:'casa'});}catch(e){return t===tokenAtivo&&ativo;}  // rede caiu: não muda nada
  if(token()!==t||g!==geracaoCasa)return false;
  const j=resp.j;
- if(resp.status===401){ativo=false;dados=null;tokenAtivo='';guardar();return false;}
+ if(resp.status===401){
+  esquecerLocal();
+  if(j?.erro==='sessao_expirada'&&typeof confirmarExpiracao==='function') void confirmarExpiracao(t);
+  return false;
+ }
  if(!j||j.ok!==true)return t===tokenAtivo&&ativo;
  ativo=j.vinculada===true&&j.vinculo_servidor===true&&j.executor==='amazon'&&typeof j.vinculo_id==='string'&&!!j.vinculo_id;
  dados=ativo?j:null;tokenAtivo=ativo?t:'';guardar();root.__vinciCasaLida=Date.now();return ativo;
@@ -102,9 +106,20 @@ async function vincularEmail(email){
  if(!/^[^@\s]+@uservinci\.com$/.test(e0))throw Error('Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.');
  const CALMA={email_invalido:'Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.',email_desconhecido:'Não achei esse e-mail. Confira se está igual ao que a Vinci te passou.',confirmacao_necessaria:'Esta casa ainda precisa ser liberada para a sua conta. A Vinci faz isso para você; depois é só tocar em Entrar na casa.',casa_nao_pronta:'A Vinci ainda está preparando esta casa. Quando ficar pronta, ela aparece aqui.',central_indisponivel:'A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.'};
  const DEPOIS='A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.';
- const solicitante=token();let resp;try{resp=await post({acao:'vincular_email',email:e0});}catch(e){throw Error('Sem internet neste momento. Confira a conexão e toque em Entrar na casa de novo.');}
+ const solicitante=token();
+ let resp;
+ try{resp=await post({acao:'vincular_email',email:e0});}
+ catch(e){
+  throw Error(e?.name==='AbortError'?'A VINCI demorou a responder. Tente de novo.':'Não consegui falar com a VINCI agora. Tente de novo.');
+ }
  if(solicitante!==token())throw Error('A sessão mudou.');
- const j=resp.j||{};if(j.ok!==true||j.vinculada!==true)throw Error(CALMA[j.erro]||DEPOIS);
+ const j=resp.j||{};
+ if(resp.status===401&&j.erro==='sessao_expirada'){
+  if(typeof confirmarExpiracao==='function'&&await confirmarExpiracao(solicitante))
+   throw Error('Sua sessão expirou. Entre de novo.');
+  throw Error('Não consegui validar sua sessão agora. Tente de novo.');
+ }
+ if(j.ok!==true||j.vinculada!==true)throw Error(CALMA[j.erro]||DEPOIS);
  try{root.localStorage.removeItem('felyx.google.house.v2:'+(root.localStorage.getItem('felyx.house.owner.v2')||'signed-out'));}catch(e){}
  esquecerLocal();await checar();if(!ativo||j.vinculo_id!==dados?.vinculo_id)throw Error(DEPOIS);
  await root.VinciGoogleHouseConnect();return true;
