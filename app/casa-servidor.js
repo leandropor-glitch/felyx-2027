@@ -84,11 +84,39 @@ async function request(op,args){
 }
 // Entra sozinho: conta com casa no servidor não passa por "Vincular casa".
 function desvinculadaAqui(){try{const o=root.localStorage.getItem('felyx.house.owner.v2')||'signed-out';const v=JSON.parse(root.localStorage.getItem('felyx.google.house.v2:'+o)||'{}');return v&&v.disconnected===true;}catch(e){return false;}}
+// Alternativa explícita e independente para o SDK do aparelho.
+function permiteGoogle(){
+ return !!token()&&!ativo&&!root.VinciGoogleHouseAllowed?.()&&!!(root.webkit?.messageHandlers?.felyx?.postMessage||root.FelyxAndroid?.googleHome);
+}
+function abrirGoogle(escolher=true){
+ if(!permiteGoogle())return false;
+ const url=new URL('google.html',root.location.href);
+ const formato=new URL(root.location.href).searchParams.get('p');
+ if(['ios','ipad','android'].includes(formato))url.searchParams.set('p',formato);
+ if(escolher)url.searchParams.set('onboarding','casa');
+ url.searchParams.set('v','20261217g2');
+ root.location.assign(url.href);
+ return true;
+}
+// A referência local escolhe a tela. Só o SDK pode restaurar o vínculo.
+async function lembrarGoogle(t){
+ if(!permiteGoogle()||!root.crypto?.subtle)return false;
+ try{
+  const bytes=new root.TextEncoder().encode(JSON.stringify(['felyx',t]));
+  const hash=await root.crypto.subtle.digest('SHA-256',bytes);
+  const scope=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+  const item=JSON.parse(root.localStorage.getItem('felyx.google.aparelhos.v4:'+scope)||'{}');
+  return t===token()&&item.provider==='google'&&item.contractVersion===4&&item.disconnected===false&&
+   /^gh4_[a-f0-9]{64}$/.test(item.accountId)&&typeof item.structureId==='string'&&item.structureId.trim()&&!item.structureId.startsWith('ponte:');
+ }catch{return false;}
+}
 let conectando=false,ultimoToken='';
 async function talvezConectar(){
  if(conectando)return;const t=token();if(!t)return;
  conectando=true;
  try{
+  if(await lembrarGoogle(t)&&t===token()&&abrirGoogle(false))return;
+  if(t!==token())return;
   const ok=await checar();
   if(!ok||token()!==t)return;
   if(root.VinciGoogleHouseAllowed?.()===true||desvinculadaAqui()||typeof root.VinciGoogleHouseConnect!=='function')return;
@@ -101,8 +129,6 @@ function vigiar(){const t=token();if(t&&t!==ultimoToken){ultimoToken=t;root.setT
 async function vincularEmail(email){
  // 09/12/2026 tarde (Leandro): mensagens calmas, que dizem o que fazer; nunca parecem erro de outra empresa.
  const e0=String(email||'').trim().toLowerCase();
- // 09/12/2026 (Leandro): cópia do Felyx só para a revisão do Google (sem Amazon). Entrada escondida: digitar google.
- if(e0==='google'&&root.location){root.location.href='google.html';return true;}
  if(!/^[^@\s]+@uservinci\.com$/.test(e0))throw Error('Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.');
  const CALMA={email_invalido:'Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.',email_desconhecido:'Não achei esse e-mail. Confira se está igual ao que a Vinci te passou.',confirmacao_necessaria:'Esta casa ainda precisa ser liberada para a sua conta. A Vinci faz isso para você; depois é só tocar em Entrar na casa.',casa_nao_pronta:'A Vinci ainda está preparando esta casa. Quando ficar pronta, ela aparece aqui.',central_indisponivel:'A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.'};
  const DEPOIS='A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.';
@@ -144,7 +170,7 @@ if(root.document)root.document.addEventListener('click',ev=>{
  if(alvo.id==='googleOnboardingLink'&&root.VinciOnboarding)return;  // abre o passo da casa; a pergunta vem no botão dele
  ev.preventDefault();ev.stopImmediatePropagation();perguntarEmail();
 },true);
-root.VinciCasaServidor={ativo:()=>ativo&&!!dados&&token()===tokenAtivo,request,checar,talvezConectar,vincularEmail,perguntarEmail};
+root.VinciCasaServidor={permiteGoogle,abrirGoogle,ativo:()=>ativo&&!!dados&&token()===tokenAtivo,request,checar,talvezConectar,vincularEmail,perguntarEmail};
 if(root.document){
  root.document.addEventListener('DOMContentLoaded',()=>{root.setTimeout(talvezConectar,1500);root.setInterval(vigiar,2000);});
  root.document.addEventListener('visibilitychange',()=>{if(root.document.visibilityState==='visible')root.setTimeout(talvezConectar,1200);});

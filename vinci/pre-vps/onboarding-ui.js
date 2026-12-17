@@ -362,6 +362,19 @@
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       // navegador: sem botão do Google (não usar return aqui: o Continuar é ligado no fim desta função)
       if(bi) sincronizarCasa();
+      const provedor=window.VinciCasaServidor;
+      if(bi&&opt.ia==='felyx'&&provedor?.permiteGoogle?.()&&!casaConfirmada()){
+        const google=document.createElement('button');
+        google.type='button';google.id='vonbGoogleHome';google.className='pri';
+        google.style.cssText='background:transparent;border:1px solid var(--accent,#d6ff1a);color:var(--accent,#d6ff1a)';
+        google.textContent='Conectar Google Home';
+        google.onclick=()=>{
+          if(!vigente()||bi.disabled||casaConfirmada()||!provedor.permiteGoogle())return;
+          provedor.abrirGoogle();
+        };
+        bi.textContent='Conectar pela VINCI';
+        bi.after(google);
+      }
       if(bi) bi.onclick = async ()=>{
         if(!vigente()) return;
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');

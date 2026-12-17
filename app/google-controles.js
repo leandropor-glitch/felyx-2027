@@ -58,6 +58,13 @@ function confirmInPage(host,text,isCurrent=()=>true){
   cancel.focus?.();
  });
 }
+root.VinciVoltarDaCasaGoogle=function(){
+ const url=new URL('full.html',root.location.href);
+ const p=new URL(root.location.href).searchParams.get('p');
+ if(['ipad','ios','android'].includes(p))url.searchParams.set('p',p);
+ url.searchParams.set('onboarding','casa');
+ root.location.replace(url.href);
+};
 function install(options){
  const doc=root.document,storage=root.localStorage,product=options.product;
  // copy opcional (Leda/Leo): textos do padrão Google. Sem copy, o comportamento e os textos anteriores ficam iguais (Felyx).
@@ -199,7 +206,7 @@ function install(options){
  }
  // 04/12/2026 (Leandro): desvinculou o Google, volta o onboarding todo, do começo.
  function restartOnboarding(){try{const o=root.VinciOnboarding;if(o&&typeof o.abrir==='function'){if(typeof o.limpar==='function')o.limpar();o.abrir();}else if(root.VinciHouseImportUI)root.VinciHouseImportUI.start();}catch(e){}}
- button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=async()=>{
+ button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)root.VinciVoltarDaCasaGoogle();return r;});refresh.onclick=async()=>{
   // 05/12/2026 (Leandro): "Atualizar" também traz a versão nova da página publicada; o app aberto não recarrega sozinho.
   try{if(root.fetch&&root.location&&/^https:/.test(root.location.href)){const r=await root.fetch(root.location.href.split('#')[0],{cache:'no-store'});const t=r.ok?await r.text():'';const m=/<meta name="vinci-build" content="([^"]+)"/.exec(t),cur=doc.querySelector?.('meta[name="vinci-build"]')?.content;if(m&&cur&&m[1]!==cur){root.location.reload();return;}}}catch(e){}
   return run(async()=>{await bridge.refresh();if(allowed()&&current.house)await root.VinciContaConfig?.sincronizar(current.house,true);});

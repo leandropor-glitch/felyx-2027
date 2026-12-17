@@ -257,7 +257,8 @@
       // 05/12/2026 (Leandro): volta o vínculo da casa que já rodava liso; sem passo Amazon e sem o nome do provedor na tela.
       corpo = `<h2>Conectar CASA</h2>
         <p>Autorize o Google Home e escolha a casa. Só os aparelhos disponíveis nessa casa serão exibidos.</p>
-        <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
+        <button type="button" class="pri" id="vonbImportar">Escolher conta e casa no Google</button>
+        <button type="button" id="vonbVoltarVinci">Voltar para a VINCI</button>
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
       podeSeguir = !!casaConfirmada();
@@ -336,6 +337,8 @@
     const current = rascunho.importado = casaConfirmada();
     const link = el?.querySelector('#vonbImportar');
     if(!link) return;
+    const voltar=el?.querySelector('#vonbVoltarVinci');
+    if(voltar)voltar.hidden=!!current;
     const out = el.querySelector('#vonbImportado');
     if(current) out.innerHTML = resumoImportado(current);
     else out.replaceChildren();
@@ -362,6 +365,10 @@
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       // navegador: sem botão do Google (não usar return aqui: o Continuar é ligado no fim desta função)
       if(bi) sincronizarCasa();
+      const voltar=el.querySelector('#vonbVoltarVinci');
+      if(voltar)voltar.onclick=()=>{
+        if(vigente()&&!bi.disabled&&!casaConfirmada())window.VinciVoltarDaCasaGoogle?.();
+      };
       if(bi) bi.onclick = async ()=>{
         if(!vigente()) return;
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');
