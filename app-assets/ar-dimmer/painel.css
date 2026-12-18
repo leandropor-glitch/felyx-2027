@@ -115,3 +115,5 @@
  #controleCasa .aj-chip{min-height:34px}
  #controleCasa .aj-corpo{gap:4px}
 }
+
+#controleCasa .aj-vincular select{flex:1 1 134px;max-width:320px;text-overflow:ellipsis}

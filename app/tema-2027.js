@@ -73,7 +73,7 @@
       if (!ativa || quadro) return;
       const f = document.createElement('iframe');
       const p = new URLSearchParams(location.search).get('p');
-      f.src = 'casa4d/?v=20261214-voz1' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
+      f.src = 'casa4d/?v=1712-vinculo4d1' + (['ios','ipad','mac','vision','android'].includes(p) ? '&p=' + p : '');
       f.title = 'Casa 4D';
       f.allowFullscreen = true;
       f.addEventListener('load', function () {

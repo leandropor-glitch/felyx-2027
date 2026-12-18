@@ -1,3 +1,4 @@
+import {abrirAssociacao} from './associacao.mjs?v=1712-vinculo4d1';
 import {vinculo,preparar} from './planta.mjs?v=20261214-voz1';
 const origem=vinculo();
 if(origem) {
@@ -14,7 +15,7 @@ $('#marca').textContent=felyx?'FELYX':'PALANTEER';document.title='Casa 4D · '+(
  $('#voltar').href='../full.html?v=20261213-max5'+(['ios','ipad','mac','vision','android'].includes(p)?'&p='+p:'');
 }
 const NS='http://www.w3.org/2000/svg';
-const ICONE={luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',ar:'<path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3l3 3 3-3M9 21l3-3 3 3"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',cortina:'<path d="M3 3h18M5 3v18M19 3v18M5 3c3 4 3 14 0 18M19 3c-3 4-3 14 0 18"/>',ventilador:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2 0 2 3-3 7zM14 12c4-1 7 0 7 3 0 2-3 2-7-3zM12 14c1 4 0 7-3 7-2 0-2-3 3-7zM10 12c-4 1-7 0-7-3 0-2 3-2 7 3z"/>',som:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',cheguei:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-5h4v5"/>',saindo:'<path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3"/>',master:'<path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/>',cinema:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m10 9 5 3-5 3z"/>',noite:'<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>',dia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+const ICONE={luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',ar:'<path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3l3 3 3-3M9 21l3-3 3 3"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',cortina:'<path d="M3 3h18M5 3v18M19 3v18M5 3c3 4 3 14 0 18M19 3c-3 4-3 14 0 18"/>',ventilador:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2 0 2 3-3 7zM14 12c4-1 7 0 7 3 0 2-3 2-7-3zM12 14c1 4 0 7-3 7-2 0-2-3 3-7zM10 12c-4 1-7 0-7-3 0-2 3-2 7 3z"/>',som:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',cheguei:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-5h4v5"/>',saindo:'<path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3"/>',master:'<path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/>',cinema:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/>',noite:'<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>',dia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[k]||''}</svg>`;
 
 const ROOMS={suite:'Suíte',quarto:'Quarto',escritorio:'Escritório',banhoSuite:'Banho da suíte',banho:'Banho social',sala:'Sala de estar',jantar:'Jantar',varanda:'Varanda',cozinha:'Cozinha',hall:'Hall e circulação'};
@@ -68,7 +69,13 @@ const roomsL=el('g',{class:'rooms'});
 const devL=el('g',{class:'devs'});
 for(const [id,pts] of Object.entries(ROOM_AREAS)){const p=el('polygon',{points:pts.map(p=>p.join(',')).join(' '),class:'room'},roomsL);p.onclick=()=>abrirComodo(id);}
 for(const d of devs){
-  const g=el('g',{class:'dev k-'+d.kind,transform:`translate(${d.x},${d.y})`},devL);d.g=g;g.onclick=e=>{e.stopPropagation();acionar(d);};
+  const g=el('g',{class:'dev k-'+d.kind,transform:`translate(${d.x},${d.y})`},devL);d.g=g;
+  if(d.kind==='luz'){
+    g.setAttribute('role','button');g.setAttribute('aria-label','Abrir '+d.name);
+    g.setAttribute('tabindex','0');
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirAparelho(d)}};
+  }
+  g.onclick=e=>{e.stopPropagation();abrirAparelho(d);};
   if(d.kind==='luz'){d.glow=el('circle',{cx:d.x,cy:d.y,r:d.r,fill:'url(#gl)',class:'glow'},luzesL);el('circle',{r:9,class:'bulbo'},g);el('circle',{r:26,class:'hit'},g);}
   if(d.kind==='ar'){el('rect',{x:-36,y:-11,width:72,height:22,rx:7,class:'ar-corpo'},g);el('rect',{x:-30,y:5,width:60,height:3,rx:1.5,class:'ar-fenda'},g);el('circle',{cx:27,cy:-3,r:2.6,class:'ar-led'},g);const w=el('g',{class:'vento'},g);for(let i=0;i<5;i++){const x=-26+i*13;el('path',{d:`M${x} 12 C ${x*1.1} 40, ${x*1.35} 60, ${x*1.6} 92`},w);}el('rect',{x:-40,y:-14,width:80,height:110,class:'hit'},g);}
   if(d.kind==='tv'){g.setAttribute('transform','');d.tela=el('polygon',{points:d.poly,class:'tv-off'},g);el('polygon',{points:d.poly,class:'hit'},g);}
@@ -78,7 +85,7 @@ for(const d of devs){
 }
 // etiquetas (só aparelhos que não são luz)
 const chips=$('#chips');
-for(const d of devs){if(d.kind==='luz')continue;const b=document.createElement('button');b.type='button';b.className='chip k-'+d.kind;b.innerHTML=svgI(d.kind)+'<span></span>';b.onclick=e=>{e.stopPropagation();acionar(d);};d.chip=b;chips.append(b);}
+for(const d of devs){if(d.kind==='luz')continue;const b=document.createElement('button');b.type='button';b.className='chip k-'+d.kind;b.setAttribute('aria-label','Abrir '+d.name);b.innerHTML=svgI(d.kind)+'<span></span>';b.onclick=e=>{e.stopPropagation();abrirAparelho(d);};d.chip=b;chips.append(b);}
 chips.remove();chips.id='chipsFoto';wrap.append(chips);
 for(const d of devs){if(!d.chip)continue;const oy=d.kind==='ar'?-30:d.kind==='tv'?-36:d.kind==='cortina'?-(d.h/2+22):-44;d.chip.style.left=(d.x/1536*100)+'%';d.chip.style.top=((d.y+oy)/1024*100)+'%';}
 
@@ -95,12 +102,20 @@ function atualizar(){
     if(d.kind==='ventilador')d.g.style.setProperty('--vel',(1.6/d.state.v)+'s');
     if(d.chip){d.chip.classList.toggle('on',ativo(d));d.chip.querySelector('span').textContent=d.kind==='ar'?(d.state.on?d.state.v+'°':'Desl.'):d.kind==='cortina'?texto(d):d.kind==='tv'?'TV':d.kind==='ventilador'?(d.state.on?'Vel. '+d.state.v:'Vent.'):d.state.on?'♪':'Som';}}
   $('#status').textContent=`${acesas} de ${luzes} luzes acesas`+(ares.length?` · Ar ${ares.join(', ')}`:' · Ar desligado');
-  if(sel)abrirFicha(sel,true);
+  if(sel&&!$('#ficha .assoc4d'))abrirFicha(sel,true);
 }
 const toast=$('#aviso');let tt;const avisar=m=>{toast.textContent=m;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,2400);};
 let sel=null;
 function definir(d,st){Object.assign(d.state,st);atualizar();}
-function acionar(d){definir(d,{on:!d.state.on});abrirFicha(d);}
+// Selecionar um aparelho da planta só abre a ficha. A execução pede outro toque.
+function abrirAparelho(d){
+  if(origem!==vinculo())return;
+  sel=d;
+  const ficha=$('#ficha');
+  const simular=()=>abrirFicha(d);
+  const fechar=()=>{sel=null;ficha.hidden=true;ficha.replaceChildren()};
+  if(!abrirAssociacao({d,nomes:ROOMS,ficha,origem,vinculo,simular,fechar}))simular();
+}
 function cenaDe(id){const c=CENAS.find(c=>c.id===id);if(c.noite!==undefined)setNoite(c.noite);for(const d of devs)Object.assign(d.state,c.f(d));for(const b of $('#cenas').children)b.setAttribute('aria-pressed',String(b.dataset.id===id));sel=null;$('#ficha').hidden=true;atualizar();avisar(c.nome+' ativada · simulação');}
 const cenasCom=d=>CENAS.filter(c=>c.f({...d,state:{...d.state}}).on===true);
 function abrirFicha(d,soAtualiza){sel=d;const f=$('#ficha');if(soAtualiza&&f.hidden)return;f.hidden=false;f.innerHTML='';
@@ -111,21 +126,37 @@ function abrirFicha(d,soAtualiza){sel=d;const f=$('#ficha');if(soAtualiza&&f.hid
   else if(d.kind==='ventilador')passo('Velocidade',()=>definir(d,{on:true,v:Math.max(1,d.state.v-1)}),()=>definir(d,{on:true,v:Math.min(3,d.state.v+1)}),String(d.state.v));
   else if(d.kind==='cortina'){ctl.innerHTML='<button type="button">Abrir</button><button type="button">Fechar</button>';const [a,b]=ctl.querySelectorAll('button');a.onclick=()=>definir(d,{on:false});b.onclick=()=>definir(d,{on:true});}
   if(ctl.innerHTML)f.append(ctl);
-  const cs=cenasCom(d);if(cs.length){const w=document.createElement('div');w.className='f-cenas';w.innerHTML='<span>Cenas com este aparelho</span>';for(const c of cs){const b=document.createElement('button');b.type='button';b.innerHTML=svgI(c.icone)+c.nome;b.onclick=()=>cenaDe(c.id);w.append(b);}f.append(w);}
+  const cs=cenasCom(d);if(cs.length){const w=document.createElement('div');w.className='f-cenas';w.innerHTML='<span>Cenas com este aparelho · simulação</span>';for(const c of cs)w.append(cartaoCena(c));f.append(w);}
   const n=document.createElement('p');n.className='f-nota';n.textContent='Simulação da planta.';f.append(n);}
 function abrirComodo(id){sel=null;const f=$('#ficha');f.hidden=false;f.innerHTML='';const lista=devs.filter(d=>d.room===id||(id==='sala'&&d.room==='jantar'));
-  const h=document.createElement('div');h.className='f-topo';h.innerHTML=`<i>${svgI('cheguei')}</i><div><b></b><small></small></div><button class="x" type="button" aria-label="Fechar">✕</button>`;h.querySelector('b').textContent=ROOMS[id];h.querySelector('small').textContent=lista.length+' aparelhos · toque para ligar ou desligar';h.querySelector('.x').onclick=()=>f.hidden=true;f.append(h);
-  const g=document.createElement('div');g.className='f-lista';for(const d of lista){const b=document.createElement('button');b.type='button';b.className=ativo(d)?'on':'';b.innerHTML=svgI(d.kind)+'<span></span><small></small>';b.querySelector('span').textContent=d.name;b.querySelector('small').textContent=texto(d);b.onclick=()=>{definir(d,{on:!d.state.on});abrirComodo(id);};g.append(b);}f.append(g);
+  const h=document.createElement('div');h.className='f-topo';h.innerHTML=`<i>${svgI('cheguei')}</i><div><b></b><small></small></div><button class="x" type="button" aria-label="Fechar">✕</button>`;h.querySelector('b').textContent=ROOMS[id];h.querySelector('small').textContent=lista.length+' aparelhos · toque para abrir';h.querySelector('.x').onclick=()=>f.hidden=true;f.append(h);
+  const g=document.createElement('div');g.className='f-lista';for(const d of lista){const b=document.createElement('button');b.type='button';b.className=ativo(d)?'on':'';b.innerHTML=svgI(d.kind)+'<span></span><small></small>';b.querySelector('span').textContent=d.name;b.querySelector('small').textContent=texto(d);b.onclick=()=>abrirAparelho(d);g.append(b);}f.append(g);
   const t=document.createElement('div');t.className='f-cenas';for(const [rot,ic,v] of [['Tudo ligado','dia',true],['Tudo desligado','master',false]]){const b=document.createElement('button');b.type='button';b.innerHTML=svgI(ic)+rot;b.onclick=()=>{for(const d of lista)if(d.kind!=='cortina')d.state.on=v;atualizar();abrirComodo(id);};t.append(b);}f.append(t);}
 svg.addEventListener('click',e=>{if(e.target===svg||e.target.classList.contains('noite')){sel=null;$('#ficha').hidden=true;}});
-for(const c of CENAS){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.innerHTML=svgI(c.icone)+`<span>${c.nome}</span>`;b.setAttribute('aria-label',c.nome);
-  const curto=({saindo:'Sair',master:'Desligar',dia:'Bom dia',noite:'Noite'})[c.id];
-  if(curto){b.querySelector('span').className='longo';const r=document.createElement('span');r.className='curto';r.textContent=curto;b.append(r);}
-  b.onclick=()=>cenaDe(c.id);$('#cenas').append(b);}
+function cartaoCena(c){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='sim-cena';
+  b.dataset.id=c.id;
+  b.dataset.scene='1';
+  b.setAttribute('aria-label','Cena · '+c.nome+' · simulação');
+  b.innerHTML=svgI(c.icone);
+  const nome=document.createElement('span');
+  nome.textContent=c.nome;
+  b.append(nome);
+  b.onclick=e=>{
+    if(origem!==vinculo())return;
+    const cartao=$('#cenas').querySelector('[data-id="'+c.id+'"]')||b;
+    parent.VinciEstadoCartoes?.toque(cartao,cartao,cartao===b?e:null);
+    cenaDe(c.id);
+  };
+  return b;
+}
+for(const c of CENAS)$('#cenas').append(cartaoCena(c));
 const amb=$('#ambientes');for(const [id,n] of Object.entries(ROOMS)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>abrirComodo(id);amb.append(b);}
 $('#diaNoite').onclick=()=>{setNoite(!noite);atualizar();};
 $('#tela').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#app').requestFullscreen?.();
-$('#titulo').textContent='Casa 4D';$('#selo').textContent='Simulação de cenários';$('#carregando').hidden=true;
+$('#titulo').textContent='Casa 4D';$('#selo').textContent='Simulação';$('#carregando').hidden=true;
 setNoite(false);cenaDe('cheguei');clearTimeout(tt);toast.hidden=true;for(const d of devs)if(d.kind==='tv')d.state.on=true;atualizar();
 window.__c4={cenaDe,devs,setNoite:v=>{setNoite(v);atualizar();}};
 

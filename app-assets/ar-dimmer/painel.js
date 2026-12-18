@@ -24,6 +24,87 @@ const criar=(tag,classe,txt)=>{
 function botao(txt,classe,acao){
  const el=criar('button',classe,txt);el.type='button';el.onclick=acao;return el;
 }
+// Apenas o catálogo local de cenas já autorizadas alimenta a lista. O texto nunca executa um comando.
+function vinculosDoPainel(ch,api){
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const sala=s=>{const n=norm(s);return n==='sala de estar'?'sala':['sem ambiente','sem comodo','favoritos','todos','cenas'].includes(n)?'':n};
+ const contem=(n,t)=>!!t&&(' '+n+' ').includes(' '+t+' ');
+ const atual=sala(ch.comodo||api.sala),ar=api.tipo==='ar';
+ function lista(k,v){
+  if(!atual||!ch.vigente())return [];
+  const inv=w.VinciGoogleHouseBridge?.getInventory?.();
+  const equipamentos=inv?.dispositivos||[],cenas=inv?.cenas||[];
+  const aparelho=equipamentos.filter(x=>x.id===api.id);
+  if(aparelho.length!==1)return [];
+  const outraSala=x=>[x.comodo,x.ambiente,x.s].some(t=>sala(t)&&sala(t)!==atual);
+  if(outraSala(aparelho[0]))return [];
+  const nomes=new Set(['sala de estar','sala de jantar','sala','quarto','suite','cozinha','banho','banheiro','varanda','jantar','hall','corredor','lavabo','garagem','cinema','escritorio','jardim',atual]);
+  for(const i of [...equipamentos,...cenas])for(const campo of [i.comodo,i.ambiente])if(sala(campo))nomes.add(norm(campo));
+  const lugares=[...nomes].sort((a,b)=>b.length-a.length);
+  const pares=equipamentos.filter(x=>!outraSala(x)&&sala(x.comodo||x.ambiente)===atual&&
+    (A.tipo(x)===api.tipo||!ar&&/^(light|luz|bulb|lightbulb)$/.test(norm(x.tipo))));
+  const entradas=ch.cenas(),res=[],repeticoes=new Map(),mapa=new Map();
+  for(const t of entradas)repeticoes.set(t.googleSceneId,(repeticoes.get(t.googleSceneId)||0)+1);
+  for(const c of cenas)mapa.set(c.id,mapa.has(c.id)?null:c);
+  for(const t of entradas){
+   const id=t.googleSceneId;
+   const original=mapa.get(id);
+   if(!id||repeticoes.get(id)!==1||!original||outraSala(original)||outraSala(t))continue;
+   const local=sala(original.comodo)||sala(original.ambiente)||sala(t.s);
+   const n=norm(t.n),real=norm(original.nome||t.n);
+   // Uma cena sem ambiente só entra na lista manual se o próprio nome indicar o cômodo sem ambiguidade.
+   const rotulos=new Set();
+   let texto=' '+real+' ';
+   for(const loc of lugares)if(contem(texto,loc)){
+    rotulos.add(sala(loc));texto=texto.replaceAll(' '+loc+' ',' ');
+   }
+   if(rotulos.size>1||rotulos.size===1&&!rotulos.has(atual)||!local&&!rotulos.has(atual))continue;
+   if(!local&&/\b(sala|quarto|suite|escritorio|varanda)\s+(?:\d+|master|social|do|da)\b/.test(real))continue;
+   if(pares.some(x=>x.id!==api.id&&contem(real,norm(x.nome))))continue;
+   const preciso=pares.length<=1||contem(real,norm(aparelho[0].nome));
+   const clima=/\b(ar|ac|split|clima|termostato|condicionado)\b/.test(real);
+   const luz=/\b(luz|luzes|fita|dimmer|led|brilho|iluminacao|luminaria|lampada|spot|lustre|sanca|abajur)\b/.test(real);
+   if((ar?luz:clima)||/\b(cortinas?|persianas?|janela|blackout|tv|som|receiver|porta|portao|fechadura|camera)\b/.test(real))continue;
+   const on=/\b(on|ligar|liga|acender|acende)\b/.test(real),off=/\b(off|desligar|desliga|apagar|apaga)\b/.test(real);
+   const nums=/^(cena|botao|atalho) [0-9]+$/.test(real)?[]:[...String(original.nome||t.n).matchAll(/\d+(?:[.,]\d+)?/g)].map(m=>Number(m[0].replace(',','.')));
+   const graus=ar&&nums.some(x=>x>=ch.cap.min&&x<=ch.cap.max);
+   const nivel=!ar&&(/%/.test(original.nome||t.n)||/\b(alta|baixa|media|brilho)\b/.test(real));
+   const velocidade=ar&&/\b(ventilacao|vel|velocidade|fan|forte|fraca|fraco|alta|baixa|media|medio)\b/.test(real);
+   const modo=ar&&/\b(cool|dry|heat|resfriar|desumidificar|aquecer|ventilar)\b/.test(real);
+   const rotulo=norm(A.rotulo(v,k==='ventilacao'));
+   let bate=false;
+   if(k==='energia'){
+    if((v?off:on)||graus||nivel||modo||velocidade)continue;
+    bate=v?on:off;
+   }else if(k==='temperatura'||k==='brilho'){
+    if(on||off||velocidade||modo)continue;
+    if(nums.length&&!nums.includes(v))continue;
+    bate=nums.length===1&&nums[0]===v;
+   }else{
+    if(on||off||graus||k==='ventilacao'&&modo||k==='modo'&&velocidade)continue;
+    bate=contem(real,rotulo)||contem(real,norm(v));
+    if(k==='ventilacao'){
+     const nomesVelocidade={low:['fraco','fraca','baixa'],medium:['medio','media'],high:['forte','alta']};
+     bate= bate||!!nomesVelocidade[norm(v)]?.some(x=>contem(real,x));
+    }
+    if(!bate&&(velocidade||modo))continue;
+   }
+   res.push({id,nome:t.n,sugerida:!!local&&preciso&&real===n&&(ar?clima:luz)&&bate});
+  }
+  return res;
+ }
+ const contemId=(k,v,id)=>lista(k,v).some(i=>i.id===id);
+ return {...ch,opcoes:lista,
+  disponivel(k,v){
+   if(!ch.disponivel(k,v))return false;
+   const id=ch.vinculoCena(k,v);
+   return !id||contemId(k,v,id);
+  },
+  associar(k,v,id){
+   return (!id||contemId(k,v,id))&&ch.associar(k,v,id);
+  }};
+}
+
 function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
  const {tipo,id,produto}=api,ar=tipo==='ar',tv=api.tv===true;
  const vinculo_id=w.VinciGoogleHouseBridge.getState().structureId;
@@ -64,6 +145,7 @@ function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
   if(ar&&editando)aba(false);
   else if(!ar&&editando)aba(false);
   else aba(abaCenas);
+  if(controle)render();
  };
  function acompanhar(){
   if(!atual()||canalAtual&&!canalAtual.vigente()){
@@ -85,15 +167,16 @@ function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
   controle?.fechar();corpo.replaceChildren();mensagem.textContent='Consultando o aparelho…';
   let timer;
   try{
-   const ch=await Promise.race([A.canal(api,atual),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),8000)})]);
+   let ch=await Promise.race([A.canal(api,atual),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),8000)})]);
    if(!atual()||v!==versao)return;
    if(!ch||ch.bloqueio||ch.cap?.tipo!==tipo){
     A.limparWidget(produto);
     return erro(ch?.bloqueio||'Controle indisponível para este vínculo.');
    }
-   canalAtual=ch;chave=ch.escopo+'.';barra=!tv&&!ar&&obter(chave+'barra')===true;permitir(true);if(api.editarFormato&&!ar&&!tv)edit.click();
+   ch=vinculosDoPainel(ch,api);
+   canalAtual=ch;chave=ch.escopo+'.';barra=!tv&&!ar&&obter(chave+'barra')===true;permitir(true);if(api.editarFormato&&!tv)edit.click();
    const c=ch.cap;
-   const comodo=api.sala&&api.sala!=='Sem ambiente'?api.sala:ch.comodo;
+   const comodo=ch.comodo||(api.sala!=='Sem ambiente'?api.sala:'');
    const alvo={vinculo_id:ch.vinculo_id||vinculo_id,aparelho_id:ch.aparelho_id||id,executor:ch.executor,controle:tipo};
    const escolha=api.escolhaWidget;
    if(escolha&&(!ch.disponivel('energia',escolha.energia==='ON')||Object.keys(alvo).some(k=>alvo[k]!==escolha[k])))return close();
@@ -178,22 +261,38 @@ function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
     for(const m of c.modos)if(String(m).toLowerCase()!=='off')itens.push(['modo',m,'Modo · '+A.rotulo(m)]);
     for(const v of c.velocidades)itens.push(['ventilacao',v,'Ventilação · '+A.rotulo(v,true)]);
    }
-   const ajuste=criar('select',''),cena=criar('select','');
+   const ajuste=criar('select',''),cena=criar('select',''),ajuda=criar('small','aj-aviso');
+   ajuda.style.flexBasis='100%';ajuda.setAttribute('role','status');
    ajuste.setAttribute('aria-label','Ajuste');cena.setAttribute('aria-label','Cena do ajuste');
    itens.forEach((item,i)=>ajuste.add(new Option(item[2],String(i))));
    function opcoes(){
-    cena.replaceChildren(new Option('Sem cena',''));
-    for(const t of ch.cenas())cena.add(new Option(t.n,t.googleSceneId));
-    const [k,v]=itens[ajuste.selectedIndex];cena.value=ch.vinculoCena(k,v)||'';
+    const [k,v]=itens[ajuste.selectedIndex];
+    const direta=ch.direto?.(k,v);
+    cena.replaceChildren(new Option(direta?'Voz · '+comodo:'Sem cena',''));
+    const sugeridas=criar('optgroup',''),outras=criar('optgroup','');
+    sugeridas.label='Sugestões · '+(comodo||'');outras.label='Escolher manualmente';
+    for(const item of ch.opcoes(k,v)){
+     (item.sugerida?sugeridas:outras).append(new Option(item.nome,item.id));
+    }
+    for(const grupo of [sugeridas,outras])if(grupo.children.length)cena.append(grupo);
+    const selecionada=ch.vinculoCena(k,v);
+    const valida=selecionada&&[...cena.options].some(o=>o.value===selecionada);
+    if(selecionada&&!valida){
+     const revisar=new Option('Revisar vínculo','');revisar.disabled=true;
+     cena.add(revisar);revisar.selected=true;
+    }else cena.value=valida?selecionada:'';
+    ajuda.textContent=selecionada&&!valida?'A cena salva não pertence a este ajuste. Escolha outra.':
+      cena.options.length===1&&!direta?'Nenhuma cena compatível neste cômodo.':
+      'Escolha o ajuste e a cena para associar.';
    }
-   ajuste.onchange=opcoes;
+   ajuste.onchange=()=>{opcoes();render()};
    cena.onchange=()=>{
     if(!acesso())return close();
     const [k,v]=itens[ajuste.selectedIndex];
     const ok=ch.associar(k,v,cena.value);opcoes();render();
-    mensagem.textContent=ok?(cena.value?'Cena vinculada.':'Ajuste sem cena.'):'Não foi possível vincular essa cena.';
+    mensagem.textContent=ok?(cena.value?'Cena vinculada.':ch.direto?.(k,v)?'Comando de voz disponível.':'Ajuste sem cena.'):'Não foi possível vincular essa cena.';
    };
-   opcoes();vincular.replaceChildren(ajuste,cena);
+   opcoes();vincular.replaceChildren(ajuste,cena,ajuda);
   }
   editor();
   function atualizarChips(){
@@ -279,7 +378,7 @@ function montar({api,dialog,deck,edit,shortcuts,valid,close,logo}){
    }
    atualizar.hidden=tv||!e.lido||!!e.pedido||!e.aviso;
    mensagem.textContent=e.aviso||(e.pedido?'Aguardando confirmação…':!e.lido?'Consultando o aparelho…':
-    falta||!tem('energia',true)||!tem('energia',false)||chips.some(x=>x.b.hasAttribute('data-sem-cena'))?'Cinza indica ajuste sem cena.':'');
+    falta||!tem('energia',true)||!tem('energia',false)||chips.some(x=>x.b.hasAttribute('data-sem-cena'))?(tv||!vincular.hidden?'Cinza indica ajuste sem cena.':'Para associar uma cena, toque em Editar.'):'');
   };
   render();
  }

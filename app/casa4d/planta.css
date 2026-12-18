@@ -35,24 +35,92 @@ html body #app {
 #editarPlanta svg {width:15px;height:15px;color:var(--acc)}
 #app #foto .pino {font-size:12px;z-index:2;padding:6px;max-width:28vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #app #ficha {z-index:5;max-height:calc(100% - 16px);overflow:auto}
-#app #cenas {
+/* Os controles desta planta são locais, inclusive em uma casa vinculada. */
+#app .topo{gap:8px;min-height:44px}
+#app .topo #selo{
+  display:inline-flex!important;align-items:center;
+  padding:4px 8px;color:#fff!important;border-color:#ffffff44;
+  background:#191919ad;font:500 12px/1.2 var(--sans)!important
+}
+
+html[data-painel-duo] #app .topo #editarPlanta{
+  position:static;transform:none;min-width:0;padding:0 5px
+}
+@media(max-width:420px){
+ #app .topo{gap:4px}
+ 
+ #app .topo #selo{font-size:11px!important;padding-inline:5px}
+ html[data-painel-duo] #app .topo #editarPlanta svg{display:none}
+}
+#app #cenas{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;
-  padding:0;gap:clamp(3px,.65vw,9px);margin:0;width:100%;min-width:0;overflow:hidden
+  padding:0 4px 4px;gap:clamp(4px,.65vw,9px);margin:0;width:100%;min-width:0;overflow:hidden
 }
-#app #cenas button {
-  flex-direction:row;align-items:center;justify-content:center;gap:5px;
-  height:clamp(32px,5.3dvh,42px);min-height:0;width:100%;padding:0 1px;
-  background:var(--vidro-fundo,#8882)!important;border:none!important;border-radius:8px;
-  font-family:var(--sans)!important;letter-spacing:0;text-transform:none;white-space:nowrap;min-width:0
+#app #cenas button,#app #ficha .f-cenas button.sim-cena{
+  --topo:#e8fcff;--base:#001625;--aro:rgba(123,236,255,.60);--cor:#eeff00;
+  --vidro:linear-gradient(164deg,rgba(2,28,55,.94) 2%,rgba(1,78,114,.91) 37%,rgba(12,206,238,.94) 68%,rgba(122,241,255,.95) 100%);
 }
-#app #cenas button span {font:500 clamp(10px,1.95vw,15px)/1.1 var(--sans)!important}
-#app #cenas button svg {width:16px;height:16px;flex:none}
-#app #cenas button[aria-pressed=true] {background:var(--acc)!important;color:#13110b!important}
-#app #cenas button[aria-pressed=true] svg {color:inherit}
-#app #cenas .curto {display:none}
-@media(max-width:780px){#app #cenas button svg{display:none}}
-@media(max-width:585px){#app #cenas .curto{display:inline}#app #cenas .longo{display:none}}
-@media(max-width:350px){#app #cenas button span{font-size:9px!important}}
+html[data-marca="leda"] #app #cenas button,html[data-marca="leda"] #app #ficha .f-cenas button.sim-cena{
+  --topo:#fff5e4;--base:#281405;--aro:rgba(255,227,183,.58);--cor:#ff6a00;
+  --vidro:linear-gradient(164deg,rgba(63,39,19,.90) 2%,rgba(123,88,53,.90) 37%,rgba(231,190,139,.96) 68%,rgba(255,234,199,.95) 100%);
+}
+#app #cenas button.sim-cena,#app #ficha .f-cenas button.sim-cena{
+  position:relative;display:block;overflow:hidden;isolation:isolate;
+  height:clamp(52px,8.6dvh,76px);min-height:0;width:100%;min-width:0;padding:0;
+  background:var(--vidro)!important;border:1px solid var(--aro)!important;
+  border-radius:clamp(10px,1.8vmin,16px);color:var(--topo)!important;
+  text-transform:none;white-space:nowrap;letter-spacing:0;transition:transform .15s;
+}
+#app .sim-cena::before{
+  content:"CENA";position:absolute;top:10%;left:8%;color:inherit;
+  font:500 clamp(9px,1vw,12px)/1 var(--sans);letter-spacing:.045em
+}
+#app #cenas button.sim-cena svg,#app #ficha .f-cenas button.sim-cena svg{
+  display:block;position:absolute;top:7%;right:7%;width:clamp(15px,2.2vmin,21px);
+  height:auto;color:inherit!important
+}
+#app #cenas button.sim-cena span,#app #ficha .f-cenas button.sim-cena span{
+  position:absolute;left:8%;right:5%;bottom:8%;width:auto;
+  font:500 clamp(11px,1.55vw,16px)/1.14 var(--sans)!important;letter-spacing:0;
+  text-align:left;color:var(--base)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#app #cenas button[aria-pressed=true].sim-cena{
+  box-shadow:inset 0 0 0 2px #ffffffd9;border-color:#fff!important
+}
+#app #ficha .f-cenas button.sim-cena{width:clamp(92px,26vw,128px);height:60px;flex:1 1 92px;max-width:142px}
+#app #ficha .f-cenas button.sim-cena span{font-size:12px!important}
+#app #cenas button.sim-cena:is(.cd-pulso,:active),#app #ficha .f-cenas button.sim-cena:is(.cd-pulso,:active){
+  background:#000!important;box-shadow:none;color:var(--cor)!important;--base:var(--cor);border-color:var(--cor)!important
+}
+#app #cenas button.sim-cena.cd-pulso:is([data-fase="amarelo"],[data-fase="laranja"]),
+#app #ficha .f-cenas button.sim-cena.cd-pulso:is([data-fase="amarelo"],[data-fase="laranja"]){
+  background:var(--cor)!important;color:#000!important;--base:#000
+}
+#app .sim-cena .cd-onda{
+  position:absolute;pointer-events:none;display:block;z-index:-1;
+  width:280%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle closest-side,transparent 48%,rgba(255,255,255,.13) 69%,rgba(10,12,17,.16) 76%,rgba(255,255,255,.45) 79%,rgba(255,255,255,.12) 81%,transparent 84%);
+  animation:onda4d 515ms cubic-bezier(.22,.62,.31,1) both
+}
+@keyframes onda4d{
+  from{transform:translate(-50%,-50%) scale(.035);opacity:0}
+  15%{opacity:1}
+  to{transform:translate(-50%,-50%) scale(1.16);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .sim-cena .cd-onda{display:none}
+  #app button.sim-cena{transition:none}
+}
+@media(max-width:600px) and (min-height:420px){
+ #app #cenas{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #app #cenas button.sim-cena span{font-size:clamp(11px,3vw,14px)!important}
+}
+@media(max-height:419px){
+ #app #cenas button.sim-cena{height:44px}
+}
+@media(max-width:600px) and (max-height:419px){
+ #app #cenas{grid-template-columns:repeat(6,minmax(82px,1fr));overflow:auto;justify-content:start}
+}
 #editor4d {
   border:0;padding:0;color:var(--txt);background:var(--panel);border-radius:18px;
   width:min(94%,480px);max-width:100%;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;
@@ -143,3 +211,39 @@ html[data-painel-duo] #editor4d #cancelar4d {order:-1;min-width:44px;min-height:
   background:#000!important;color:var(--acc)!important;transition-property:transform
 }
 #app #cenas button:active :is(span,svg),#app #ficha .f-cenas button:active svg{color:inherit!important}
+
+/* O cartão de associação não representa a leitura de um equipamento real. */
+#app #ficha .assoc4d{display:grid;gap:10px;min-width:0;text-align:left}
+#app #ficha .assoc4d .a4-topo{display:flex;align-items:center;gap:8px}
+#app #ficha .assoc4d .a4-topo>div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#app #ficha .assoc4d .a4-topo b{display:block;font-size:17px!important;font-weight:550}
+#app #ficha .assoc4d .a4-topo span{color:var(--acc);font-size:13px!important}
+#app #ficha .assoc4d .a4-corpo,#app #ficha .assoc4d .a4-lista{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);min-width:0}
+#app #ficha .assoc4d .a4-corpo:empty,#app #ficha .assoc4d .a4-status:empty{display:none}
+#app #ficha .assoc4d p{margin:0;font-size:13px!important;opacity:.86}
+#app #ficha .assoc4d .a4-modo{display:flex;align-items:center;gap:8px;min-height:38px}
+#app #ficha .assoc4d .a4-modo input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+#app #ficha .assoc4d .a4-linha{display:grid;gap:4px;min-width:0}
+#app #ficha .assoc4d .a4-linha span{font-size:13px!important;font-weight:500}
+#app #ficha .assoc4d select,#app #ficha .assoc4d button:not(.x){
+  width:100%;min-width:0;min-height:44px;border-radius:12px;padding:8px 10px;
+  border:1px solid #ffffff33!important;background:#ffffff0b!important;color:#fff!important;
+  color-scheme:dark;font:400 15px/1.25 var(--sans)!important;overflow-wrap:anywhere
+}
+#app #ficha .assoc4d select{white-space:nowrap;text-overflow:ellipsis;font-size:16px!important}
+#app #ficha .assoc4d option{background:#181817;color:#fff}
+#app #ficha .assoc4d .a4-acoes{display:flex;gap:6px;flex-wrap:wrap}
+#app #ficha .assoc4d .a4-acoes button{flex:1 1 78px}
+#app #ficha .assoc4d button.a4-gravar:not(.x){background:var(--acc)!important;color:#111!important;flex:3 1 160px;font-weight:550!important}
+#app #ficha .assoc4d button.a4-usar:not(.x){display:grid;gap:4px;justify-items:start;text-align:left}
+#app #ficha .assoc4d button.a4-usar b{color:var(--acc);font-weight:550}
+#app #ficha .assoc4d button.a4-usar small{font-size:13px!important;color:#fff!important}
+#app #ficha .assoc4d button.a4-demo:not(.x){background:transparent!important;border:0!important;font-size:13px!important}
+#app #ficha .assoc4d button:disabled{opacity:.6}
+#app #ficha .assoc4d .a4-status{color:#f4f4ed;font-size:13px!important;overflow-wrap:anywhere}
+
+#app #ficha .assoc4d button.x{color:#fff!important;opacity:1;font:400 18px/1 var(--sans)!important}
+#app #ficha .assoc4d button.x:focus-visible{outline:2px solid var(--acc)!important}
+#app #ficha .assoc4d .a4-modo input{color-scheme:dark}
+#app #ficha .assoc4d option:checked {background:#394342}
+#app #ficha .assoc4d select optgroup{font-weight:550!important}

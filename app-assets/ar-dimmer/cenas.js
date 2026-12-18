@@ -17,7 +17,8 @@ async function requisitar(token,produto,dados){
    body:JSON.stringify({token,produto,...dados})});
   if(r.status===429)throw Object.assign(Error(),{limite:true});
   const j=await r.json();
-  if(token!==sessao()||!r.ok||j.ok!==true)negar();
+  if(token!==sessao()||!r.ok)negar();
+  if(j.ok!==true&&!(j.enviado===true&&!j.erro&&['ajuste_casa','comando'].includes(dados.acao)))negar();
   return j;
  }finally{clearTimeout(t)}
 }
@@ -65,6 +66,16 @@ A.vinculoGoogle=function(){
  const v=lerObjeto('felyx.googleExtra.v1:'+w.VinciGoogleHouseOwner());
  return v.provider==='google'?w.VinciGoogleHouse.identity(v):null;
 };
+A.ligarPlanta=function(produto,grade,abrir){
+  A.planta?.({produto,grade,abrir,async consulta(vinculo){
+   const token=sessao(),dados=await catalogo(token,produto,vinculo);
+   return {dados,mesmaSessao:()=>!!token&&token===sessao()&&w.VinciCasaServidor?.ativo()&&
+    w.VinciGoogleHouseBridge?.getState?.().structureId===vinculo};
+  },async comando(dados,id,acao,mesmaSessao){
+   if(!mesmaSessao())negar();
+   return requisitar(sessao(),produto,{acao:'comando',acao_alvo:acao,alvo_id:id,casa_id:dados.casa_id,vinculo_id:dados.vinculo_id});
+  }});
+};
 A.canal=async function(api,vigente){
  const {id,produto,tipo}=api,token=sessao(),bridge=w.VinciGoogleHouseBridge;
  const original=bridge.getState(),vinculo=original.structureId,google=id.startsWith('g:');
@@ -100,6 +111,51 @@ A.canal=async function(api,vigente){
  for(const tile of api.scenes()){
   const k=tile.googleSceneId;visiveis.set(k,visiveis.has(k)?null:tile);
  }
+ // Guardar valores primitivos. Uma mudança local pode reaproveitar os mesmos objetos do inventário.
+ const normal=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const sala=v=>{
+  const n=normal(v);
+  return n==='sala de estar'?'sala':['sem ambiente','sem comodo','favoritos','todos','cenas'].includes(n)?'':n;
+ };
+ const detalhes=x=>[x?.comodo,x?.ambiente,x?.s].map(sala);
+ function destino(alvo,p,inv){
+  const local=unica(inv?.dispositivos,id);
+  if(inv?.dispositivos&&!local)return null;
+  const locais=[sala(api.sala),...detalhes(alvo),...detalhes(p),...detalhes(local)];
+  const nome=locais.find(Boolean);
+  if(!nome||locais.some(x=>x&&x!==nome))return null;
+  return {nome,chave:JSON.stringify([p.aparelho_id||'',...locais])};
+ }
+ const inventario=bridge.getInventory?.(),inicio=destino(d,par,inventario);
+ function origemCena(c,ref,tile,inv){
+  const s=unica(c.cenas,ref),local=unica(inv?.cenas,ref);
+  if(!inicio||!s||!tile||inv?.cenas&&!local)return null;
+  const locais=[...detalhes(s),...detalhes(tile),...detalhes(local)];
+  if(locais.some(x=>x&&x!==inicio.nome))return null;
+  const nome=normal(s.nome||local?.nome||tile.n);
+  // O nome pode tirar uma cena ambígua da seleção. Nunca substitui o ID aprovado.
+  const lugares=new Set(['sala de estar','sala de jantar','sala','quarto','suite','cozinha','banho','banheiro',
+    'varanda','jantar','hall','corredor','lavabo','garagem','cinema','escritorio','jardim',inicio.nome]);
+  for(const x of [...lista(c.aparelhos),...lista(c.cenas)])for(const v of detalhes(x))if(v)lugares.add(v);
+  let texto=' '+nome+' ',citado=false;
+  for(const lugar of [...lugares].sort((a,b)=>b.length-a.length)){
+   const termo=' '+lugar+' ';
+   if(!texto.includes(termo))continue;
+   if(sala(lugar)!==inicio.nome)return null;
+   citado=true;texto=texto.replaceAll(termo,' ');
+  }
+  if(!locais.some(Boolean)&&(!citado||/\b(sala|quarto|suite|escritorio|varanda)\s+(?:\d+|master|social|do|da)\b/.test(nome)))return null;
+  return JSON.stringify([nome,normal(local?.nome),normal(tile.n),...locais]);
+ }
+ const origens=new Map();
+ for(const [ref,tile] of visiveis)origens.set(ref,origemCena(j,ref,tile,inventario));
+ function conferirSalas(c,p,alvo,refs){
+  const inv=bridge.getInventory?.();
+  if(!inicio||destino(alvo,p,inv)?.chave!==inicio.chave||refs.some(ref=>
+    !origens.get(ref)||origens.get(ref)!==origemCena(c,ref,api.find('',ref),inv))){
+   revogado=true;negar();
+  }
+ }
  const valida=(cat,ref)=>{
   if(typeof ref!=='string'||!ref||!atual())return false;
   const s=unica(cat.cenas,ref),tile=cat===j?visiveis.get(ref):api.find('',ref);
@@ -126,7 +182,19 @@ A.canal=async function(api,vigente){
   if(!ids.has(k))ids.set(k,cena(j,par,op,v));
   return ids.get(k);
  }
- const disponivel=(op,v)=>!!vinculoCena(op,v);
+ // Só o servidor pode liberar um controle de voz para o alvo e cômodo exatos.
+ function voz(p,alvo,op,v){
+  if(google||!nativo||!p?.comodo||p.comodo!==par.comodo||p.comodo!==alvo.comodo||
+     p.aparelho_id!==id||p.controle?.tipo!==tipo||!lista(p.controle.voz).includes(op))return false;
+  const c=A.capacidades(alvo,p.controle);
+  if(!c)return false;
+  if(tipo==='ar'&&op==='temperatura'||tipo==='dimmer'&&op==='brilho')
+   return Number.isFinite(v)&&v>0&&v>=c.min&&v<=c.max&&A.ajustar(v,c)===v;
+  if(tipo!=='ar'||String(v).toLowerCase()==='off')return false;
+  return op==='modo'?c.modos.includes(v):op==='ventilacao'&&c.velocidades.includes(v);
+ }
+ const direto=(op,v)=>voz(par,d,op,v);
+ const disponivel=(op,v)=>!!vinculoCena(op,v)||direto(op,v);
  function associar(op,v,ref){
   if(!atual()||ref&&!valida(j,ref))return false;
   const k=chave(op,v);
@@ -167,18 +235,31 @@ A.canal=async function(api,vigente){
   if(pedido.op==='energia'&&pedido.valor===true){
    for(const k of ['modo','temperatura','ventilacao','brilho'])if(pedido[k]!=null)itens.push([k,pedido[k]]);
   }
+  // Energia só restaura valores que tenham cenas próprias. Um arraste envia um único pedido.
+  if(pedido.op==='energia')for(let n=itens.length-1;n>0;n--)if(!vinculoCena(...itens[n]))itens.splice(n,1);
+  if(itens.length===1&&!vinculoCena(pedido.op,pedido.valor)&&direto(pedido.op,pedido.valor)){
+   if(!pendente()||!atual())negar();
+   const {c,par:p,d:alvo}=await conferir();
+   const {op,valor}=pedido;
+   conferirSalas(c,p,alvo,[]);
+   if(!pendente()||!atual()||c.casa4d?.ar_dimmer!==1||cena(c,p,op,valor)||!voz(p,alvo,op,valor))negar();
+   const r=await requisitar(token,produto,{acao:'ajuste_casa',casa_id:casa,vinculo_id:vinculo,aparelho_id:id,comodo:p.comodo,op,valor});
+   if(!atual()||r.confirmado!==true&&r.enviado!==true)negar();
+   return;
+  }
   const ids=itens.map(([op,v])=>vinculoCena(op,v));
   if(ids.some(id=>!id))negar();
   for(let i=0;i<ids.length;i++){
    if(!pendente()||!atual())negar();
-   const {c,par:p}=await conferir();
+   const {c,par:p,d:alvo}=await conferir();
+   conferirSalas(c,p,alvo,ids);
    if(!pendente()||!atual()||itens.some(([op,v],k)=>ids[k]!==cena(c,p,op,v)))negar();
    const r=await requisitar(token,produto,{acao:'comando',acao_alvo:'ativar',alvo_id:ids[i],casa_id:casa,vinculo_id:vinculo});
    if(!atual()||r.confirmado!==true)negar();
   }
  }
  return {cap,executor:google?'google':'amazon',comodo:par.comodo||d.comodo,escopo,vinculo_id:extra?.structureId||vinculo,aparelho_id:google?id.slice(2):id,
-  vigente:atual,disponivel,vinculoCena,associar,cenas:()=>api.scenes().filter(t=>valida(j,t.googleSceneId)),
+  vigente:atual,disponivel,direto,vinculoCena,associar,cenas:()=>api.scenes().filter(t=>valida(j,t.googleSceneId)),
   inicial:google?leitura(d):null,ler,enviar};
 };
 })(window);
