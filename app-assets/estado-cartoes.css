@@ -150,3 +150,16 @@
   bottom:auto!important;right:auto!important;width:14%!important;height:19%!important;stroke:var(--tom)!important;
  }
 }
+
+@layer energia {
+ @media (min-width:445px) and (max-width:490px), (min-width:920px) and (max-width:980px), (min-width:1300px){
+  #grid>.tile[data-scene="1"]>.cd-nome{bottom:calc(4.5% + 1px)!important}
+ }
+ @media (min-width:375px) and (max-width:405px){
+  #grid>.tile[data-scene="1"]>.cd-cena{top:-1px!important}
+ }
+ @media (min-width:650px) and (max-width:690px){
+  #grid>.tile[data-scene="1"]>.cd-cena{top:1px!important}
+ }
+ @media(max-width:340px){html[data-cd-mini] #grid>.tile .cd-ico svg{stroke-width:1.1!important}}
+}
