@@ -204,7 +204,7 @@ function medir(){
  const m=[c,vao,lado,usa,linhas].join();rotuloQtd();
  if(m===medida)return;medida=m;const s=doc.documentElement.style;
  s.setProperty('--cd-cols',c);s.setProperty('--cd-vao',vao+'px');s.setProperty('--cd-lado',lado+'px');doc.documentElement.dataset.cdCols=c;
- s.setProperty('--cd-trilho',usa||linhas?lado+'px':'minmax(0,1fr)');doc.documentElement.toggleAttribute('data-cd-mini',lado<76);
+ s.setProperty('--cd-trilho',lado+'px');doc.documentElement.toggleAttribute('data-cd-mini',lado<76);
 }
 /* ---------- quantos cards na tela (vale neste aparelho) ---------- */
 function rotuloQtd(){const n=Math.min(qtd,teto),x=(n?n+' cards':'Cards por tela')+' ▾';if(bq.textContent===x)return;bq.textContent=x;bq.setAttribute('aria-label','Quantos cards na tela: '+(n||'automático'));}
@@ -394,6 +394,9 @@ function tela(qual){
  const mudar=(fn,aviso1)=>{const atual=tiles[iM()];if(!atual){fecharMenu();return;}const f=foto();fn(atual);gravar();avisar(aviso1,desfazerAcao(f));};
  const cena=isSceneTile(t);
  if(qual==='inicio'){
+  if(!cena&&grid.querySelector('.tile[data-i="'+iM()+'"]')?.dataset.energia==='incerto'){
+   const estado=el('p','cd-sem-leitura');estado.textContent='Sem leitura';cx.append(estado);
+  }
   linha(t.fav?'Tirar dos Favoritos':'Pôr nos Favoritos',()=>{const atual=tiles[iM()];if(!atual){fecharMenu();return;}const v=!atual.fav;mudar(q=>{q.fav=v;},v?atual.n+' está nos Favoritos':atual.n+' saiu dos Favoritos');fecharMenu();});
   linha('Mudar o nome',()=>tela('nome'));
   linha('Trocar o ícone',()=>tela('icone'));

@@ -9,7 +9,7 @@
   const brilho=d?.brilho??d?.brightnessPercent;
   const dimmer=percentual(brilho)||root.VinciAjuste?.tipo?.(d)==='dimmer'||/^(dimmer|dimmablelight)$/i.test(d?.tipo);
   if(on===null)return {estado:'incerto',texto:'—',leitor:'Estado indisponível'};
-  if(!on)return {estado:'off',texto:dimmer?'0%':'OFF',leitor:'Desligado'};
+  if(!on)return {estado:'off',texto:'OFF',leitor:'Desligado'};
   const valor=dimmer&&percentual(brilho)&&brilho>0?Math.max(1,Math.round(brilho))+'%':'';
   return {estado:'on',texto:valor||'ON',leitor:valor?'Ligado, brilho '+valor:'Ligado'};
  }
