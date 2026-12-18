@@ -109,7 +109,7 @@
       const b=btn('vc-key vc-'+(keys[k]?k:'slot'),label(k),ico);
       b.dataset.key=k;
       if(txt)b.append(node('span','',txt));
-      b.onclick=()=>press(k,b);buttons.set(k,b);holder.append(b);
+      b.onclick=e=>press(k,b,e);buttons.set(k,b);holder.append(b);
     }
     if(!api.ajustavel){
     key('on',top,'ON','on');key('off',top,'OFF','off');key('mute',top,'Mudo','mute');
@@ -134,7 +134,11 @@
         b.classList.toggle('cena-vinculada',!!scene);
         if(!keys[k]){
           if(scene&&ref.ic)b.dataset.icone=ref.ic;else delete b.dataset.icone;
+          if(scene)b.dataset.scene='1';else delete b.dataset.scene;
+          // O retorno rápido do servidor não interrompe a onda do toque.
+          const onda=scene&&b.querySelector('.cd-onda');
           b.replaceChildren();
+          if(onda)b.append(onda);
           if(name){
             const ico=node('i','vc-mini');ico.innerHTML=api.icon(scene&&ref.ic?{...scene,ic:ref.ic}:scene);
             b.append(ico,node('span','vc-slot-name',name));
@@ -143,7 +147,7 @@
             b.insertAdjacentHTML('beforeend',icon('add'));
           }
         }
-        const suffix=name?' · '+name:!native[k]||ref?' · Selecionar cena':'';
+        const suffix=name?' · '+(scene&&!keys[k]?'Cena · ':'')+name:!native[k]||ref?' · Selecionar cena':'';
         b.setAttribute('aria-label',label(k)+suffix);b.title=label(k)+suffix;
       }
     }
@@ -222,7 +226,7 @@
       input.oninput=draw;
       chooser.replaceChildren(bar,node('h2','','Qual cena você quer?'),input,list);draw();cancel.focus({preventScroll:true});
     }
-    async function press(k,b){if(api.ajustavel&&!a.ajuste?.acesso())return close();
+    async function press(k,b,e){if(api.ajustavel&&!a.ajuste?.acesso())return close();
       if(!valid())return close();
       const ref=map[k],cmd=ref?ref.cmd:native[k];
       const scene=ref?.id&&api.find('',ref.id);
@@ -230,6 +234,7 @@
       if(b.dataset.wait==='1')return;
       b.dataset.wait='1';
       try{
+        if(scene&&b.dataset.scene==='1')window.VinciEstadoCartoes?.toque(b,b,e);
         const response=await api.send(scene?.n||cmd,b,scene?.googleSceneId,status);
         if(valid()){tip(response || status.textContent);render();}
       }finally{delete b.dataset.wait;}

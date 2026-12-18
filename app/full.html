@@ -1546,6 +1546,7 @@ async function rcEnviarGoogle(alvo, btn, cenaId, estado){
     } else {
       const cena=rcResolverCena(alvo,cenaId);
       if(!cena) throw Error('Cena não encontrada nesta casa.');
+      if(btn?.dataset.scene==='1')feedbackCena(btn);
       const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: 'ativar a cena ' + cena.n, googleSceneId: cena.googleSceneId }); const j = await r.json();
       if(controle!==rcAtual||controle.chave!==rcChave(t)||sessaoCaiu(r,j))return; ok = j.ok === true; msg = j.confirmado===false && ok ? 'enviado' : j.text || j.erro || '';
     }
@@ -1581,6 +1582,18 @@ function rcDaCena(nome){
 function rcDesenhar(){
   const g = document.getElementById('rcBotoes');
   g.innerHTML = rcAtual.botoes.map((b, i)=>`<button type="button" data-rcb="${i}" data-rot="${esc(String(b.rot).toLowerCase())}" ${b.cena ? '' : 'data-vazio="1"'} title="${esc(b.cena ? 'cena ' + b.cena : 'sem cena: toque em editar botões')}">${esc(b.rot)}</button>`).join('') + (rcModoEditar ? '<button type="button" data-rcadd="1" class="rcAdd">+ botão</button>' : '');
+  if(rcAtual.google){
+    const comandos=rcCmdsDisponiveis(rcAtual.t);
+    for(const tecla of g.querySelectorAll('[data-rcb]')){
+      const ref=rcAtual.botoes[Number(tecla.dataset.rcb)];
+      if(!ref.cena||(!ref.cenaId&&comandos.includes(ref.cena)))continue;
+      if(!rcResolverCena(ref.cena,ref.cenaId)){if(!rcModoEditar)tecla.remove();continue;}
+      tecla.dataset.scene='1';
+      tecla.setAttribute('aria-label','Cena · '+ref.rot);
+      const nome=document.createElement('span');nome.className='vc-slot-name';nome.textContent=ref.rot;
+      tecla.replaceChildren(nome);
+    }
+  }
   document.getElementById('rcEditar').textContent = rcAtual.google ? (rcModoEditar ? 'concluir' : 'editar teclas') : 'Atualizar dispositivos e cenas';
   document.getElementById('rcEd').hidden = true; rcEditando = -1;
 }
@@ -1620,7 +1633,11 @@ document.getElementById('remote').addEventListener('click', (e)=>{
   const k = e.target.closest('[data-rcb]'); if(!k) return;
   const i = Number(k.dataset.rcb), b = rcAtual.botoes[i];
   if(rcModoEditar || !b.cena){ if(!rcModoEditar){ rcModoEditar = true; rcDesenhar(); } rcAbrirEditor(i); return; }
-  if(rcAtual.google){ rcEnviarGoogle(b.cena, k, b.cenaId); return; }
+  if(rcAtual.google){
+    if(k.dataset.busy==='1')return;
+    if(k.dataset.scene==='1'&&rcResolverCena(b.cena,b.cenaId))window.VinciEstadoCartoes?.toque(k,k,e);
+    rcEnviarGoogle(b.cena,k,b.cenaId);return;
+  }
   rcEnviar('ativar a cena ' + b.cena, k);
 });
 gridEl.addEventListener('click', (e)=>{
@@ -3140,8 +3157,9 @@ html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide:nth-
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="news"] #newsTec .slide img{animation:none!important}
 </style>
 <link rel="stylesheet" href="../app-assets/cards-1112.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/hoje-1112.css?v=20261213-conta"><script src="../app-assets/hoje-1112.js?v=20261212-claude2" defer></script><link rel="stylesheet" href="../app-assets/estado-cartoes.css?v=1712-gradiente4">
+<link rel="stylesheet" href="../app-assets/atalhos-cena.css?v=1712-1">
 <script src="../app-assets/estado-cartoes.js?v=1712-gradiente4" defer></script>
-<script src="../app-assets/cards-1112.js?v=1712-gradiente4" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/ar-dimmer/painel.css?v=1712-A1"><script src="../app-assets/ar-dimmer/controle.js?v=1712-A1" defer></script><script src="../app-assets/casa-max.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
+<script src="../app-assets/cards-1112.js?v=1712-gradiente4" defer></script><link rel="stylesheet" href="../app-assets/casa-max.css?v=20261213-max5"><link rel="stylesheet" href="../app-assets/controle-casa.css?v=20261213-toque1"><link rel="stylesheet" href="../app-assets/ar-dimmer/painel.css?v=1712-A1"><script src="../app-assets/ar-dimmer/controle.js?v=1712-atalhos1" defer></script><script src="../app-assets/casa-max.js?v=20261214-voz1" defer></script><link rel="stylesheet" href="../app-assets/duo-1312.css?v=20261213-max5-tech"><script src="../app-assets/duo-1312.js?v=20261213-duo14" defer></script>
 <style id="vinci-smart-glass-v2">
 html body #hud#hud#hud#hud#hud#hud#hud#hud[data-tab="rooms"] #matrix {
   gap: 4px !important;

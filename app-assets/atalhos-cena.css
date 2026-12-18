@@ -1,0 +1,46 @@
+/* Os atalhos do controle usam as tintas e o pulso da grade da casa. */
+@layer atalhosCena {
+ :is(#controleCasa .vc-grid .vc-slot,#rcBotoes [data-rcb])[data-scene="1"] {
+  --cartao:var(--cena-vidro);--topo:var(--cena-topo);--base:var(--cena-base);--aro:var(--cena-borda);
+  position:relative!important;isolation:isolate;overflow:hidden;container-type:size;
+  background:var(--cartao)!important;border:1px solid var(--aro)!important;
+  color:var(--topo)!important;box-shadow:none!important;text-shadow:none!important;
+  opacity:1!important;animation:none!important;transition-property:transform!important;
+ }
+ #rcBotoes [data-rcb][data-scene="1"]{border-radius:14px!important}
+ :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"]::before{
+  content:"CENA";position:absolute;left:7%;top:9%;font-size:clamp(8px,11cqw,12px);
+  font-weight:500;line-height:1;letter-spacing:.04em;color:var(--topo)!important;
+ }
+ #controleCasa .vc-grid [data-scene="1"]>.vc-mini{
+  position:absolute;right:7%;top:6%;color:var(--topo)!important
+ }
+ #controleCasa .vc-grid [data-scene="1"]>.vc-mini svg{
+  width:clamp(11px,30cqh,22px)!important;height:auto;color:inherit!important
+ }
+ :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"]>.vc-slot-name{
+  position:absolute;left:7%;right:6%;bottom:7%;color:var(--base)!important;
+  display:-webkit-box;overflow:hidden;overflow-wrap:anywhere;-webkit-box-orient:vertical;
+  -webkit-line-clamp:1!important;text-align:left;font-weight:500;font-size:clamp(10px,14cqw,16px)!important;line-height:1.06!important;
+ }
+ @container (min-height:56px) {
+  :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"]>.vc-slot-name{
+   -webkit-line-clamp:2!important;font-size:clamp(10px,min(16cqh,14cqw),16px)!important
+  }
+ }
+ :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"].cd-pulso{
+  --cartao:#000;--topo:var(--cd-cor);--base:var(--topo);--aro:var(--cd-cor)
+ }
+ :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"].cd-pulso:is([data-fase="amarelo"],[data-fase="laranja"]){
+  --cartao:var(--cd-cor);--topo:#000
+ }
+ :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"]>.cd-onda{
+  position:absolute;pointer-events:none;display:block;z-index:-1;border-radius:50%;
+  width:280%;aspect-ratio:1;max-width:none;
+  background:radial-gradient(circle closest-side,transparent 48%,rgba(255,255,255,.13) 69%,rgba(10,12,17,.16) 76%,rgba(255,255,255,.45) 79%,rgba(255,255,255,.12) 81%,transparent 84%);
+  animation:cd-agua 515ms cubic-bezier(.22,.62,.31,1) both
+ }
+ @media(prefers-reduced-motion:reduce){
+  :is(#controleCasa .vc-grid,#rcBotoes) [data-scene="1"]>.cd-onda{display:none}
+ }
+}
