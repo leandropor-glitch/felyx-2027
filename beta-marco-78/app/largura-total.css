@@ -1,0 +1,23 @@
+/* 09/12/2026 20h (Leandro, áudio): telas largas e deitadas usam a largura toda. Vale para Felyx e Leda.
+   - Casa/Favoritos: quadrados do mesmo tamanho, quantos couberem por linha (não 4 esticados).
+   - Hoje: sem o teto de 1280px; em janela larga (Mac, iMac, monitor) as notícias se espalham ao lado.
+   - Receitas (Leda): deitado e em telas largas, cards em todas as colunas que couberem. */
+html body #hud#hud#hud#hud#hud#hud[data-duo-layout-v2] #grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important}
+@media (min-width:900px){html body #hud#hud#hud#hud#hud#hud[data-duo-layout-v2] #grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important}}
+html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!important}
+@media (min-width:1500px){
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{
+    grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr) minmax(0,280px)!important;
+    grid-template-areas:"av n1 n2 mk" "av n1 n2 clima" "fav fav fav fav" "c4d c4d c4d c4d"!important}
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #newsTec{display:flex!important;flex-direction:column!important;min-height:0!important;height:auto!important}
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #newsTec .slides{flex:1 1 auto!important;min-height:200px!important}
+}
+@media (orientation:landscape),(min-width:1000px){
+  html body #receitas .rcTopo,html body #receitas .rcForca,html body #receitas .rcFiltro,html body #receitas .rcLista{max-width:none!important}
+  html body #receitas .rcLista{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
+}
+/* 09/12 20h20: telas altas (iMac, Mac mini) — a primeira fileira cresce com a altura e não sobra vão embaixo */
+@media (min-width:1500px) and (min-height:1000px){
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-rows:minmax(28vh,auto) minmax(28vh,auto) auto auto!important}
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .slides{min-height:44vh!important}
+}

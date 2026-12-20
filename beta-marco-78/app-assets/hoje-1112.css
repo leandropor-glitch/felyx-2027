@@ -1,0 +1,88 @@
+/* 11/12/2026 (Leandro): aba Hoje. Ao lado do avatar só cotações e clima completo; as 4 notícias embaixo, legíveis. Felyx e Leda. */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:max-content!important;grid-auto-rows:max-content!important;align-content:start!important;
+  grid-template-areas:"av mk" "av clima" "n1 n1" "n2 n2" "fav fav" "c4d c4d"!important;gap:12px!important;align-items:stretch!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] :is(#market,#climaP){justify-content:flex-start!important;height:auto!important;min-height:0!important;min-width:0!important;padding:12px!important;background:#0B0C0D!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-cards="leda"] body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] :is(#market,#climaP,.news){background:#150D08!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox{display:none!important}
+#hoClima{color:#fff;font-size:14px;line-height:1.25}
+#hoClima .a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#hoClima .a b{font-size:clamp(34px,5.400vw,50px);font-weight:700;line-height:1}#hoClima .a span{font-size:15px;font-weight:600}#hoClima .a span::first-letter{text-transform:uppercase}
+#hoClima dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:10px 0 0}#hoClima dt{font-size:12px;color:#C9C9C9}#hoClima dd{margin:0;font-size:16px;font-weight:700;white-space:nowrap}
+#hoClima .d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #3a3a3a;text-align:center}#hoClima .d i{display:block;font-style:normal;font-size:12px;color:#C9C9C9}#hoClima .d b{font-size:15px}#hoClima .d em{display:block;font-style:normal;font-size:12px;color:var(--cd-cor)}
+/* notícias: foto em cima, título embaixo em fundo liso, sem carrossel */
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news{display:flex!important;flex-direction:column!important;min-height:0!important;height:auto!important;padding:12px!important;background:#0B0C0D!important;overflow:visible!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news :is(.pf,.bar,.tag,.shade,.ph .pr){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .ph{padding:0 0 8px!important;margin:0!important;min-height:0!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slides{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;aspect-ratio:auto!important;max-height:none!important;min-height:0!important;height:auto!important;margin:0!important;overflow:visible!important;background:transparent!important;border-radius:0!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide{position:relative!important;inset:auto!important;opacity:1!important;pointer-events:auto!important;display:flex!important;flex-direction:column!important;min-width:0;border-radius:14px;overflow:hidden;background:#1C1C1C}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide:nth-of-type(n+3){display:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){position:static!important;width:100%!important;height:auto!important;aspect-ratio:16/8!important;object-fit:cover!important;animation:none!important;transform:none!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap{position:static!important;padding:10px 12px 12px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .src{font:600 12px/1.2 inherit!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;color:var(--cd-cor)!important;margin-bottom:5px!important}
+html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .tt{font-size:17px!important;font-weight:600!important;line-height:1.28!important;color:#fff!important;text-shadow:none!important;-webkit-line-clamp:4!important}
+@media(max-width:599px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{gap:10px!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slides{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide{display:grid!important;grid-template-columns:112px minmax(0,1fr)!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){height:100%!important;min-height:100px;aspect-ratio:auto!important}
+  #hoClima dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}#hoClima .d{display:none}#hoClima dd{font-size:14px}#hoClima dl div:nth-child(n+5){display:none}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:310%!important;left:-105%!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:172%!important;left:-36%!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:196%!important;left:-48%!important}
+}
+@media (min-width:840px) and (orientation:landscape),(min-width:1100px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-template-areas:"av av av mk mk mk mk clima clima clima clima clima" "n1 n1 n1 n1 n1 n1 n2 n2 n2 n2 n2 n2" "fav fav fav fav fav fav fav fav fav fav fav fav" "c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d c4d"!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.7rem!important}}
+@media(min-width:1000px){html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .rows{flex:1!important;justify-content:space-evenly!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:2.1rem!important}html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:1.15rem!important}#hoClima{font-size:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}#hoClima .a b{font-size:64px}#hoClima .a span{font-size:20px}#hoClima dt,#hoClima .d i,#hoClima .d em{font-size:14px}#hoClima dd,#hoClima .d b{font-size:21px}}
+
+/* 12/12 (Claude): iPad em pé — as 4 notícias inteiras acima da barra de abas, sem rolar. Foto mais baixa (16:6). */
+@media (orientation:portrait) and (min-width:600px){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .slide :is(img,.noimg){aspect-ratio:16/6!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .news .cap .tt{-webkit-line-clamp:2!important}
+}
+/* O rodapé da aba Hoje acompanha a largura da grade em qualquer orientação. */
+@layer vinciLayout {
+  /* O aviso de desfazer a última edição não pode cobrir a confirmação de saída. */
+  #hud[data-tab="dashboard"] ~ #cdAviso {
+    top:max(12px,env(safe-area-inset-top,0px))!important;
+    bottom:auto!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair {
+    grid-column:1 / -1!important;
+    grid-row:auto!important;
+    justify-self:stretch!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    box-sizing:border-box!important;height:auto!important;
+    display:flex!important;flex-flow:row wrap!important;
+    align-items:center!important;justify-content:space-between!important;
+    gap:8px 12px!important;padding:12px 14px!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair .ph {
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex:1 0 max-content!important;gap:12px!important;
+    margin:0!important;padding:0!important;white-space:nowrap!important;
+  }
+  #hud[data-tab="dashboard"] > .stage > #contaSair .cs-bt {
+    touch-action:manipulation;
+    flex:0 0 auto!important;width:auto!important;
+    max-width:100%!important;min-height:44px!important;
+    margin:0 0 0 auto!important;padding:10px 16px!important;
+    box-sizing:border-box!important;white-space:normal!important;
+  }
+}
+
+/* 13/12 (Leandro): no painel Hoje a cabeça do Felyx aparece inteira, com folga em cima, em qualquer tela.
+   A foto se prende pelo topo do cabelo (2,4% da foto), não mais pela base. O rosto ao vivo segue a mesma medida. */
+@supports (width:1cqh){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="felyx-ombros-recorte"]){container-type:size;}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{--fx:min(206cqh,328cqw);
+    width:var(--fx)!important;height:auto!important;left:calc(50cqw - .4975*var(--fx))!important;top:calc(6cqh - .0137*var(--fx))!important;bottom:auto!important}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="felyx-ombros-recorte"]) canvas#rostoSimli{--fx:min(206cqh,328cqw);
+    width:calc(.5656*var(--fx))!important;height:auto!important;left:calc(50cqw - .2731*var(--fx))!important;top:calc(6cqh - .0478*var(--fx))!important;bottom:auto!important}
+}
+/* 13/12 (Leandro): a mesma regra para a Leda. Cabelo inteiro, com folga pequena e igual em todas as telas. Foto e rosto ao vivo no mesmo quadro. */
+@supports (width:1cqh){
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="leda-busto-recorte"]){container-type:size}
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"],
+  html body #hud#hud#hud#hud#hud#hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face:has(img[src*="leda-busto-recorte"]) canvas#rostoSimli{--fx:min(125cqh,178cqw);
+    width:var(--fx)!important;height:auto!important;left:calc(50cqw - .5*var(--fx))!important;top:calc(6cqh - .0879*var(--fx))!important;bottom:auto!important}
+}

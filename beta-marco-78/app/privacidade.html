@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade — Felyx AI Vinci</title>
+<style>
+body{margin:0;background:#06070a;color:#e9eae6;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:30px;margin:0 0 6px} h2{font-size:19px;margin:32px 0 8px;color:#E7FD53}
+p,li{color:#c9cbc5} a{color:#E7FD53} small{color:#8a8d86}
+</style>
+</head>
+<body>
+<main>
+<h1>Política de privacidade</h1>
+<small>Felyx AI Vinci · Vinci Automação (Rio de Janeiro, Brasil) · atualizada em 23 de outubro de 2026</small>
+
+<h2>O que é o app</h2>
+<p>O Felyx AI Vinci é o assistente de automação residencial da Vinci Automação. Ele conversa por voz e por texto, mostra notícias e cotações e aciona cenas e aparelhos da casa do usuário. O uso é restrito a pessoas autorizadas pelo dono da instalação.</p>
+
+<h2>Dados que tratamos</h2>
+<ul>
+<li><b>Número de celular</b>: identifica a pessoa autorizada. No primeiro acesso ou para trocar a senha, recebe pelo WhatsApp um código de 6 dígitos.</li>
+<li><b>Senha</b>: guardada apenas como resumo criptográfico (scrypt com sal); ninguém consegue lê-la.</li>
+<li><b>Sessão</b>: um identificador aleatório guardado no aparelho e, no servidor, só como resumo criptográfico.</li>
+<li><b>Voz</b>: quando você toca no microfone, o áudio é transmitido em tempo real ao Google Gemini para reconhecimento e síntese da voz do Felyx. O app não grava nem armazena esse áudio.</li>
+<li><b>Perguntas e comandos</b>: o texto do que você pede é enviado ao serviço do assistente (n8n, com modelos de IA da Anthropic) para gerar a resposta e acionar a casa. O assistente guarda um histórico curto do dia para manter o contexto da conversa.</li>
+<li><b>Microfone</b>: usado somente enquanto a conversa por voz está aberta.</li>
+</ul>
+
+<h2>Inteligência artificial de terceiros</h2>
+<p>A conversa com o Felyx usa serviços de inteligência artificial de outras empresas. <b>Nada é enviado a eles antes de você tocar em "Permitir"</b> na tela "Antes de conversar", que aparece no primeiro uso e explica o que vai para cada serviço. Você pode retirar a permissão a qualquer momento em Ajustes; sem ela, a casa, as notícias e o mercado continuam funcionando e só a conversa fica desligada.</p>
+<ul>
+<li><b>Google (Gemini)</b>: recebe o áudio do microfone, transmitido em tempo real só enquanto a conversa por voz está aberta. Uso: reconhecer a sua fala e gerar a voz do Felyx. O app não grava esse áudio. Na Apple TV, que não usa o microfone, recebe o texto da resposta do Felyx para lê-la em voz alta.</li>
+<li><b>Anthropic (Claude)</b>: recebe o texto do que você pergunta ou pede (falado ou escrito) e o seu primeiro nome, pelo servidor de orquestração da Vinci (n8n). Uso: gerar a resposta e decidir o comando da casa. O assistente guarda um histórico curto do dia para manter o contexto.</li>
+</ul>
+<p>Esses dados não são usados para publicidade nem vendidos. Os provedores os tratam sob os termos das suas APIs comerciais, que oferecem proteção igual ou equivalente à descrita nesta política.</p>
+
+<h2>O que não fazemos</h2>
+<ul>
+<li>Não exibimos anúncios e não usamos rastreamento de publicidade.</li>
+<li>Não vendemos nem compartilhamos dados com terceiros para fins comerciais.</li>
+<li>Não coletamos localização, contatos, fotos ou dados de saúde.</li>
+</ul>
+
+<h2>Serviços de terceiros</h2>
+<p>Para funcionar, o app usa: Google (Gemini, voz), Anthropic (modelo de linguagem), n8n (orquestração), Meta WhatsApp Business (envio do código de acesso), GitHub Pages (hospedagem da interface) e Open-Meteo (clima). Cada um trata os dados conforme a própria política de privacidade.</p>
+
+<h2>Segurança</h2>
+<p>Toda a comunicação é feita por conexão criptografada (HTTPS/WSS). Senhas, códigos e sessões são guardados só como resumos criptográficos.</p>
+
+<h2>Seus direitos (LGPD)</h2>
+<p>Você pode pedir acesso, correção ou exclusão dos seus dados e o encerramento da sua conta a qualquer momento pelo e-mail <a href="mailto:leandro@vinciautomacao.com">leandro@vinciautomacao.com</a>. Atendemos em até 15 dias.</p>
+
+<h2>Crianças</h2>
+<p>O app não é destinado a menores de 13 anos.</p>
+
+<h2>Contato</h2>
+<p>Vinci Automação · <a href="mailto:leandro@vinciautomacao.com">leandro@vinciautomacao.com</a></p>
+</main>
+</body>
+</html>
