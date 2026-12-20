@@ -1,0 +1,249 @@
+/* A planta, seus pontos e a camada de luz usam a mesma transformação. */
+html,body {height:100%;overflow:hidden}
+html body #app {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  width:100%;height:100%;min-height:0;max-width:none;
+  gap:5px;padding:0;overflow:hidden
+}
+#app[hidden],#app [hidden],#app #marca,#app #status,#app #selo,#app #voltar,#app #tela,
+#app #ambientes,#app .dica,#app .topo>#diaNoite {display:none!important}
+#app .topo {background:none!important;border:0;padding:0 4px;min-height:19px}
+#app .topo #titulo {margin:0;color:var(--acc)!important;font:600 15px/1.2 var(--sans)!important}
+#app #palco {
+  width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;overflow:hidden;
+  border-radius:12px;background:transparent!important;touch-action:none;isolation:isolate
+}
+#app #palco #foto {
+  width:var(--largura);height:var(--altura);flex:none;aspect-ratio:auto;
+  position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:12px;
+  transform:translate(var(--x,0px),var(--y,0px)) scale(var(--zoom,1)) rotate(var(--giro,0deg));transition:none;overflow:hidden;user-select:none
+}
+#app #foto img {object-fit:contain;pointer-events:none}
+#app #chipsFoto .chip,#app #foto .pino {
+  transform:translate(-50%,-50%) rotate(calc(-1 * var(--giro,0deg)));
+  border:0;box-shadow:0 1px 4px #0004
+}
+#app #chipsFoto .chip {width:clamp(18px,3.4vmin,30px)!important;height:clamp(18px,3.4vmin,30px)!important;justify-content:center;padding:0!important}
+#app #chipsFoto .chip span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#app #chipsFoto .chip svg {width:65%;height:65%}
+#app #editarPlanta,#app #foto .pino {
+  position:absolute;color:#fff;background:rgba(21,19,15,.79);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);border:0;border-radius:10px;display:flex;align-items:center;gap:6px;
+  padding:7px 11px;font-size:13px;font-weight:550;line-height:1.2;z-index:3
+}
+#app #palco #editarPlanta {right:6px;top:6px;min-height:35px}
+#editarPlanta svg {width:15px;height:15px;color:var(--acc)}
+#app #foto .pino {font-size:12px;z-index:2;padding:6px;max-width:28vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#app #ficha {z-index:5;max-height:calc(100% - 16px);overflow:auto}
+/* Os controles desta planta são locais, inclusive em uma casa vinculada. */
+#app .topo{gap:8px;min-height:44px}
+#app .topo #selo{
+  display:inline-flex!important;align-items:center;
+  padding:4px 8px;color:#fff!important;border-color:#ffffff44;
+  background:#191919ad;font:500 12px/1.2 var(--sans)!important
+}
+
+html[data-painel-duo] #app .topo #editarPlanta{
+  position:static;transform:none;min-width:0;padding:0 5px
+}
+@media(max-width:420px){
+ #app .topo{gap:4px}
+ 
+ #app .topo #selo{font-size:11px!important;padding-inline:5px}
+ html[data-painel-duo] #app .topo #editarPlanta svg{display:none}
+}
+#app #cenas{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;
+  padding:0 4px 4px;gap:clamp(4px,.65vw,9px);margin:0;width:100%;min-width:0;overflow:hidden
+}
+#app #cenas button,#app #ficha .f-cenas button.sim-cena{
+  --topo:#e8fcff;--base:#001625;--aro:rgba(123,236,255,.60);--cor:#eeff00;
+  --vidro:linear-gradient(164deg,rgba(2,28,55,.94) 2%,rgba(1,78,114,.91) 37%,rgba(12,206,238,.94) 68%,rgba(122,241,255,.95) 100%);
+}
+html[data-marca="leda"] #app #cenas button,html[data-marca="leda"] #app #ficha .f-cenas button.sim-cena{
+  --topo:#fff5e4;--base:#281405;--aro:rgba(255,227,183,.58);--cor:#ff6a00;
+  --vidro:linear-gradient(164deg,rgba(63,39,19,.90) 2%,rgba(123,88,53,.90) 37%,rgba(231,190,139,.96) 68%,rgba(255,234,199,.95) 100%);
+}
+#app #cenas button.sim-cena,#app #ficha .f-cenas button.sim-cena{
+  position:relative;display:block;overflow:hidden;isolation:isolate;
+  height:clamp(52px,8.6dvh,76px);min-height:0;width:100%;min-width:0;padding:0;
+  background:var(--vidro)!important;border:1px solid var(--aro)!important;
+  border-radius:clamp(10px,1.8vmin,16px);color:var(--topo)!important;
+  text-transform:none;white-space:nowrap;letter-spacing:0;transition:transform .15s;
+}
+#app .sim-cena::before{
+  content:"CENA";position:absolute;top:10%;left:8%;color:inherit;
+  font:500 clamp(9px,1vw,12px)/1 var(--sans);letter-spacing:.045em
+}
+#app #cenas button.sim-cena svg,#app #ficha .f-cenas button.sim-cena svg{
+  display:block;position:absolute;top:7%;right:7%;width:clamp(15px,2.2vmin,21px);
+  height:auto;color:inherit!important
+}
+#app #cenas button.sim-cena span,#app #ficha .f-cenas button.sim-cena span{
+  position:absolute;left:8%;right:5%;bottom:8%;width:auto;
+  font:500 clamp(11px,1.55vw,16px)/1.14 var(--sans)!important;letter-spacing:0;
+  text-align:left;color:var(--base)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#app #cenas button[aria-pressed=true].sim-cena{
+  box-shadow:inset 0 0 0 2px #ffffffd9;border-color:#fff!important
+}
+#app #ficha .f-cenas button.sim-cena{width:clamp(92px,26vw,128px);height:60px;flex:1 1 92px;max-width:142px}
+#app #ficha .f-cenas button.sim-cena span{font-size:12px!important}
+#app #cenas button.sim-cena:is(.cd-pulso,:active),#app #ficha .f-cenas button.sim-cena:is(.cd-pulso,:active){
+  background:#000!important;box-shadow:none;color:var(--cor)!important;--base:var(--cor);border-color:var(--cor)!important
+}
+#app #cenas button.sim-cena.cd-pulso:is([data-fase="amarelo"],[data-fase="laranja"]),
+#app #ficha .f-cenas button.sim-cena.cd-pulso:is([data-fase="amarelo"],[data-fase="laranja"]){
+  background:var(--cor)!important;color:#000!important;--base:#000
+}
+#app .sim-cena .cd-onda{
+  position:absolute;pointer-events:none;display:block;z-index:-1;
+  width:280%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle closest-side,transparent 48%,rgba(255,255,255,.13) 69%,rgba(10,12,17,.16) 76%,rgba(255,255,255,.45) 79%,rgba(255,255,255,.12) 81%,transparent 84%);
+  animation:onda4d 515ms cubic-bezier(.22,.62,.31,1) both
+}
+@keyframes onda4d{
+  from{transform:translate(-50%,-50%) scale(.035);opacity:0}
+  15%{opacity:1}
+  to{transform:translate(-50%,-50%) scale(1.16);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .sim-cena .cd-onda{display:none}
+  #app button.sim-cena{transition:none}
+}
+@media(max-width:600px) and (min-height:420px){
+ #app #cenas{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #app #cenas button.sim-cena span{font-size:clamp(11px,3vw,14px)!important}
+}
+@media(max-height:419px){
+ #app #cenas button.sim-cena{height:44px}
+}
+@media(max-width:600px) and (max-height:419px){
+ #app #cenas{grid-template-columns:repeat(6,minmax(82px,1fr));overflow:auto;justify-content:start}
+}
+#editor4d {
+  border:0;padding:0;color:var(--txt);background:var(--panel);border-radius:18px;
+  width:min(94%,480px);max-width:100%;max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 10px 60px #0007;color-scheme:dark;font-size:14px
+}
+#editor4d::backdrop {background:#09060480;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#editor4d form {display:grid;gap:14px;padding:16px}
+#editor4d header,#editor4d .linha {display:flex;gap:9px;align-items:center;justify-content:space-between;min-width:0}
+#editor4d h2 {font-size:19px;margin:0}
+#editor4d label {display:grid;gap:5px;color:var(--mut);min-width:0;flex:1}
+#editor4d button,#editor4d input,#editor4d select {
+  font:inherit;min-height:40px;color:var(--txt);border:0;min-width:0;
+  border-radius:10px;background:#ffffff12;padding:8px 10px
+}
+#editor4d input,#editor4d select {width:100%;font-size:16px}
+#editor4d #cancelar4d {font-size:24px;background:none;padding:0 6px}
+#editor4d #ok4d {color:#191711;font-weight:600;background:var(--acc);min-width:95px}
+#editor4d #diaNoite {display:flex;align-items:center;gap:5px}
+#editor4d #diaNoite svg {width:16px;height:16px}
+#editor4d #mapa4d {position:relative;margin:auto;max-width:100%;overflow:hidden;cursor:crosshair;border-radius:9px;touch-action:none}
+#mapa4d img {display:block;width:auto;height:auto;max-height:28dvh;max-width:100%;pointer-events:none}
+#mapa4d i {position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--acc);border:2px solid #111;box-shadow:0 0 0 2px white;pointer-events:none}
+#editor4d small {display:block;color:var(--mut);line-height:1.35}
+#editor4d output {color:var(--acc)}
+#editor4d output:empty {display:none}
+@media(orientation:landscape) and (max-height:520px) {
+  #editor4d {width:min(98%,780px)}
+  #editor4d form {grid-template-columns:1fr 1fr;column-gap:15px;padding:12px;gap:9px 16px}
+  #editor4d header,#editor4d footer,#editor4d output {grid-column:1/-1}
+  #editor4d #mapa4d {grid-row:3/6;grid-column:1}
+  #mapa4d img {max-height:38dvh}
+  #editor4d button {font-size:13px;padding:5px 8px}
+}
+
+#editor4d #cancelar4d,#app #ficha button.x {
+  border:0!important;box-shadow:none!important;outline:none!important;border-radius:0!important;
+  background:transparent!important;min-width:42px;min-height:42px;
+}
+#editor4d #cancelar4d:focus-visible,#app #ficha button.x:focus-visible {color:var(--acc)}
+#app #ficha .f-topo b {overflow-wrap:anywhere}
+#app #ficha .f-topo>div {min-width:0}
+@media(max-width:375px){#editor4d form{padding:10px}#editor4d button{padding-inline:6px;font-size:13px}}
+
+/* Um só fundo pontilhado no Duo. Os controles conservam a cor própria. */
+html[data-painel-duo] {color-scheme:dark!important}
+html[data-painel-duo],html[data-painel-duo] body,html[data-painel-duo] body #app,
+html[data-painel-duo] body #app #palco,html[data-painel-duo] body #app .topo {
+  background:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#app #palco {touch-action:none}
+#app #palco #foto {transform-origin:50% 50%}
+
+#app #palco #foto[data-original] {border-radius:0}
+#app #foto .projecao {position:absolute;inset:0;transform-origin:0 0}
+#app #foto .projecao canvas {display:block;width:100%;height:100%;pointer-events:none}
+#app #foto .projecao>svg {position:absolute;inset:0;width:100%;height:100%}
+#foto .projecao>svg,#foto .projecao>svg * {stroke:none}
+
+/* A edição tem a sua própria área de toque na faixa do título. */
+html[data-painel-duo] #app .topo {
+  position:relative;min-height:44px;padding-block:0!important;
+  display:flex;align-items:center;justify-content:flex-start;
+}
+html[data-painel-duo] #app .topo #editarPlanta {
+  top:50%;left:50%;right:auto;transform:translate(-50%,-50%);
+  min-width:88px;min-height:44px;justify-content:center;
+  background:transparent;color:var(--acc);font-size:14px;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-painel-duo] #app .topo #editarPlanta svg {fill:none;stroke:currentColor;stroke-width:1.6}
+html[data-painel-duo] #app #palco {border-radius:0}
+/* A janela de edição fica dentro do painel. O X permanece fora da ilha. */
+html[data-painel-duo] #editor4d header {justify-content:flex-start}
+html[data-painel-duo] #editor4d #cancelar4d {order:-1;min-width:44px;min-height:44px}
+@media (max-width:450px) and (orientation:portrait){
+  html[data-painel-duo] #editor4d form {gap:9px;padding:12px 14px}
+  html[data-painel-duo] #editor4d .linha:has(#trocar4d) {justify-content:flex-start;padding-right:43px}
+  html[data-painel-duo] #editor4d .linha:has(#trocar4d) button {padding-inline:9px}
+  html[data-painel-duo] #editor4d #mapa4d img {max-height:24dvh}
+}
+@media (min-width:451px) and (min-height:521px) and (max-height:610px) {
+  html[data-painel-duo] #editor4d form {gap:10px;padding:12px 16px}
+  html[data-painel-duo] #editor4d #mapa4d img {max-height:25dvh}
+}
+
+#app #cenas button:active,#app #ficha .f-cenas button:active{
+  background:#000!important;color:var(--acc)!important;transition-property:transform
+}
+#app #cenas button:active :is(span,svg),#app #ficha .f-cenas button:active svg{color:inherit!important}
+
+/* O cartão de associação não representa a leitura de um equipamento real. */
+#app #ficha .assoc4d{display:grid;gap:10px;min-width:0;text-align:left}
+#app #ficha .assoc4d .a4-topo{display:flex;align-items:center;gap:8px}
+#app #ficha .assoc4d .a4-topo>div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#app #ficha .assoc4d .a4-topo b{display:block;font-size:17px!important;font-weight:550}
+#app #ficha .assoc4d .a4-topo span{color:var(--acc);font-size:13px!important}
+#app #ficha .assoc4d .a4-corpo,#app #ficha .assoc4d .a4-lista{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);min-width:0}
+#app #ficha .assoc4d .a4-corpo:empty,#app #ficha .assoc4d .a4-status:empty{display:none}
+#app #ficha .assoc4d p{margin:0;font-size:13px!important;opacity:.86}
+#app #ficha .assoc4d .a4-modo{display:flex;align-items:center;gap:8px;min-height:38px}
+#app #ficha .assoc4d .a4-modo input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+#app #ficha .assoc4d .a4-linha{display:grid;gap:4px;min-width:0}
+#app #ficha .assoc4d .a4-linha span{font-size:13px!important;font-weight:500}
+#app #ficha .assoc4d select,#app #ficha .assoc4d button:not(.x){
+  width:100%;min-width:0;min-height:44px;border-radius:12px;padding:8px 10px;
+  border:1px solid #ffffff33!important;background:#ffffff0b!important;color:#fff!important;
+  color-scheme:dark;font:400 15px/1.25 var(--sans)!important;overflow-wrap:anywhere
+}
+#app #ficha .assoc4d select{white-space:nowrap;text-overflow:ellipsis;font-size:16px!important}
+#app #ficha .assoc4d option{background:#181817;color:#fff}
+#app #ficha .assoc4d .a4-acoes{display:flex;gap:6px;flex-wrap:wrap}
+#app #ficha .assoc4d .a4-acoes button{flex:1 1 78px}
+#app #ficha .assoc4d button.a4-gravar:not(.x){background:var(--acc)!important;color:#111!important;flex:3 1 160px;font-weight:550!important}
+#app #ficha .assoc4d button.a4-usar:not(.x){display:grid;gap:4px;justify-items:start;text-align:left}
+#app #ficha .assoc4d button.a4-usar b{color:var(--acc);font-weight:550}
+#app #ficha .assoc4d button.a4-usar small{font-size:13px!important;color:#fff!important}
+#app #ficha .assoc4d button.a4-demo:not(.x){background:transparent!important;border:0!important;font-size:13px!important}
+#app #ficha .assoc4d button:disabled{opacity:.6}
+#app #ficha .assoc4d .a4-status{color:#f4f4ed;font-size:13px!important;overflow-wrap:anywhere}
+
+#app #ficha .assoc4d button.x{color:#fff!important;opacity:1;font:400 18px/1 var(--sans)!important}
+#app #ficha .assoc4d button.x:focus-visible{outline:2px solid var(--acc)!important}
+#app #ficha .assoc4d .a4-modo input{color-scheme:dark}
+#app #ficha .assoc4d option:checked {background:#394342}
+#app #ficha .assoc4d select optgroup{font-weight:550!important}

@@ -1,0 +1,33 @@
+.vinci-lista-cenas-tecnico[hidden] { display: none !important; }
+.vinci-lista-cenas-tecnico {
+  width: 100%;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: inherit;
+}
+.vinci-lista-cenas-tecnico > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.vinci-lista-cenas-tecnico button, .vinci-detalhe-cena button {
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.vinci-detalhe-cena {
+  position: fixed;
+  inset: 30dvh 0 auto;
+  margin: 0 auto;
+  width: min(420px, 78vw);
+  max-height: 50dvh;
+  overflow: auto;
+  border-radius: 12px;
+  padding: 16px;
+  color: #fff;
+  background: #211b17;
+}
+.vinci-detalhe-cena::backdrop { background: rgb(0 0 0 / 60%); }
