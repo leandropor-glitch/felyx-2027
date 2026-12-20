@@ -1,0 +1,66 @@
+/* 25/11/2026 (Leandro): Casa 4D dentro do Felyx, com as cores e as fontes do Felyx.
+   Mesmo tamanho de letra em qualquer ambiente (antes mudava ao trocar de ambiente). */
+:root{--bg:#06070a;--panel:#0d0f0a;--line:#2a2e1c;--txt:#e9eae6;--mut:#a2a596;--acc:#E7FD53;--acc2:#b8e000;
+  --mono:"Share Tech Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{background:#06070a!important;color:#e9eae6;font-family:var(--sans)!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body *{font-family:inherit}
+.topo{background:#08090b!important;border-bottom:1px solid #2a2e1c}
+#marca{font-family:var(--mono)!important;letter-spacing:.18em;color:#E7FD53!important;font-size:12px!important}
+#titulo{font-family:var(--sans)!important;font-weight:600;font-size:18px!important;color:#e9eae6}
+#status,#selo,.dica{font-family:var(--mono)!important;font-size:12px!important;color:#a2a596!important}
+#voltar,#diaNoite,#tela{color:#E7FD53!important;border-color:#2a2e1c!important}
+/* tamanhos fixos: trocar de ambiente não muda a letra */
+#ambientes,#ambientes *,#cenas,#cenas *,.pilulas,.pilulas *,#chips .chip,#chipsFoto .chip,#ficha,#ficha *{font-size:14px!important;line-height:1.25!important}
+#ambientes button,.pilulas button,#cenas button{font-family:var(--mono)!important;letter-spacing:.06em;text-transform:uppercase;border:1px solid #2a2e1c!important;background:#0d0f0a!important;color:#e9eae6!important}
+#ambientes button[aria-pressed="true"],.pilulas button[aria-pressed="true"],#ambientes .on,.pilulas .on,#cenas button[aria-pressed="true"],#cenas .on{background:#E7FD53!important;color:#06070a!important;border-color:#E7FD53!important}
+#ficha{background:#0d0f0a!important;border:1px solid #2a2e1c!important;color:#e9eae6}
+#ficha button{background:#13160d!important;color:#e9eae6!important;border:1px solid #2a2e1c!important}#ficha button small{color:#a2a596!important}#ficha button svg{stroke:#E7FD53!important}#ficha button.on{background:#E7FD53!important;color:#06070a!important;border-color:#E7FD53!important}#ficha button.on small{color:#06070a!important}#ficha button.on svg{stroke:#06070a!important}#ficha .x{background:#E7FD53!important;color:#06070a!important;border:0!important}
+.room:hover{fill:rgba(214,255,26,.07)!important}
+.dev.on .ar-led{fill:#E7FD53!important;filter:drop-shadow(0 0 4px #E7FD53)!important}
+a{color:#E7FD53}
+#app {max-width:none;}
+#app #palco {background:#111410; border-color:#30352b}
+#app #foto {border-radius:15px;overflow:hidden}
+#app .topo {padding-right:max(10px,env(safe-area-inset-right))}
+#app #ambientes {justify-content:safe center}
+@media(orientation:landscape) and (max-height:525px){
+  #app .topo {padding-block:5px}
+  #app #selo {display:none}
+  #app #palco {min-height:0;flex:1 1 auto}
+  #app #foto {height:calc(100dvh - 200px)}
+  #app #cenas {padding:5px 6px 3px}
+  #app #cenas button {height:65px}
+  #app #ambientes {padding-block:4px}
+  #app #chipsFoto .chip {font-size:11px!important; padding:2px 3px}
+  #app .dica {display:none}
+}
+@media(orientation:landscape) and (max-height:725px), (max-width:740px) {
+  #app #chipsFoto .chip{padding:0!important;width:22px!important;height:22px!important;justify-content:center;gap:0}
+  #app #chipsFoto .chip span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #app #chipsFoto .chip svg{width:14px;height:14px}
+}
+@media(orientation:portrait) and (max-width:540px) {
+  #app #cenas {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #app #cenas button {width:auto;height:auto;min-height:62px;padding-block:8px}
+  #app #cenas button, #app #cenas button * {font-size:12px!important}
+  #app #ambientes {justify-content:flex-start;flex-wrap:wrap;gap:6px}
+  #app #ambientes button {padding:8px 10px;font-size:12px!important}
+  #app #palco {padding:0}
+}
+html body #app {
+  --vidro-fundo: rgba(39,42,47,.24);
+  --vidro-fino: rgba(73,75,80,.13);
+  --vidro-linha: rgba(210,215,220,.16);
+  --ponto-base: rgba(186,186,186,.51);
+  --ponto-par: rgba(175,175,175,.29);
+
+  background-image:radial-gradient(var(--ponto-base) 1px,transparent 1.5px),radial-gradient(var(--ponto-par) 1.5px,transparent 2px)!important;
+  background-size:26px 26px,52px 52px!important;
+  background-position:0 0,13px 13px!important;
+  background-color:#000!important
+}
+#app .topo,html:not([data-noite="1"]) #app #palco {
+  /* A transparência preserva os pontos da planta em WebKit e Blink. */
+  background:var(--vidro-fundo)!important;
+  border-color:var(--vidro-linha)!important;
+}
