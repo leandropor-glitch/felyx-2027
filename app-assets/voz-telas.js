@@ -209,6 +209,11 @@
      else if(a.operacao!=='listar'&&a.operacao!=='fechar')fecharLeitura();
      return await mod.executar(a);
     });
+    for(const x of mod.extras||[])registrar(x.declaracao,async a=>{
+     if(!vinculo())return falha('Vincule sua casa primeiro.');
+     const nav=abrir({tela:'Casa 4D'});if(!nav.ok)return nav;
+     return await x.executar(a);
+    });
   }
  }
  w.VinciVozApp={instalar,voz,abrir};

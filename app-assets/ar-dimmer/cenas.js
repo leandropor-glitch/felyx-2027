@@ -42,13 +42,18 @@ A.integrar=function(produto){
    const j=await catalogo(token,produto,r.structureId);
    if(!srv.ativo()||token!==sessao())negar();
    cache={token,vinculo:r.structureId,ate:Date.now()+60000,itens:j.aparelhos.filter(d=>d.casa_id===j.casa_id)
-    .map(d=>({id:d.id,tipo:d.tipo,acoes:lista(d.acoes),comodo:d.comodo}))};
+    .map(d=>{
+     // Ajustes de valor que a central liberou para este ID e cômodo. A Casa 4D só mostra controle que funciona.
+     const p=lista(j.casa4d?.pares).filter(x=>x.aparelho_id===d.id);
+     return {id:d.id,tipo:d.tipo,acoes:lista(d.acoes),comodo:d.comodo,
+      direto:j.casa4d?.ar_dimmer===1&&p.length===1&&p[0].comodo===d.comodo?lista(p[0].controle?.voz):[]};
+    })};
   }
   for(const d of lista(r.dispositivos)){
    if(d.origem==='google')continue;
    const item=unica(cache.itens,d.id);
    if(!item){d.liga_desliga=false;continue}
-   d.tipo=String(item.tipo||'').toLowerCase();d.acoes=item.acoes;d.ambiente=item.comodo||d.ambiente;
+   d.tipo=String(item.tipo||'').toLowerCase();d.acoes=item.acoes;d.ajuste_direto=item.direto;d.ambiente=item.comodo||d.ambiente;
   }
   return r;
  };
